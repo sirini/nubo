@@ -69,14 +69,17 @@
       <ul v-if="attaches.length" class="grid gap-2 sm:grid-cols-2">
         <li
           v-for="(file, index) in attaches"
-          :key="`${file.name}-${index}`"
+          :key="getPreviewThumbnail(file.name, file) || `${file.name}-${index}`"
           class="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2 text-sm"
         >
-          <span class="truncate">{{ file.name }}</span>
+          <AdvanceGalleryPhotoPreview :name="file.name" :src="getPreviewThumbnail(file.name, file)">
+            <span class="block truncate">{{ file.name }}</span>
+          </AdvanceGalleryPhotoPreview>
           <Button
             type="button"
             variant="ghost"
             size="icon"
+            class="shrink-0"
             aria-label="선택한 파일 제거"
             @click="removeFromList(index)"
             ><XIcon class="size-4"
@@ -97,22 +100,29 @@
             :key="file.uid"
             class="flex min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-2.5"
           >
-            <img
-              v-if="getUploadedThumbnail(file.uid)"
+            <AdvanceGalleryPhotoPreview
+              :name="recoverChars(file.name)"
               :src="getUploadedThumbnail(file.uid)"
-              :alt="`${recoverChars(file.name)} 미리보기`"
-              class="size-16 shrink-0 rounded-lg object-cover"
-            />
-            <div
-              v-else
-              class="flex size-16 shrink-0 items-center justify-center rounded-lg bg-muted text-xs text-muted-foreground"
             >
-              사진
-            </div>
-            <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium">{{ recoverChars(file.name) }}</p>
-              <p class="mt-1 text-xs text-muted-foreground">{{ num(file.size) }}B</p>
-            </div>
+              <span class="flex items-center gap-3">
+                <img
+                  v-if="getUploadedThumbnail(file.uid)"
+                  :src="getUploadedThumbnail(file.uid)"
+                  alt=""
+                  class="size-16 shrink-0 rounded-lg object-cover"
+                />
+                <span
+                  v-else
+                  class="flex size-16 shrink-0 items-center justify-center rounded-lg bg-muted text-xs text-muted-foreground"
+                >
+                  사진
+                </span>
+                <span class="min-w-0">
+                  <span class="block truncate text-sm font-medium">{{ recoverChars(file.name) }}</span>
+                  <span class="mt-1 block text-xs text-muted-foreground">{{ num(file.size) }}B</span>
+                </span>
+              </span>
+            </AdvanceGalleryPhotoPreview>
             <Button
               type="button"
               variant="ghost"
@@ -137,8 +147,11 @@
           <Input
             id="advance-gallery-tag"
             v-model="tag"
-            placeholder="태그 입력 후 Enter"
-            @keyup.enter.prevent="addTag"
+            placeholder="쉼표, 스페이스 또는 Enter로 태그 추가"
+            enterkeyhint="done"
+            @keydown="handleTagKeydown"
+            @beforeinput="handleTagBeforeInput"
+            @paste="handleTagPaste"
           />
           <Button type="button" variant="outline" @click="addTag">추가</Button>
         </div>
@@ -187,6 +200,7 @@ import { ImageUpIcon, LoaderCircleIcon, Trash2Icon, XIcon } from "lucide-vue-nex
 import NuboTiptapEditor from "~/components/editor/NuboTiptapEditor.vue"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { useNuboWriteContext } from "~/providers/contexts/write"
+import AdvanceGalleryPhotoPreview from "./AdvanceGalleryPhotoPreview.vue"
 
 const props = defineProps<{ mode: "write" | "modify" }>()
 const { config, content } = useNuboEditorContext()
@@ -200,6 +214,7 @@ const {
   changeFileList,
   confirmRemoveFile,
   files,
+  getPreviewThumbnail,
   getUploadedThumbnail,
   isAdmin,
   isConfirmDialog,
@@ -215,6 +230,39 @@ const {
   title,
   writeNewPost,
 } = useNuboWriteContext()
-const submit = () => (props.mode === "write" ? writeNewPost() : modifyExistPost())
+
+const handleTagKeydown = (event: KeyboardEvent) => {
+  // Safari can report the IME confirmation key with keyCode 229 and isComposing=false.
+  if (event.isComposing || event.keyCode === 229) return
+  if (event.key === "Enter" || event.key === "," || event.key === " ") {
+    event.preventDefault()
+    addTag()
+  }
+}
+
+const handleTagBeforeInput = (event: InputEvent) => {
+  if (event.isComposing || event.inputType !== "insertText") return
+  if (event.data === "," || event.data === " ") {
+    event.preventDefault()
+    addTag()
+  }
+}
+
+const handleTagPaste = (event: ClipboardEvent) => {
+  const pasted = event.clipboardData?.getData("text/plain")
+  if (!pasted || !/[,\s]/.test(pasted)) return
+  event.preventDefault()
+  const input = event.target as HTMLInputElement
+  const start = input.selectionStart ?? input.value.length
+  const end = input.selectionEnd ?? start
+  tag.value = input.value.slice(0, start) + pasted + input.value.slice(end)
+  addTag()
+}
+
+const submit = () => {
+  if (isWriting.value) return
+  addTag()
+  return props.mode === "write" ? writeNewPost() : modifyExistPost()
+}
 const cancel = () => (props.mode === "write" ? cancelNewPost() : cancelEditPost())
 </script>

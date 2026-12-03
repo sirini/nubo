@@ -384,14 +384,16 @@ export const useEditorStore = defineStore("editor", () => {
   }
 
   // 해시태그 추가하기
-  const addTag = useDebounceFn(async () => {
-    const val = tag.value.trim().replace(/[^a-zA-Z0-9_ㄱ-ㅎㅏ-ㅣ가-힣]/g, "")
-    if (val && !tags.value.includes(val)) {
-      tags.value.push(val)
+  const addTag = () => {
+    for (const part of tag.value.split(/[,\s]+/)) {
+      const value = part.replace(/[^a-zA-Z0-9_ㄱ-ㅎㅏ-ㅣ가-힣]/g, "")
+      if (value && !tags.value.includes(value)) {
+        tags.value.push(value)
+      }
     }
     tag.value = ""
     tagSuggestions.value = []
-  }, 150)
+  }
 
   // 해시태그 삭제하기
   const removeTag = (index: number) => {
@@ -416,7 +418,7 @@ export const useEditorStore = defineStore("editor", () => {
       attaches.value.push(file)
       if (file.type.startsWith("image/")) {
         previewEditorSelectedImages.value.push({
-          name: file.name,
+          file,
           url: URL.createObjectURL(file),
         })
       }
@@ -434,7 +436,12 @@ export const useEditorStore = defineStore("editor", () => {
 
   // 아직 업로드 안된 첨부파일 제거하기
   const removeFromList = (index: number) => {
-    attaches.value.splice(index, 1)
+    const [file] = attaches.value.splice(index, 1)
+    const previewIndex = previewEditorSelectedImages.value.findIndex((preview) => preview.file === file)
+    if (previewIndex >= 0) {
+      const [preview] = previewEditorSelectedImages.value.splice(previewIndex, 1)
+      if (preview) URL.revokeObjectURL(preview.url)
+    }
   }
 
   // 정말로 업로드된 첨부를 삭제할건지 물어보기
@@ -485,7 +492,9 @@ export const useEditorStore = defineStore("editor", () => {
     isNotice.value = false
     isSecret.value = false
     isWriting.value = false
+    tag.value = ""
     tags.value = []
+    tagSuggestions.value = []
     title.value = ""
     thumbnails.value = []
   }

@@ -32,7 +32,7 @@ export type EditorPreviewAttachedImage = {
 
 // 글작성/수정에서 첨부파일들 선택 시 이미지의 미리보기 타입
 export type EditorSelectedImage = {
-  name: string
+  file: File
   url: string
 }
 

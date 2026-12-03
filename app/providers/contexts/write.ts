@@ -27,7 +27,7 @@ export interface NuboWriteContext {
   cancelEditPost: () => void
   dropAttaches: (event: DragEvent) => void
   changeFileList: (event: Event) => void
-  getPreviewThumbnail: (filename: string) => string
+  getPreviewThumbnail: (filename: string, file?: File) => string
   getUploadedThumbnail: (fileUid: number) => string
   openPopOver: (name: string) => void
   closePopOver: (name: string) => void

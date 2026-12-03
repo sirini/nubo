@@ -57,8 +57,10 @@ export const useWriteProvider = (): NuboWriteContext => {
     changeFileList: (event: Event) => {
       edit.changeFileList(event)
     },
-    getPreviewThumbnail: (filename: string) => {
-      const thumb = edit.previewEditorSelectedImages.find((f) => f.name === filename)
+    getPreviewThumbnail: (filename: string, file?: File) => {
+      const thumb = edit.previewEditorSelectedImages.find((preview) =>
+        file ? preview.file === file : preview.file.name === filename,
+      )
       return thumb?.url || ""
     },
     getUploadedThumbnail: (fileUid: number) => {
