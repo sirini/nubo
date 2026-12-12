@@ -38,7 +38,7 @@
           >
             <MessageCircleIcon class="size-3.5" /> {{ num(post.comment) }}
           </NuxtLink>
-          <span class="nubo-meta">조회 {{ num(post.hit) }}</span>
+          <span class="nubo-meta">{{ t("home.views") }} {{ num(post.hit) }}</span>
         </div>
       </div>
 
@@ -68,6 +68,7 @@ const props = defineProps<{
   boardName: string
 }>()
 
+const { t } = useI18n()
 const { isLoggedIn, setPostReaction } = useNuboHomeContext()
 const summary = computed(() => recoverChars(stripTags(props.post.content)).trim())
 </script>

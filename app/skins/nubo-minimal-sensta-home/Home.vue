@@ -6,14 +6,14 @@
       <div class="min-w-0 max-w-2xl">
         <p class="nubo-kicker">{{ isSearching ? "Search" : "Photography" }}</p>
         <h1 class="nubo-page-title mt-2">
-          {{ isSearching ? `‘${keyword}’ 검색 결과` : config.public.title }}
+          {{ isSearching ? t("search.resultsTitle", { keyword }) : config.public.title }}
         </h1>
         <p class="mt-2.5 text-sm leading-6 text-muted-foreground">
           <template v-if="isSearching">
-            {{ searchOptionLabel }} 기준으로 모든 게시판에서 찾은 글입니다.
+            {{ t("search.resultsSubtitle", { option: searchOptionLabel }) }}
           </template>
           <template v-else>
-            사진을 사랑하는 이들의 시선과 기록, 그리고 이야기를 만나보세요.
+            {{ t("home.senstaSubtitle") }}
           </template>
         </p>
       </div>
@@ -28,7 +28,7 @@
         >
           <a :href="iosAppUrl" target="_blank" rel="noopener noreferrer">
             <SmartphoneIcon class="size-3.5" />
-            <span>iOS 앱</span>
+            <span>{{ t("home.iosApp") }}</span>
           </a>
         </Button>
 
@@ -41,7 +41,7 @@
         >
           <a :href="androidAppUrl" target="_blank" rel="noopener noreferrer">
             <SmartphoneIcon class="size-3.5" />
-            <span>Android 앱</span>
+            <span>{{ t("home.androidApp") }}</span>
           </a>
         </Button>
 
@@ -49,7 +49,7 @@
           <NuxtLink :to="`/board/${primaryWriteBoardId}/write`">
             <CameraIcon v-if="hasGalleryBoard" class="size-3.5" />
             <PlusIcon v-else class="size-3.5" />
-            <span>{{ hasGalleryBoard ? "사진 올리기" : "새 글" }}</span>
+            <span>{{ hasGalleryBoard ? t("home.uploadPhoto") : t("home.newPost") }}</span>
           </NuxtLink>
         </Button>
       </div>
@@ -87,9 +87,9 @@
         class="rounded-xl border border-dashed border-border/80 bg-surface/50 px-5 py-16 text-center"
       >
         <CameraIcon class="mx-auto size-7 text-muted-foreground/50" />
-        <p class="mt-3 text-sm font-medium text-foreground">표시할 게시판이 아직 없습니다</p>
+        <p class="mt-3 text-sm font-medium text-foreground">{{ t("home.noBoardsYet") }}</p>
         <p class="mt-1 text-xs text-muted-foreground">
-          관리자 콘솔에서 갤러리나 게시판을 추가해 보세요.
+          {{ t("home.noBoardsHint") }}
         </p>
       </div>
     </div>
@@ -110,6 +110,7 @@ defineOptions({ name: "NuboMinimalSenstaHome" })
 
 const config = useRuntimeConfig()
 const route = useRoute()
+const { t } = useI18n()
 const { isLoggedIn, menus, option, optionLabels, keyword, getPostsById } = useNuboHomeContext()
 
 const iosAppUrl = computed(() => String(config.public.iosAppUrl || "").trim())
@@ -121,7 +122,17 @@ const isSearching = computed(
 
 const searchOptionLabel = computed(() => {
   const opt = option.value ?? SEARCH.TITLE
-  return optionLabels.value[opt] || "제목"
+  return (
+    ({
+      [SEARCH.TITLE]: t("search.optionTitle"),
+      [SEARCH.CONTENT]: t("search.optionContent"),
+      [SEARCH.WRITER]: t("search.optionWriter"),
+      [SEARCH.TAG]: t("search.optionTag"),
+      [SEARCH.IMAGEDESC]: t("search.optionImageDesc"),
+    })[opt] ||
+    optionLabels.value[opt] ||
+    t("search.optionTitle")
+  )
 })
 
 const flatBoards = computed<HomeSidebarBoardResult[]>(() => {

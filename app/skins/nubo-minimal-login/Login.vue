@@ -3,14 +3,14 @@
     <div class="w-full max-w-sm rounded-xl border border-border/80 bg-card p-7 sm:p-8">
       <header class="mb-7">
         <p class="nubo-kicker">Account</p>
-        <h1 class="mt-2 text-2xl font-semibold tracking-[-0.03em] text-foreground">로그인</h1>
-        <p class="mt-1.5 text-xs text-muted-foreground">계정 정보로 로그인하세요.</p>
+        <h1 class="mt-2 text-2xl font-semibold tracking-[-0.03em] text-foreground">{{ t("auth.loginTitle") }}</h1>
+        <p class="mt-1.5 text-xs text-muted-foreground">{{ t("auth.loginSubtitle") }}</p>
       </header>
 
       <form class="space-y-4" @submit="login">
         <FormField v-slot="{ componentField }" name="email">
           <FormItem>
-            <FormLabel class="text-xs font-medium text-muted-foreground">이메일</FormLabel>
+            <FormLabel class="text-xs font-medium text-muted-foreground">{{ t("auth.email") }}</FormLabel>
             <FormControl>
               <Input
                 type="email"
@@ -26,18 +26,18 @@
         <FormField v-slot="{ componentField }" name="password">
           <FormItem>
             <div class="flex items-center justify-between">
-              <FormLabel class="text-xs font-medium text-muted-foreground">비밀번호</FormLabel>
+              <FormLabel class="text-xs font-medium text-muted-foreground">{{ t("auth.password") }}</FormLabel>
               <NuxtLink
                 to="/auth/reset-password"
                 class="text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
-                비밀번호 찾기
+                {{ t("auth.forgotPassword") }}
               </NuxtLink>
             </div>
             <FormControl>
               <Input
                 type="password"
-                placeholder="비밀번호 입력"
+                :placeholder="t('auth.passwordPlaceholder')"
                 autocomplete="current-password"
                 v-bind="componentField"
               />
@@ -47,7 +47,7 @@
         </FormField>
 
         <Button type="submit" class="mt-2 h-10 w-full gap-2">
-          <LogInIcon class="size-4" /> 로그인
+          <LogInIcon class="size-4" /> {{ t("auth.loginTitle") }}
         </Button>
       </form>
 
@@ -57,8 +57,8 @@
         <span class="relative z-10 bg-card px-2.5 text-muted-foreground">
           {{
             signupStatus?.oauthRegistrationAllowed === false
-              ? "기존 회원 소셜 로그인"
-              : "소셜 계정으로 계속"
+              ? t("auth.oauthExistingOnly")
+              : t("auth.oauthContinue")
           }}
         </span>
       </div>
@@ -84,7 +84,7 @@
                 d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
               />
             </svg>
-            구글
+            {{ t("auth.google") }}
           </NuxtLink>
         </Button>
 
@@ -96,7 +96,7 @@
                 fill="#03C75A"
               />
             </svg>
-            네이버
+            {{ t("auth.naver") }}
           </NuxtLink>
         </Button>
 
@@ -112,7 +112,7 @@
                 d="M12 3c-5.523 0-10 3.53-10 7.885 0 2.815 1.872 5.285 4.687 6.68-.153.528-.984 3.4-1.017 3.624 0 0-.02.169.09.234a.3.3 0 0 0 .24.04c.315-.043 3.649-2.385 4.226-2.792A12.608 12.608 0 0 0 12 18.885c5.523 0 10-3.53 10-7.885S17.523 3 12 3z"
               />
             </svg>
-            카카오
+            {{ t("auth.kakao") }}
           </NuxtLink>
         </Button>
       </div>
@@ -121,9 +121,9 @@
         v-if="signupStatus?.mode !== 'disabled'"
         class="mt-6 text-center text-xs text-muted-foreground"
       >
-        아직 계정이 없으신가요?
+        {{ t("auth.noAccountYet") }}
         <NuxtLink to="/auth/join" class="ml-1 font-medium text-foreground underline-offset-4 hover:underline">
-          회원가입
+          {{ t("account.join") }}
         </NuxtLink>
       </p>
     </div>
@@ -136,6 +136,7 @@ import { useNuboLoginContext } from "~/providers/contexts/login"
 
 defineOptions({ name: "NuboMinimalLogin" })
 
+const { t } = useI18n()
 const { oauthGoogleUrl, oauthNaverUrl, oauthKakaoUrl, login } = useNuboLoginContext()
 const { getSignupStatus } = useAuth()
 const signupStatus = ref<import("~/types/auth").SignupStatus | null>(null)

@@ -1,5 +1,5 @@
 <template>
-  <section aria-label="사진 갤러리">
+  <section :aria-label="t('home.sectionGallery')">
     <div class="mb-6 flex items-end justify-between gap-4">
       <div class="min-w-0">
         <p class="nubo-kicker">Gallery</p>
@@ -14,7 +14,7 @@
         :to="`/board/${latest.config.id}/page/1`"
         class="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
       >
-        전체 사진 <ArrowRightIcon class="size-3.5" />
+        {{ t("home.allPhotos") }} <ArrowRightIcon class="size-3.5" />
       </NuxtLink>
     </div>
 
@@ -125,7 +125,7 @@
       v-else
       class="rounded-xl border border-dashed border-border/80 bg-surface/50 px-4 py-12 text-center text-sm text-muted-foreground"
     >
-      아직 등록된 사진이 없습니다.
+      {{ t("home.noPostsYet") }}
     </div>
   </section>
 </template>
@@ -135,6 +135,7 @@ import { ArrowRightIcon, HeartIcon, ImageIcon, MessageCircleIcon } from "lucide-
 import type { HomePostResult } from "~/types/home"
 
 const props = defineProps<{ latest: HomePostResult }>()
+const { t } = useI18n()
 
 const leadPosts = computed(() =>
   props.latest.items.length >= 2 ? props.latest.items.slice(0, 2) : props.latest.items,

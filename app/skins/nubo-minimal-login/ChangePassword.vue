@@ -4,26 +4,26 @@
       <header class="mb-6">
         <p class="nubo-kicker">Password</p>
         <h1 class="mt-2 text-2xl font-semibold tracking-[-0.03em] text-foreground">
-          새 비밀번호 설정
+          {{ t("auth.changePasswordTitle") }}
         </h1>
-        <p class="mt-1.5 text-xs text-muted-foreground">새로 사용할 비밀번호를 입력하세요.</p>
+        <p class="mt-1.5 text-xs text-muted-foreground">{{ t("auth.changePasswordDesc") }}</p>
       </header>
 
       <div class="space-y-4">
         <FormField name="newPassword">
           <FormItem class="space-y-2.5">
-            <FormLabel class="text-xs font-medium text-muted-foreground">새 비밀번호</FormLabel>
+            <FormLabel class="text-xs font-medium text-muted-foreground">{{ t("auth.newPassword") }}</FormLabel>
             <FormControl>
               <Input
                 v-model="resetPassword"
                 type="password"
-                placeholder="새 비밀번호"
+                :placeholder="t('auth.newPassword')"
                 @keyup.enter="updateUserPassword"
               />
               <Input
                 v-model="resetPassword2"
                 type="password"
-                placeholder="새 비밀번호 한 번 더 입력"
+                :placeholder="t('auth.newPasswordConfirm')"
                 @keyup.enter="updateUserPassword"
               />
             </FormControl>
@@ -31,11 +31,11 @@
 
           <div class="mt-4 space-y-2">
             <Button class="w-full gap-2" @click="updateUserPassword">
-              <CheckIcon class="size-4" /> 비밀번호 변경
+              <CheckIcon class="size-4" /> {{ t("auth.changePasswordSubmit") }}
             </Button>
             <Button variant="outline" class="w-full gap-2" as-child>
               <NuxtLink to="/auth/login">
-                <LogInIcon class="size-4" /> 로그인 화면으로
+                <LogInIcon class="size-4" /> {{ t("auth.goToLogin") }}
               </NuxtLink>
             </Button>
           </div>
@@ -51,5 +51,6 @@
 import { CheckIcon, LogInIcon } from "lucide-vue-next"
 import { useNuboLoginContext } from "~/providers/contexts/login"
 
+const { t } = useI18n()
 const { isLoading, resetPassword, resetPassword2, updateUserPassword } = useNuboLoginContext()
 </script>

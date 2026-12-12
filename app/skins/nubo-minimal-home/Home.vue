@@ -6,14 +6,14 @@
       <div class="min-w-0 max-w-2xl">
         <p class="nubo-kicker">{{ isSearching ? "Search" : "Community" }}</p>
         <h1 class="nubo-page-title mt-2">
-          {{ isSearching ? `‘${keyword}’ 검색 결과` : config.public.title }}
+          {{ isSearching ? t("search.resultsTitle", { keyword }) : config.public.title }}
         </h1>
         <p class="mt-2.5 text-sm leading-6 text-muted-foreground">
           <template v-if="isSearching">
-            {{ searchOptionLabel }} 기준으로 모든 게시판에서 찾은 글입니다.
+            {{ t("search.resultsSubtitle", { option: searchOptionLabel }) }}
           </template>
           <template v-else>
-            사진, 에세이, 그리고 커뮤니티의 최신 이야기를 한곳에서 만나보세요.
+            {{ t("home.subtitle") }}
           </template>
         </p>
       </div>
@@ -22,7 +22,7 @@
         <div
           class="inline-flex items-center rounded-md border border-border/80 bg-surface p-0.5"
           role="group"
-          aria-label="피드 필터"
+          :aria-label="t('home.feedFilter')"
         >
           <button
             type="button"
@@ -35,7 +35,7 @@
             :aria-pressed="viewMode === 'all'"
             @click="viewMode = 'all'"
           >
-            전체
+            {{ t("home.filterAll") }}
           </button>
           <button
             type="button"
@@ -48,7 +48,7 @@
             :aria-pressed="viewMode === 'media'"
             @click="viewMode = 'media'"
           >
-            <ImageIcon class="size-3.5" /> 사진
+            <ImageIcon class="size-3.5" /> {{ t("home.filterPhotos") }}
           </button>
         </div>
 
@@ -56,7 +56,7 @@
           variant="outline"
           size="icon"
           class="size-8"
-          aria-label="새로고침"
+          :aria-label="t('home.refresh')"
           :disabled="refreshing"
           @click="refresh"
         >
@@ -65,7 +65,7 @@
 
         <Button v-if="isLoggedIn && firstBoardId" size="sm" class="h-8 gap-1.5" as-child>
           <NuxtLink :to="`/board/${firstBoardId}/write`">
-            <PlusIcon class="size-3.5" /> 새 글
+            <PlusIcon class="size-3.5" /> {{ t("home.newPost") }}
           </NuxtLink>
         </Button>
       </div>
@@ -74,7 +74,7 @@
     <section
       v-if="!isSearching && viewMode === 'all' && featuredPhotos.length >= 3"
       class="border-b border-border/70 py-8"
-      aria-label="최근 사진"
+      :aria-label="t('home.recentPhotos')"
     >
       <div class="mb-4 flex items-center justify-between">
         <p class="nubo-kicker">Featured Photography</p>
@@ -83,7 +83,7 @@
           class="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
           @click="viewMode = 'media'"
         >
-          사진만 보기 →
+          {{ t("home.viewPhotosOnly") }}
         </button>
       </div>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -128,10 +128,10 @@
         >
           <InboxIcon class="mx-auto size-7 text-muted-foreground/50" />
           <p class="mt-3 text-sm font-medium text-foreground">
-            {{ viewMode === "media" ? "사진이 포함된 글이 없습니다" : "표시할 글이 없습니다" }}
+            {{ viewMode === "media" ? t("home.noMediaPosts") : t("home.noPosts") }}
           </p>
           <p class="mt-1 text-xs text-muted-foreground">
-            다른 필터를 선택하거나 새로고침해 보세요.
+            {{ t("home.emptyFilterHint") }}
           </p>
         </div>
 
@@ -145,13 +145,13 @@
           >
             <LoaderCircleIcon v-if="loadingMore" class="size-3.5 animate-spin" />
             <ArrowDownToLineIcon v-else class="size-3.5" />
-            {{ loadingMore ? "불러오는 중" : "이전 글 더 보기" }}
+            {{ loadingMore ? t("common.loading") : t("home.loadMore") }}
           </Button>
           <p
             v-else-if="posts.length"
             class="nubo-meta flex items-center justify-center gap-1.5 py-4 text-center"
           >
-            <CheckCircle2Icon class="size-3.5" /> 모든 게시글을 불러왔습니다.
+            <CheckCircle2Icon class="size-3.5" /> {{ t("home.allPostsLoaded") }}
           </p>
         </div>
       </div>
@@ -200,6 +200,7 @@ defineOptions({ name: "NuboMinimalHome" })
 
 const config = useRuntimeConfig()
 const route = useRoute()
+const { t } = useI18n()
 const {
   isLastPost,
   isLoggedIn,
@@ -231,14 +232,14 @@ const firstBoardId = computed(
 const searchOptionLabel = computed(
   () =>
     ({
-      [SEARCH.TITLE]: "제목",
-      [SEARCH.CONTENT]: "본문",
-      [SEARCH.WRITER]: "작성자",
-      [SEARCH.TAG]: "해시태그",
-      [SEARCH.IMAGEDESC]: "이미지 설명",
+      [SEARCH.TITLE]: t("search.optionTitle"),
+      [SEARCH.CONTENT]: t("search.optionContent"),
+      [SEARCH.WRITER]: t("search.optionWriter"),
+      [SEARCH.TAG]: t("search.optionTag"),
+      [SEARCH.IMAGEDESC]: t("search.optionImageDesc"),
     })[option.value] ||
     optionLabels.value[option.value] ||
-    "제목",
+    t("search.optionTitle"),
 )
 const mediaPosts = computed(() => posts.value.filter((post) => Boolean(post.cover)))
 const featuredPhotos = computed(() => mediaPosts.value.slice(0, 3))

@@ -59,8 +59,8 @@
       class="rounded-xl border border-dashed border-border/80 bg-surface/50 px-5 py-16 text-center"
     >
       <SearchIcon class="mx-auto size-7 text-muted-foreground/50" />
-      <p class="mt-3 text-sm font-medium text-foreground">검색 결과가 없습니다</p>
-      <p class="mt-1 text-xs text-muted-foreground">다른 검색어나 검색 조건으로 다시 시도해 보세요.</p>
+      <p class="mt-3 text-sm font-medium text-foreground">{{ t("search.noResults") }}</p>
+      <p class="mt-1 text-xs text-muted-foreground">{{ t("search.noResultsHint") }}</p>
     </div>
 
     <div class="mt-8">
@@ -73,13 +73,13 @@
       >
         <LoaderCircleIcon v-if="loadingMore" class="size-3.5 animate-spin" />
         <ArrowDownToLineIcon v-else class="size-3.5" />
-        {{ loadingMore ? "불러오는 중" : "이전 글 더 보기" }}
+        {{ loadingMore ? t("common.loading") : t("home.loadMore") }}
       </Button>
       <p
         v-else-if="posts.length > 0"
         class="nubo-meta flex items-center justify-center gap-1.5 py-4 text-center"
       >
-        <CheckCircle2Icon class="size-3.5" /> 모든 검색 결과를 불러왔습니다.
+        <CheckCircle2Icon class="size-3.5" /> {{ t("search.allLoaded") }}
       </p>
     </div>
   </div>
@@ -97,6 +97,7 @@ import {
 } from "lucide-vue-next"
 import { useNuboHomeContext } from "~/providers/contexts/home"
 
+const { t } = useI18n()
 const { isLastPost, posts, loadMorePosts } = useNuboHomeContext()
 const loadingMore = ref(false)
 

@@ -8,6 +8,7 @@ export const useLayoutProvider = (): NuboLayoutContext => {
   const router = useRouter()
   const auth = useAuthStore()
   const home = useHomeStore()
+  const { t } = useI18n()
 
   return {
     isAdmin: computed(() => auth.isAdmin),
@@ -15,11 +16,11 @@ export const useLayoutProvider = (): NuboLayoutContext => {
     user: computed(() => auth.user),
     menus: computed(() => home.menus),
     searchOptions: computed(() => [
-      { label: "제목", value: SEARCH.TITLE },
-      { label: "내용", value: SEARCH.CONTENT },
-      { label: "작성자", value: SEARCH.WRITER },
-      { label: "태그", value: SEARCH.TAG },
-      { label: "이미지", value: SEARCH.IMAGEDESC },
+      { label: t("search.optionTitle"), value: SEARCH.TITLE },
+      { label: t("search.optionContent"), value: SEARCH.CONTENT },
+      { label: t("search.optionWriter"), value: SEARCH.WRITER },
+      { label: t("search.optionTag"), value: SEARCH.TAG },
+      { label: t("search.optionImage"), value: SEARCH.IMAGEDESC },
     ]),
     searchOption: computed({ get: () => home.option, set: (val: Search) => (home.option = val) }),
     searchKeyword: computed({
@@ -30,7 +31,7 @@ export const useLayoutProvider = (): NuboLayoutContext => {
     search: (event: Event) => {
       event.preventDefault()
       if (home.keyword.length < 2) {
-        toast("검색어는 2글자 이상 입력해주세요!")
+        toast(t("search.minLengthToast"))
         return
       }
       router.push(`/search/${home.optionLabels[home.option]}/${encodeURIComponent(home.keyword)}`)
@@ -48,7 +49,7 @@ export const useLayoutProvider = (): NuboLayoutContext => {
       const target = getNotificationTarget(notification)
       if (!target) {
         await markReadRequest
-        toast("이 알림의 대상이 삭제되었거나 더 이상 존재하지 않습니다")
+        toast(t("noti.targetMissing"))
         return
       }
       await Promise.all([markReadRequest, router.push(target)])

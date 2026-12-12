@@ -1,5 +1,5 @@
 <template>
-  <section class="min-w-0" aria-label="커뮤니티 게시판">
+  <section class="min-w-0" :aria-label="t('home.sectionBoard')">
     <div class="mb-4 flex items-end justify-between gap-4">
       <div class="min-w-0">
         <p class="nubo-kicker">Community</p>
@@ -14,7 +14,7 @@
         :to="`/board/${latest.config.id}/page/1`"
         class="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
       >
-        전체 보기 <ArrowRightIcon class="size-3.5" />
+        {{ t("home.viewAll") }} <ArrowRightIcon class="size-3.5" />
       </NuxtLink>
     </div>
 
@@ -56,7 +56,7 @@
         v-if="latest.items.length === 0"
         class="py-10 text-center text-sm text-muted-foreground"
       >
-        아직 등록된 글이 없습니다.
+        {{ t("home.noPostsYet") }}
       </div>
     </div>
   </section>
@@ -67,4 +67,5 @@ import { ArrowRightIcon, EyeIcon } from "lucide-vue-next"
 import type { HomePostResult } from "~/types/home"
 
 defineProps<{ latest: HomePostResult }>()
+const { t } = useI18n()
 </script>

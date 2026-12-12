@@ -3,30 +3,30 @@
     <div class="w-full max-w-sm rounded-xl border border-border/80 bg-card p-7 sm:p-8">
       <header class="mb-7">
         <p class="nubo-kicker">Join</p>
-        <h1 class="mt-2 text-2xl font-semibold tracking-[-0.03em] text-foreground">회원가입</h1>
+        <h1 class="mt-2 text-2xl font-semibold tracking-[-0.03em] text-foreground">{{ t("auth.joinTitle") }}</h1>
         <p class="mt-1.5 text-xs text-muted-foreground">{{ description }}</p>
       </header>
 
       <div class="space-y-4">
         <FormField v-if="signupStatus?.mode === 'disabled'" name="disabled">
           <FormItem class="space-y-2 py-4">
-            <p class="text-sm font-medium text-foreground">현재 신규 회원가입을 받지 않습니다.</p>
-            <p class="text-xs text-muted-foreground">기존 회원은 평소처럼 로그인할 수 있습니다.</p>
+            <p class="text-sm font-medium text-foreground">{{ t("auth.joinDisabledTitle") }}</p>
+            <p class="text-xs text-muted-foreground">{{ t("auth.joinDisabledDesc") }}</p>
           </FormItem>
           <Button variant="outline" class="w-full" as-child>
-            <NuxtLink to="/auth/login">로그인 화면으로</NuxtLink>
+            <NuxtLink to="/auth/login">{{ t("auth.goToLogin") }}</NuxtLink>
           </Button>
         </FormField>
 
         <template v-else>
           <FormField v-if="isValidCode" name="completed">
             <FormItem class="space-y-1.5 py-4 text-sm text-foreground">
-              <p class="font-medium">가입 인증이 완료되었습니다.</p>
-              <p class="text-xs text-muted-foreground">이제 계정에 로그인할 수 있습니다.</p>
+              <p class="font-medium">{{ t("auth.joinCompletedTitle") }}</p>
+              <p class="text-xs text-muted-foreground">{{ t("auth.joinCompletedDesc") }}</p>
             </FormItem>
             <Button class="w-full gap-2" as-child>
               <NuxtLink to="/auth/login">
-                <LogInIcon class="size-4" /> 로그인 하러가기
+                <LogInIcon class="size-4" /> {{ t("auth.goToLoginAction") }}
               </NuxtLink>
             </Button>
           </FormField>
@@ -52,25 +52,25 @@
                 </InputOTPGroup>
               </InputOTP>
               <Button class="w-full gap-2" @click="verify">
-                <BadgeCheckIcon class="size-4" /> 인증 완료
+                <BadgeCheckIcon class="size-4" /> {{ t("auth.verifyComplete") }}
               </Button>
             </FormItem>
           </FormField>
 
           <FormField v-if="isValidName && !isValidPassword" name="password">
             <FormItem class="space-y-2.5">
-              <FormLabel class="text-xs font-medium text-muted-foreground">비밀번호</FormLabel>
+              <FormLabel class="text-xs font-medium text-muted-foreground">{{ t("auth.password") }}</FormLabel>
               <FormControl>
                 <Input
                   v-model="joinPassword"
                   type="password"
-                  placeholder="비밀번호 입력"
+                  :placeholder="t('auth.passwordPlaceholder')"
                   @keyup.enter="submit"
                 />
                 <Input
                   v-model="joinPassword2"
                   type="password"
-                  placeholder="비밀번호 한 번 더 입력"
+                  :placeholder="t('auth.passwordConfirmPlaceholder')"
                   @keyup.enter="submit"
                 />
               </FormControl>
@@ -79,25 +79,25 @@
               <SendIcon class="size-4" />
               {{
                 signupStatus?.mode === "invite_only"
-                  ? "초대 확인 후 가입"
-                  : "인증 메일 요청"
+                  ? t("auth.joinInviteSubmit")
+                  : t("auth.joinVerifySubmit")
               }}
             </Button>
           </FormField>
 
           <FormField v-if="isValidEmail && !isValidName" name="name">
             <FormItem>
-              <FormLabel class="text-xs font-medium text-muted-foreground">닉네임</FormLabel>
+              <FormLabel class="text-xs font-medium text-muted-foreground">{{ t("auth.nickname") }}</FormLabel>
               <FormControl>
                 <div class="flex items-center gap-2">
                   <Input
                     v-model="joinName"
                     type="text"
-                    placeholder="사용할 닉네임"
+                    :placeholder="t('auth.nicknamePlaceholder')"
                     @keyup.enter="isUsedName"
                   />
                   <Button size="sm" class="h-9 shrink-0 gap-1.5" @click="isUsedName">
-                    <CheckIcon class="size-3.5" /> 확인
+                    <CheckIcon class="size-3.5" /> {{ t("common.confirm") }}
                   </Button>
                 </div>
               </FormControl>
@@ -106,23 +106,23 @@
 
           <FormField v-if="signupStatus?.mode === 'invite_only' && !isValidEmail" name="invite">
             <FormItem>
-              <FormLabel class="text-xs font-medium text-muted-foreground">초대 코드</FormLabel>
+              <FormLabel class="text-xs font-medium text-muted-foreground">{{ t("auth.inviteCode") }}</FormLabel>
               <FormControl>
                 <Input
                   v-model="inviteCode"
                   type="text"
-                  placeholder="관리자에게 받은 초대 코드"
+                  :placeholder="t('auth.invitePlaceholder')"
                 />
               </FormControl>
               <p class="text-[11px] text-muted-foreground">
-                초대받은 이메일과 동일한 주소로 가입해 주세요.
+                {{ t("auth.inviteHint") }}
               </p>
             </FormItem>
           </FormField>
 
           <FormField v-if="!isValidEmail" name="email">
             <FormItem>
-              <FormLabel class="text-xs font-medium text-muted-foreground">이메일</FormLabel>
+              <FormLabel class="text-xs font-medium text-muted-foreground">{{ t("auth.email") }}</FormLabel>
               <FormControl>
                 <div class="flex items-center gap-2">
                   <Input
@@ -132,7 +132,7 @@
                     @keyup.enter="isUsedEmail"
                   />
                   <Button size="sm" class="h-9 shrink-0 gap-1.5" @click="isUsedEmail">
-                    <CheckIcon class="size-3.5" /> 확인
+                    <CheckIcon class="size-3.5" /> {{ t("common.confirm") }}
                   </Button>
                 </div>
               </FormControl>
@@ -140,7 +140,7 @@
           </FormField>
 
           <Button variant="ghost" size="sm" class="w-full gap-1.5 text-xs text-muted-foreground" @click="clearJoinForm">
-            <RotateCcwIcon class="size-3.5" /> 처음부터 다시 입력
+            <RotateCcwIcon class="size-3.5" /> {{ t("auth.restartForm") }}
           </Button>
         </template>
       </div>
@@ -178,6 +178,7 @@ const {
   loadSignupStatus,
 } = useNuboLoginContext()
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -199,11 +200,11 @@ const step = computed(() => {
 })
 
 const description = computed(() => {
-  if (!signupStatus.value) return "가입 정책을 확인하고 있습니다."
-  if (signupStatus.value.mode === "disabled") return "신규 회원가입이 일시 중단되었습니다."
+  if (!signupStatus.value) return t("auth.checkingPolicy")
+  if (signupStatus.value.mode === "disabled") return t("auth.policyDisabled")
   if (signupStatus.value.mode === "invite_only") {
-    return `초대 코드가 필요합니다 (${step.value}/4)`
+    return t("auth.policyInvite", { step: step.value })
   }
-  return `이메일 인증 후 가입이 완료됩니다 (${step.value}/5)`
+  return t("auth.policyEmail", { step: step.value })
 })
 </script>

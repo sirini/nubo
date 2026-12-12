@@ -13,7 +13,7 @@
     </Button>
 
     <template #fallback>
-      <Button variant="ghost" size="icon" class="size-8 rounded-md" aria-label="화면 테마" disabled>
+      <Button variant="ghost" size="icon" class="size-8 rounded-md" :aria-label="t('theme.screenTheme')" disabled>
         <SunIcon class="size-4" />
       </Button>
     </template>
@@ -23,6 +23,7 @@
 <script setup lang="ts">
 import { MoonIcon, SunIcon } from "lucide-vue-next"
 
+const { t } = useI18n()
 const colorMode = useColorMode()
 
 const activeTheme = computed<"light" | "dark">(() => {
@@ -33,7 +34,7 @@ const activeTheme = computed<"light" | "dark">(() => {
 })
 
 const tooltip = computed(() =>
-  activeTheme.value === "light" ? "다크 모드로 전환" : "라이트 모드로 전환",
+  activeTheme.value === "light" ? t("theme.switchToDark") : t("theme.switchToLight"),
 )
 
 const cycleTheme = () => {

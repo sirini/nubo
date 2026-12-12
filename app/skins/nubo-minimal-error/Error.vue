@@ -23,7 +23,7 @@
       <div class="mt-8 flex items-center gap-2.5 pt-2">
         <Button size="sm" class="h-9 gap-1.5 px-4" @click="clearError({ redirect: '/' })">
           <ArrowLeftIcon class="size-4" aria-hidden="true" />
-          홈으로 돌아가기
+          {{ t("error.backToHome") }}
         </Button>
       </div>
     </section>
@@ -35,20 +35,17 @@ import { ArrowLeftIcon } from "lucide-vue-next"
 
 defineOptions({ name: "NuboMinimalErrorPage" })
 
+const { t } = useI18n()
 const error = useError()
 const statusCode = computed(() => error.value?.statusCode || 404)
 const title = computed(() => {
-  if (statusCode.value === 404) return "페이지를 찾을 수 없습니다"
-  if (statusCode.value === 403) return "접근 권한이 없습니다"
-  return "페이지를 불러오지 못했습니다"
+  if (statusCode.value === 404) return t("error.notFoundTitle")
+  if (statusCode.value === 403) return t("error.forbiddenTitle")
+  return t("error.genericTitle")
 })
 const description = computed(() => {
-  if (statusCode.value === 404) {
-    return "주소가 변경되었거나 삭제된 페이지일 수 있습니다. 첫 화면에서 최신 사진과 글을 살펴보세요."
-  }
-  if (statusCode.value === 403) {
-    return "열람 권한이 없거나 공개 범위가 변경된 페이지입니다. 첫 화면으로 돌아가 다른 글을 확인해 보세요."
-  }
-  return "일시적인 문제로 화면을 준비하지 못했습니다. 잠시 후 다시 시도해 주세요."
+  if (statusCode.value === 404) return t("error.notFoundDesc")
+  if (statusCode.value === 403) return t("error.forbiddenDesc")
+  return t("error.genericDesc")
 })
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <section aria-label="저널">
+  <section :aria-label="t('home.sectionJournal')">
     <div class="mb-5 flex items-end justify-between gap-4">
       <div class="min-w-0">
         <p class="nubo-kicker">Journal</p>
@@ -14,7 +14,7 @@
         :to="`/board/${latest.config.id}/page/1`"
         class="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
       >
-        모든 글 <ArrowRightIcon class="size-3.5" />
+        {{ t("home.allArticles") }} <ArrowRightIcon class="size-3.5" />
       </NuxtLink>
     </div>
 
@@ -66,7 +66,7 @@
       v-else
       class="rounded-xl border border-dashed border-border/80 bg-surface/50 px-4 py-10 text-center text-sm text-muted-foreground"
     >
-      아직 등록된 글이 없습니다.
+      {{ t("home.noPostsYet") }}
     </div>
   </section>
 </template>
@@ -76,4 +76,5 @@ import { ArrowRightIcon, BookOpenIcon, HeartIcon, MessageCircleIcon } from "luci
 import type { HomePostResult } from "~/types/home"
 
 defineProps<{ latest: HomePostResult }>()
+const { t } = useI18n()
 </script>

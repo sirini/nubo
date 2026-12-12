@@ -4,27 +4,27 @@
       <header class="mb-6">
         <p class="nubo-kicker">Password</p>
         <h1 class="mt-2 text-2xl font-semibold tracking-[-0.03em] text-foreground">
-          비밀번호 초기화
+          {{ t("auth.resetTitle") }}
         </h1>
         <p class="mt-1.5 text-xs text-muted-foreground">
-          가입한 이메일 주소로 재설정 안내를 보내드립니다.
+          {{ t("auth.resetDesc") }}
         </p>
       </header>
 
       <div class="space-y-4">
         <FormField v-if="isRequestedReset" name="requestedReset">
           <FormItem class="space-y-1.5 py-3 text-sm">
-            <p class="font-medium text-foreground">안내 메일을 발송했습니다.</p>
-            <p class="text-xs text-muted-foreground">메일함에서 재설정 링크를 확인해 주세요.</p>
+            <p class="font-medium text-foreground">{{ t("auth.resetSentTitle") }}</p>
+            <p class="text-xs text-muted-foreground">{{ t("auth.resetSentDesc") }}</p>
           </FormItem>
           <Button variant="outline" class="w-full" as-child>
-            <NuxtLink to="/auth/login">로그인으로 돌아가기</NuxtLink>
+            <NuxtLink to="/auth/login">{{ t("auth.backToLogin") }}</NuxtLink>
           </Button>
         </FormField>
 
         <FormField v-else name="resetPassword">
           <FormItem>
-            <FormLabel class="text-xs font-medium text-muted-foreground">이메일</FormLabel>
+            <FormLabel class="text-xs font-medium text-muted-foreground">{{ t("auth.email") }}</FormLabel>
             <FormControl>
               <Input
                 v-model="joinEmail"
@@ -36,7 +36,7 @@
           </FormItem>
 
           <Button class="mt-4 w-full gap-2" @click="requestResetPassword">
-            <MailIcon class="size-4" /> 초기화 메일 보내기
+            <MailIcon class="size-4" /> {{ t("auth.sendResetMail") }}
           </Button>
         </FormField>
       </div>
@@ -50,5 +50,6 @@
 import { MailIcon } from "lucide-vue-next"
 import { useNuboLoginContext } from "~/providers/contexts/login"
 
+const { t } = useI18n()
 const { isLoading, joinEmail, isRequestedReset, requestResetPassword } = useNuboLoginContext()
 </script>

@@ -5,7 +5,7 @@
         variant="ghost"
         size="icon"
         class="relative size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-        :aria-label="unreadCount > 0 ? `읽지 않은 알림 ${unreadCount}개` : '내 알림 목록 열기'"
+        :aria-label="unreadCount > 0 ? t('noti.unreadCount', { count: unreadCount }) : t('noti.open')"
       >
         <BellIcon class="size-4" />
         <span
@@ -20,7 +20,7 @@
       <SheetHeader class="border-b border-border/70 px-5 py-4 text-left">
         <div class="flex items-center justify-between gap-2 pr-8">
           <SheetTitle class="text-sm font-semibold tracking-[-0.015em]">
-            알림
+            {{ t("noti.title") }}
             <span v-if="unreadCount > 0" class="ml-1.5 text-xs font-normal text-muted-foreground">
               {{ unreadCount }}
             </span>
@@ -35,11 +35,11 @@
           >
             <LoaderCircleIcon v-if="isReadingAll" class="size-3 animate-spin" />
             <CheckIcon v-else class="size-3" />
-            모두 읽음
+            {{ t("noti.markAllRead") }}
           </Button>
         </div>
         <SheetDescription class="text-xs text-muted-foreground">
-          최근 반응, 댓글 및 메시지 알림입니다.
+          {{ t("noti.description") }}
         </SheetDescription>
       </SheetHeader>
 
@@ -49,7 +49,7 @@
           class="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center text-sm text-muted-foreground"
         >
           <BellOffIcon class="size-5 opacity-50" />
-          <span>새로운 알림이 없습니다.</span>
+          <span>{{ t("noti.empty") }}</span>
         </div>
 
         <button
@@ -59,7 +59,7 @@
           type="button"
           class="flex w-full items-start gap-3 px-5 py-3.5 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           :class="{ 'bg-surface/70': !noti.checked }"
-          :aria-label="`${recoverChars(noti.fromUser.name)}님이 ${presentation(noti).action}. ${presentation(noti).callToAction}`"
+          :aria-label="`${recoverChars(noti.fromUser.name)}${t('noti.actorSuffix')} ${presentation(noti).action}. ${presentation(noti).callToAction}`"
           @click="open(noti)"
         >
           <span
@@ -75,7 +75,7 @@
           <div class="min-w-0 flex-1 space-y-1">
             <p class="text-[13px] leading-snug text-foreground">
               <span class="font-medium">{{ recoverChars(noti.fromUser.name) }}</span>
-              <span class="text-muted-foreground">님이 {{ presentation(noti).action }}</span>
+              <span class="text-muted-foreground">{{ t("noti.actorSuffix") }} {{ presentation(noti).action }}</span>
             </p>
             <div class="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
               <span class="tabular-nums">{{ date(noti.timestamp) }}</span>
@@ -103,6 +103,7 @@ import { useNuboLayoutContext } from "~/providers/contexts/layout"
 import type { NotificationItem } from "~/types/home"
 import { getNotificationPresentation } from "~/utils/notification"
 
+const { t } = useI18n()
 const { isLoggedIn, notifications, loadNotifications, openNotification, readAllNotifications } =
   useNuboLayoutContext()
 const isOpen = ref(false)
@@ -111,7 +112,7 @@ const unreadCount = computed(
   () => notifications.value.filter((notification) => !notification.checked).length,
 )
 const presentation = (notification: NotificationItem) =>
-  getNotificationPresentation(notification.type)
+  getNotificationPresentation(notification.type, t)
 
 watch(isOpen, (open) => {
   if (open && isLoggedIn.value) void loadNotifications(10)

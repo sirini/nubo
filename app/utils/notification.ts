@@ -1,3 +1,4 @@
+import type { MessageKey } from "~/locales"
 import {
   NOTI_CHAT_MESSAGE,
   NOTI_LEAVE_COMMENT,
@@ -13,20 +14,42 @@ export type NotificationPresentation = {
   callToAction: string
 }
 
-export const getNotificationPresentation = (type: Noti): NotificationPresentation => {
+export const getNotificationPresentation = (
+  type: Noti,
+  t?: (key: MessageKey) => string,
+): NotificationPresentation => {
+  const tr = (key: MessageKey, fallback: string) => (t ? t(key) : fallback)
   switch (type) {
     case NOTI_LIKE_POST:
-      return { action: "내 게시글을 좋아합니다", callToAction: "게시글 보기" }
+      return {
+        action: tr("noti.actionLikePost", "내 게시글을 좋아합니다"),
+        callToAction: tr("noti.ctaLikePost", "게시글 보기"),
+      }
     case NOTI_LIKE_COMMENT:
-      return { action: "내 댓글을 좋아합니다", callToAction: "댓글 보기" }
+      return {
+        action: tr("noti.actionLikeComment", "내 댓글을 좋아합니다"),
+        callToAction: tr("noti.ctaLikeComment", "댓글 보기"),
+      }
     case NOTI_LEAVE_COMMENT:
-      return { action: "내 게시글에 댓글을 남겼습니다", callToAction: "댓글 보기" }
+      return {
+        action: tr("noti.actionLeaveComment", "내 게시글에 댓글을 남겼습니다"),
+        callToAction: tr("noti.ctaLeaveComment", "댓글 보기"),
+      }
     case NOTI_REPLY_COMMENT:
-      return { action: "내 댓글에 답글을 남겼습니다", callToAction: "답글 보기" }
+      return {
+        action: tr("noti.actionReplyComment", "내 댓글에 답글을 남겼습니다"),
+        callToAction: tr("noti.ctaReplyComment", "답글 보기"),
+      }
     case NOTI_CHAT_MESSAGE:
-      return { action: "나에게 1:1 메시지를 보냈습니다", callToAction: "대화 열기 및 답장" }
+      return {
+        action: tr("noti.actionChatMessage", "나에게 1:1 메시지를 보냈습니다"),
+        callToAction: tr("noti.ctaChatMessage", "대화 열기 및 답장"),
+      }
     default:
-      return { action: "새로운 활동을 남겼습니다", callToAction: "알림 확인" }
+      return {
+        action: tr("noti.actionDefault", "새로운 활동을 남겼습니다"),
+        callToAction: tr("noti.ctaDefault", "알림 확인"),
+      }
   }
 }
 

@@ -5,10 +5,10 @@
         variant="ghost"
         size="sm"
         class="h-8 gap-2 rounded-md border border-border/70 bg-surface/60 px-2.5 text-xs font-normal text-muted-foreground hover:bg-accent hover:text-foreground"
-        aria-label="커뮤니티 검색 열기"
+        :aria-label="t('search.open')"
       >
         <SearchIcon class="size-3.5 shrink-0" />
-        <span class="hidden sm:inline">검색</span>
+        <span class="hidden sm:inline">{{ t("common.search") }}</span>
         <kbd
           class="pointer-events-none hidden rounded border border-border/80 bg-background px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground lg:inline-block"
         >
@@ -19,14 +19,14 @@
 
     <DialogContent class="gap-0 overflow-hidden p-0 sm:max-w-lg">
       <DialogHeader class="border-b border-border/70 px-5 py-4 text-left">
-        <DialogTitle class="text-sm font-semibold tracking-[-0.015em]">통합 검색</DialogTitle>
+        <DialogTitle class="text-sm font-semibold tracking-[-0.015em]">{{ t("search.title") }}</DialogTitle>
         <DialogDescription class="text-xs text-muted-foreground">
-          제목, 본문, 작성자, 태그 또는 이미지 설명으로 커뮤니티 글을 찾습니다.
+          {{ t("search.description") }}
         </DialogDescription>
       </DialogHeader>
 
       <form class="space-y-4 p-5" @submit="submitSearch">
-        <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="검색 조건">
+        <div class="flex flex-wrap gap-1.5" role="radiogroup" :aria-label="t('search.criteriaLabel')">
           <button
             v-for="item in searchOptions"
             :key="item.value"
@@ -54,12 +54,12 @@
               ref="inputRef"
               v-model="searchKeyword"
               type="search"
-              placeholder="2글자 이상 검색어 입력"
+              :placeholder="t('search.placeholder')"
               class="h-10 pl-9"
               autofocus
             />
           </div>
-          <Button type="submit" class="h-10 px-4">찾기</Button>
+          <Button type="submit" class="h-10 px-4">{{ t("search.submit") }}</Button>
         </div>
       </form>
     </DialogContent>
@@ -70,6 +70,7 @@
 import { SearchIcon } from "lucide-vue-next"
 import { useNuboLayoutContext } from "~/providers/contexts/layout"
 
+const { t } = useI18n()
 const { searchOptions, searchOption, searchKeyword, search } = useNuboLayoutContext()
 const open = ref(false)
 
