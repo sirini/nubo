@@ -1,0 +1,91 @@
+<template>
+  <Sheet v-model:open="open">
+    <SheetTrigger as-child>
+      <Button
+        variant="ghost"
+        size="icon"
+        class="size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+        aria-label="내비게이션 메뉴 열기"
+      >
+        <MenuIcon class="size-4" />
+      </Button>
+    </SheetTrigger>
+
+    <SheetContent side="left" class="flex w-72 flex-col gap-0 p-0">
+      <SheetHeader class="border-b border-border/70 px-5 py-4 text-left">
+        <SheetTitle class="text-sm font-semibold tracking-[-0.02em]">
+          {{ config.public.title }}
+        </SheetTitle>
+        <SheetDescription class="sr-only">사이트 메뉴 탐색</SheetDescription>
+      </SheetHeader>
+
+      <nav class="flex-1 space-y-5 overflow-y-auto px-4 py-5" aria-label="모바일 메뉴">
+        <div>
+          <NuxtLink
+            to="/"
+            class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-accent"
+            :class="route.path === '/' ? 'bg-accent text-foreground' : 'text-muted-foreground'"
+            @click="open = false"
+          >
+            <HomeIcon class="size-4" />
+            <span>홈</span>
+          </NuxtLink>
+        </div>
+
+        <div v-for="(menu, index) in menus" :key="index" class="space-y-1">
+          <p class="nubo-kicker px-2.5 pb-1">{{ recoverChars(menu.group) }}</p>
+          <p
+            v-if="menu.boards.length === 0"
+            class="px-2.5 py-1.5 text-xs text-muted-foreground/70"
+          >
+            게시판 없음
+          </p>
+          <NuxtLink
+            v-for="board in menu.boards"
+            :key="board.id"
+            :to="`/board/${board.id}/page/1`"
+            class="flex items-center rounded-md px-2.5 py-2 text-sm transition-colors hover:bg-accent"
+            :class="
+              route.path.startsWith(`/board/${board.id}`)
+                ? 'bg-accent font-medium text-foreground'
+                : 'text-muted-foreground'
+            "
+            @click="open = false"
+          >
+            {{ recoverChars(board.name) }}
+          </NuxtLink>
+        </div>
+
+        <div class="space-y-1 border-t border-border/70 pt-4">
+          <NuxtLink
+            to="/support"
+            class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            @click="open = false"
+          >
+            <LifeBuoyIcon class="size-4" />
+            <span>고객 지원</span>
+          </NuxtLink>
+          <NuxtLink
+            v-if="isAdmin"
+            to="/admin"
+            class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            @click="open = false"
+          >
+            <SettingsIcon class="size-4" />
+            <span>관리화면</span>
+          </NuxtLink>
+        </div>
+      </nav>
+    </SheetContent>
+  </Sheet>
+</template>
+
+<script setup lang="ts">
+import { HomeIcon, LifeBuoyIcon, MenuIcon, SettingsIcon } from "lucide-vue-next"
+import { useNuboLayoutContext } from "~/providers/contexts/layout"
+
+const config = useRuntimeConfig()
+const route = useRoute()
+const { isAdmin, menus } = useNuboLayoutContext()
+const open = ref(false)
+</script>

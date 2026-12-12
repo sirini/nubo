@@ -39,6 +39,18 @@ describe("built-in skin registry", () => {
     )
   })
 
+  it("registers nubo-minimal-layout as the default layout skin", () => {
+    const { defaults, installed } = useSkins()
+
+    expect(defaults.layout).toBe("nubo-minimal-layout")
+    expect(installed.value).toContainEqual(
+      expect.objectContaining({ type: "layout", key: "nubo-minimal-layout" }),
+    )
+    expect(resolveSkinComponentPath("nubo-minimal-layout", "Layout")).toMatch(
+      /\/skins\/nubo-minimal-layout\/Layout\.vue$/,
+    )
+  })
+
   it("keeps legacy basic-board selections on their matching blog and gallery UI", () => {
     expect(resolveSkinComponentPath("nubo-basic-board", "BlogList", "DefaultList")).toMatch(
       /\/skins\/nubo-basic-blog\/BlogList\.vue$/,

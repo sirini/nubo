@@ -4,7 +4,7 @@ import type { Component } from "vue"
 import { z } from "zod"
 
 const defaults: Record<AdminSkinType, string> = {
-  layout: "nubo-basic-layout",
+  layout: "nubo-minimal-layout",
   home: "nubo-basic-home",
   admin: "nubo-basic-admin",
   login: "nubo-basic-login",

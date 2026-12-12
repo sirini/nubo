@@ -11,7 +11,7 @@ const APP_BASE_URL = normalizeAppBaseURL(env.NUXT_APP_BASE_URL)
 // 기본 스킨 설정
 const defaultSkins = {
   admin: "nubo-basic-admin",
-  layout: "nubo-basic-layout",
+  layout: "nubo-minimal-layout",
   home: "nubo-basic-home",
   login: "nubo-basic-login",
   profile: "nubo-basic-profile",

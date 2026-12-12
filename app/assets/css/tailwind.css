@@ -77,8 +77,38 @@
     @apply min-h-screen bg-background text-foreground antialiased;
     text-rendering: optimizeLegibility;
   }
+  h1,
+  h2,
+  h3,
+  h4 {
+    word-break: keep-all;
+  }
   ::selection {
-    @apply bg-primary/20 text-foreground;
+    @apply bg-foreground/12 text-foreground;
+  }
+}
+
+@layer components {
+  /* NUBO Minimal Design System — Shared Typographic & Surface Primitives */
+  .nubo-kicker {
+    @apply text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground;
+  }
+  .nubo-page-title {
+    @apply text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl;
+    word-break: keep-all;
+  }
+  .nubo-section-title {
+    @apply text-base font-semibold tracking-[-0.02em] text-foreground sm:text-lg;
+    word-break: keep-all;
+  }
+  .nubo-meta {
+    @apply text-xs text-muted-foreground tabular-nums;
+  }
+  .nubo-surface {
+    @apply rounded-xl border border-border/80 bg-card;
+  }
+  .nubo-surface-subtle {
+    @apply rounded-xl border border-border/70 bg-surface;
   }
 }
 

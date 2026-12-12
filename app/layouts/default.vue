@@ -20,7 +20,7 @@ await loadSettings()
 const homeHasPolicyLinks = computed(() => route.path === "/" && ["nubo-basic-home", "nubo-advance-home"].includes(settings.value.home))
 
 const modules = import.meta.glob("~/skins/*/Layout.vue")
-const selectedSkin = getSkin(modules, () => settings.value.layout, "nubo-basic-layout")
+const selectedSkin = getSkin(modules, () => settings.value.layout, "nubo-minimal-layout")
 
 const { addVisitHistory } = useHome()
 const auth = useAuthStore()

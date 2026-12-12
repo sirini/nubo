@@ -1,0 +1,6 @@
+/**
+ * NUBO Minimal Layout Theme Override
+ *
+ * 기본 미니멀 중립 토큰은 app/assets/css/theme.css에서 전역으로 로드합니다.
+ * 이 레이아웃에서만 색상·반경·폰트를 바꾸고 싶을 때 :root / .dark 변수를 재정의하세요.
+ */
