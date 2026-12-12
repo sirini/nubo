@@ -1,0 +1,124 @@
+{
+  "title": "Terms of Service",
+  "effective": "2026-11-09",
+  "summary": "Comprehensive revision specifying photo and personal identifier safeguards, operational standards, and rights procedures.",
+  "intro": "These Terms govern your use of this service and set forth the rights and obligations of the operator and users. Please respect the personal data and creative works of others in both public communities and private organizational spaces.",
+  "sections": [
+    {
+      "title": "Article 1. Purpose and Scope",
+      "paragraphs": [
+        "These Terms apply to the use of accounts, boards, photo sharing, comments, messages, and other community features provided through this website and its connected apps. Other NUBO deployments managed by different operators are governed by their own policies even if they share a similar name.",
+        "The developers or distributors of the NUBO software may differ from the operator of this site. Contact information for site operations and personal data inquiries is listed in the Operator Information section below."
+      ]
+    },
+    {
+      "title": "Article 2. Definitions",
+      "paragraphs": [
+        "\"User\" means any member or visitor accessing the service, and \"Member\" means a user who has completed registration. \"Operator\" means the entity installing, operating, and processing user information for this service.",
+        "\"Post\" includes photos, videos, attachments, titles, body text, tags, profiles, comments, messages, and any other content uploaded or transmitted by a user. Visibility depends on board and feature access settings."
+      ]
+    },
+    {
+      "title": "Article 3. Publication and Amendment of Terms",
+      "paragraphs": [
+        "The operator makes these Terms accessible prior to registration and throughout use. Any amendments will state the reason, key changes, and effective date at least 7 days in advance (or 30 days in advance for material or unfavorable changes), unless stricter statutory procedures apply.",
+        "Where separate consent is required, visiting the site or remaining silent is not treated as blanket agreement. Members who disagree with revised terms may contact the operator or terminate their account. Previous versions are preserved in the revision history below."
+      ]
+    },
+    {
+      "title": "Article 4. Registration and Service Agreement",
+      "paragraphs": [
+        "The service agreement is formed when a user reviews these Terms, applies for registration, and the operator approves the application. Email verification or external login authentication may be required depending on configuration.",
+        "Applications involving stolen emails or accounts, false credentials, automated bulk signups, evasion of sanctions, or unlawful purposes may be rejected, deferred, or restricted upon review. If approval is delayed due to technical issues, the operator will provide notice where feasible.",
+        "Where processing personal data of children under 14 requires verifiable parental consent, registration is only accepted when such procedures are in place. Otherwise, children under 14 are not permitted to register, and any identified accounts will be addressed with a parent or guardian."
+      ]
+    },
+    {
+      "title": "Article 5. Account Information and Security",
+      "paragraphs": [
+        "Members must use an email address they are authorized to manage and keep contact information up to date. Corporate email addresses may reveal affiliation or become inaccessible upon leaving an organization; please check organizational policies and use a personal email if appropriate.",
+        "Accounts may not be transferred, lent, or shared. If unauthorized access is suspected, change your password immediately and notify the operator. Respective responsibilities regarding account negligence and operator safeguards are determined under applicable law."
+      ]
+    },
+    {
+      "title": "Article 6. Service Provision and Changes",
+      "paragraphs": [
+        "Available features—such as reading, writing, searching, uploading, messaging, and notifications—vary by deployment configuration, board permissions, member level, and operational policies. File size, format, and rate limits follow the notices shown in each feature.",
+        "The service may be temporarily suspended for maintenance, security incidents, equipment failures, or force majeure. Planned downtime is announced in advance, and emergency outages are communicated as promptly as possible. In the event of service termination, data export options and notice periods will follow applicable law."
+      ]
+    },
+    {
+      "title": "Article 7. Standards for Photos and Personal Identifiers",
+      "paragraphs": [
+        "Even for photographs you took yourself, you must verify portrait rights, privacy, personal data protections, and location restrictions. Do not publish or transmit identifiable faces, names, badges, employee IDs, phone numbers, emails, license plates, addresses, or locations without valid consent or legal basis.",
+        "When photos include crowds, bystanders, minors, patients, customers, or colleagues, consider identifiability and context. Crop, blur, or mask identifying details as needed, and check originals, previews, captions, and tags.",
+        "Capturing an image in a public place or finding information online does not always permit reposting, editing, or searchable publication. Re-uploading to evade takedown requests or combining data to track individuals is prohibited."
+      ]
+    },
+    {
+      "title": "Article 8. Workplace and Organizational Information",
+      "paragraphs": [
+        "Data protection and security rules still apply in internal organizational deployments. Verify publication authority and company policies before posting work screens, internal emails, meeting documents, access passes, customer lists, blueprints, restricted areas, or trade secrets.",
+        "Registering with a corporate account or accessing the service over an internal network does not imply organizational endorsement of user content. Valid inspection or removal requests from authorized security officers will be reviewed and processed by the operator."
+      ]
+    },
+    {
+      "title": "Article 9. Prohibited Conduct and Community Order",
+      "paragraphs": [
+        "Illegal recordings, sexual exploitation material, child sexual abuse material, incitement of violence or crime, stalking, threats, hate speech, harassment, defamation, personal data leaks, impersonation, copyright infringement, fraud, illegal trade, and spam are strictly prohibited.",
+        "Distributing malware, exploiting vulnerabilities, bypassing access controls, stealing credentials, disrupting service, unauthorized bulk scraping, abusing reports or blocks, and evading sanctions are prohibited. Automated or repetitive posting that interferes with normal operation may also be restricted."
+      ]
+    },
+    {
+      "title": "Article 10. Content Rights and License",
+      "paragraphs": [
+        "Copyright in user posts remains with the original rights holders. Users must hold the rights needed to publish content, and public visibility does not grant other users unrestricted commercial rights.",
+        "Within the visibility scope chosen by the user, the operator may store, reproduce, transmit, display, generate thumbnails, resize, convert formats, and index content as necessary to provide the service. This is neither a copyright transfer nor an unlimited license.",
+        "Any separate use beyond service delivery—such as external promotion, sale, or AI training—requires proper rights verification and a valid legal basis such as separate consent. The operator will not arbitrarily alter the substantive meaning of posts, and moderation actions are limited to what is necessary."
+      ]
+    },
+    {
+      "title": "Article 11. Reporting and Interim Measures",
+      "paragraphs": [
+        "Suspected rights infringements or policy violations can be reported via the in-service reporting tool or the contact below. Please include the post URL, nature of the violation, affected portion, requested action, and a way to reach you. Non-members, photo subjects, and legal guardians may also submit reports.",
+        "The operator reviews urgency, likelihood of infringement, and supporting details to take appropriate measures such as hiding, restricting access, suspending, or removing content, following statutory notice and appeal procedures. Urgent or clearly unlawful disclosures may be restricted immediately.",
+        "The operator is not a court and does not make final legal determinations of ownership. Only minimal information needed for verification will be requested; do not send unnecessary national ID numbers or full identity documents."
+      ]
+    },
+    {
+      "title": "Article 12. Restrictions and Appeals",
+      "paragraphs": [
+        "Depending on severity, repetition, and impact, the operator may issue warnings, moderate posts, limit features, suspend accounts temporarily, or terminate membership. Except for urgent safety threats or statutory mandates, notice of the reason, scope, duration, and appeal process will be provided.",
+        "Users may request an explanation or review via the contact below. The operator will examine the basis of the action, notify the user of the outcome, and correct any confirmed errors. Evading sanctions or filing bad-faith reports is prohibited."
+      ]
+    },
+    {
+      "title": "Article 13. Account Deletion and Data Removal",
+      "paragraphs": [
+        "Members may delete their accounts directly on the Account Deletion page. If unable to log in, deletion may be requested through the operator contact after minimal identity verification. The scope of deleted account data is described on the deletion page and in the Privacy Policy.",
+        "Deleted data may not be recoverable. Information subject to statutory retention obligations or legitimate dispute preservation is kept with restricted purpose, scope, and duration. Account deletion does not automatically purge external search engine caches or lawful independent copies held by other users."
+      ]
+    },
+    {
+      "title": "Article 14. Operator Obligations",
+      "paragraphs": [
+        "The operator publishes the Privacy Policy and fulfills statutory duties including lawful data processing, access control, and handling infringement reports. Legitimate user feedback and complaints are reviewed and answered.",
+        "Commercial promotional messages are sent only with required opt-in consent and clear opt-out mechanisms under applicable law, strictly separated from security, verification, and service notices."
+      ]
+    },
+    {
+      "title": "Article 15. Damages and Scope of Liability",
+      "paragraphs": [
+        "Either party is liable under applicable law for damages caused to others through its own fault. Providing the service free of charge does not exempt the operator from all legal liability.",
+        "Liability relating to force majeure, third-party outages, user-posted content, or user transactions is determined based on the operator's involvement, fault, and governing law. Willful misconduct, gross negligence, and non-waivable statutory liabilities are not disclaimed."
+      ]
+    },
+    {
+      "title": "Article 16. Dispute Resolution and Governing Law",
+      "paragraphs": [
+        "Disputes are first addressed through fact-checking and good-faith consultation via the operator contact without restricting users' statutory remedies. Where applicable, these Terms are governed by the laws of the Republic of Korea, and jurisdiction follows applicable procedural law.",
+        "Additional conditions for specific features are disclosed prior to use. In the event of conflict, mandatory laws and user-protection principles prevail, and unilateral notices do not diminish statutory rights."
+      ]
+    }
+  ]
+}

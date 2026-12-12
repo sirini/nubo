@@ -13,7 +13,8 @@ describe("public support page", () => {
     expect(support).toContain('to="/terms"')
     expect(support).toContain('to="/privacy"')
     expect(support).toContain('to="/delete-account"')
-    expect(support).toContain("비밀번호, 인증 코드")
+    expect(support).toContain('t("support.emailDesc")')
+    expect(source("app/locales/ko.ts")).toContain("비밀번호, 인증 코드")
   })
 
   it("links support from the shared public navigation", () => {

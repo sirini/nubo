@@ -1,0 +1,139 @@
+{
+  "title": "Privacy Policy",
+  "effective": "2026-11-12",
+  "summary": "Notice on ongoing retention of visitor and admin audit logs and absence of log-deletion features.",
+  "intro": "The operator discloses the categories, purposes, retention, destruction, and user rights procedures for personal data processed to provide account and photo-community features. Contact details and deployment-specific disclosures appear below.",
+  "sections": [
+    {
+      "title": "1. Scope and Data Controller",
+      "paragraphs": [
+        "This policy applies to this web service and its connected mobile apps provided by the operator. Other NUBO instances operated by third parties and linked external websites are governed by their own privacy policies.",
+        "The actual operator, privacy officer, and contact address are listed in the Operator Information section. Even in internal organizational deployments, the operator defines processing authority and purposes and fulfills applicable obligations."
+      ]
+    },
+    {
+      "title": "2. Account Data and Processing Purposes",
+      "paragraphs": [
+        "Email registration processes your email address, password hash, nickname, and internal member ID for email verification, sign-in, password reset, account management, and abuse prevention. Never post plaintext passwords or send them by email.",
+        "When using external sign-in providers, the account identifier and permitted email/profile attributes supplied by the provider are used for account linking and authentication. Legal names, national ID numbers, birthdates, and gender are not required as standard signup fields.",
+        "Optional profile details such as a profile photo and bio are used for display and member identification. Omitting optional fields does not restrict general use of unrelated features."
+      ]
+    },
+    {
+      "title": "3. Posts, Photos, and Activity Data",
+      "paragraphs": [
+        "Posts, photos, files, titles, body text, tags, comments, profiles, reactions, direct messages, reports, blocks, and notification states are processed to deliver features, search, display, safety actions, and inquiry handling. Direct messages are delivered to the recipient and are not presented as end-to-end encrypted secret storage.",
+        "Faces, voices, names, emails, affiliations, or locations appearing in public photos or posts may constitute personal data if they identify an individual. Confirm you have a lawful basis before posting others' information and mask unnecessary identifiers. Data subjects may request removal of disclosures."
+      ]
+    },
+    {
+      "title": "4. Original Photos and Metadata",
+      "paragraphs": [
+        "Photo files may contain EXIF or other metadata such as camera gear, capture time, location, author, and editing history. This service provides features that extract and display EXIF details such as camera model, exposure settings, dimensions, and capture date.",
+        "Original file and metadata handling may vary by upload path and file type. Automatic stripping of all GPS or identifying metadata is not guaranteed. Please inspect both the file and visible details (faces, badges, addresses) before publishing.",
+        "For photos with sensitive locations or contexts, or work screens, internal emails, and customer lists, publish only what is authorized and necessary, considering both thumbnails and potential access to originals."
+      ]
+    },
+    {
+      "title": "5. Automatically Generated Data and Collection Channels",
+      "paragraphs": [
+        "Information is collected through user inputs and feature usage such as registration, login, profile edits, uploads, comments, messages, reports, and inquiries. Depending on server and proxy configuration, access IPs, timestamps, paths, errors, and security logs may be recorded.",
+        "If mobile push notifications are enabled, installation identifiers and device details required for delivery are processed and can be managed in device settings. Deployment-specific log items, retention periods, and external integrations are disclosed below.",
+        "Legacy visit statistics store only internal member IDs and visit timestamps without user IPs. The actual status, fields, and retention of security and operational logs are shown in the Operational Status section above.",
+        "Visitor access logs record timestamp, page path, raw IP address, and—when signed in—the server-verified internal member ID. Search keywords in search paths, password-reset verification codes, and URL query strings are excluded. These logs are accessible only to administrators for security response, traffic auditing, and lawful disclosure, are not automatically purged by elapsed time or account deletion, and are retained under restricted access. Neither the NUBO admin console nor the API provides a log-deletion feature. The same retention principle applies to admin page visits and admin audit logs."
+      ]
+    },
+    {
+      "title": "6. Legal Basis and Purpose Limitation",
+      "paragraphs": [
+        "Data processing for account and publishing features is conducted on appropriate legal bases such as contract performance, consent, or statutory obligations. Where consent is required, the purpose, items, retention period, right to refuse, and impact of refusal are separately disclosed.",
+        "Public posting or agreeing to the Terms does not constitute blanket consent for unrelated uses or external AI training. Any change of purpose requires an appropriate legal basis and notice or consent procedures."
+      ]
+    },
+    {
+      "title": "7. Retention Period and Segregated Storage",
+      "paragraphs": [
+        "Account and account-linked data are retained during service use and deleted without undue delay upon account deletion or fulfillment of purpose. The account deletion tool removes profiles, posts, photos, comments, reactions, messages, notifications, and login credentials.",
+        "Security and operational logs are kept only for the configured number of UTC days (default 7 days) for incident response and abuse investigation, and are automatically expired afterward even if an account is deleted earlier. Any other statutory retention is disclosed separately; blanket 30-day re-signup locks or 5-year sanction histories are not applied by default.",
+        "Actual retention periods and deletion schedules for web server logs, security logs, inquiry/report records, and backups are disclosed in the deployment-specific processing details below.",
+        "Admin privacy-processing audit logs are separate from short-term operational logs and are retained continuously rather than auto-deleted upon expiry or account deletion. The NUBO admin console and API do not provide a deletion function; operators review records and backups under internal governance."
+      ]
+    },
+    {
+      "title": "8. Destruction Procedures and Methods",
+      "paragraphs": [
+        "Unneeded data is removed from the database and linked storage files using storage-appropriate irreversible deletion methods; any physical printouts are shredded or destroyed.",
+        "Backups and replicas are access-restricted and rotated on the disclosed schedule so deletion requests are honored upon restoration. External search caches or independent copies saved by recipients may require separate removal requests."
+      ]
+    },
+    {
+      "title": "9. Visibility Scope and Third-Party Provision",
+      "paragraphs": [
+        "Content posted to public boards or profiles may be viewed by non-members or indexed by external search engines. Even in restricted boards, authorized viewers cannot be technically prevented from capturing or resharing content. Please verify appropriateness before posting.",
+        "The operator does not arbitrarily sell or disclose personal data. Any separate third-party provision requires prior notice of recipient, purpose, items, retention, and right to refuse, along with a valid legal basis. Requests from law enforcement are processed only after verifying lawful authority, procedure, and scope."
+      ]
+    },
+    {
+      "title": "10. Outsourcing and Optional External Integrations",
+      "paragraphs": [
+        "Core NUBO features do not transmit data to external vendors unless integrations are explicitly configured. Active integrations on this deployment are shown in the Operational Status section above; hosting or other vendor contracts are disclosed in the operator details below.",
+        "Depending on configuration, external providers may be involved in hosting, storage, email delivery, social login, push notifications, or AI image descriptions. Outsourcing is distinguished from independent third-party sharing and governed by appropriate contracts and oversight.",
+        "Supported optional integrations include Resend (email), Apple/Google Sign-In, Firebase (push notifications), and OpenAI (image descriptions). Support in software does not mean active use; check the operational status and details below for actual processors.",
+        "Before introducing analytics, advertising tools, plugins, or additional vendors, actual data flows will be verified and this policy and consent procedures updated accordingly."
+      ]
+    },
+    {
+      "title": "11. Cross-Border Transfers and AI Features",
+      "paragraphs": [
+        "Any feature transferring personal data to overseas servers requires prior disclosure of recipient, country, contact, purpose, items, timing, method, retention, legal basis, and opt-out impact, plus required procedures. Hosting locally does not make external integrations domestic.",
+        "OpenAI image description is disabled by default and operates only when both an API key and explicit feature activation are configured. When enabled, a small thumbnail and description prompt (never originals, emails, or passwords) are sent to the OpenAI API and the resulting text is stored for search. Thumbnails may still contain faces or text and are not guaranteed to be anonymized. If disabled or unconfigured, no images are transmitted.",
+        "This policy itself does not substitute for separate cross-border transfer consent or AI training consent. Actual integration and transfer terms are disclosed in the operator details below.",
+        "Generated descriptions do not identify individuals and may contain inaccuracies. Enabling this feature does not replace required privacy disclosures or lawful bases."
+      ]
+    },
+    {
+      "title": "12. Cookies and Browser Storage",
+      "paragraphs": [
+        "This service may use cookies and browser storage for session authentication, security, language preference, and display theme. A default NUBO installation does not run Google Analytics or personalized ad tracking.",
+        "You can allow, block, or clear cookies and site data in your browser settings, though blocking essential cookies may prevent login persistence or preference saving. Any added analytics or ad tools must be separately disclosed by the operator."
+      ]
+    },
+    {
+      "title": "13. Rights of Data Subjects and Legal Guardians",
+      "paragraphs": [
+        "You may request access, correction, deletion, suspension of processing, or withdrawal of consent regarding your personal data. Profile details can be edited directly and accounts deleted via the Account Deletion page. Non-member photo subjects and legal guardians may also submit requests via the operator contact.",
+        "Please provide only the minimal details needed—such as post URL, affected content, requested action, and reply contact—and redact unnecessary national ID numbers or sensitive data.",
+        "Requests are handled within statutory timelines and procedures. Where restriction, refusal, or extension applies, the reason and appeal process are provided, and verified corrections are communicated to relevant recipients."
+      ]
+    },
+    {
+      "title": "14. Children and Sensitive Data",
+      "paragraphs": [
+        "Where processing children's data is necessary, verifiable parental consent procedures must be established. Deployments without such procedures do not accept registrations from children under 14 and will work with parents/guardians to delete any identified accounts.",
+        "Do not enter sensitive or unique identifying data into general boards, profiles, or inquiries. Any biometric identification or special-category processing requires an independent legal basis and safeguards."
+      ]
+    },
+    {
+      "title": "15. Security Measures and Incident Response",
+      "paragraphs": [
+        "The operator implements safeguards appropriate to the deployment environment, including role-based access control, credential protection, security updates, administrative access restrictions, log reviews, and backup management. Passwords are stored as hashes.",
+        "Unverified guarantees such as 24/7 monitoring or universal encryption are not claimed. Confirmed breaches are handled with mitigation and statutory notifications. Users should also sign out on shared devices and never share credentials.",
+        "Admin audit logs record administrator ID, access timestamp and address, identifiable target member IDs, route/result, and CSV export purpose, with HMAC chaining, daily sealing, and monthly review tracking. Separate access controls and backups are maintained by the operator."
+      ]
+    },
+    {
+      "title": "16. Complaints and Remedies",
+      "paragraphs": [
+        "Inquiries regarding personal data, access, correction, deletion, suspension, or photo takedowns can be submitted to the Privacy Officer below. Requests from organizational security officers are processed after verifying authority and scope.",
+        "External consultation and dispute resolution are available through the Personal Information Protection Portal (privacy.go.kr), KISA Privacy Center (privacy.kisa.or.kr), or Personal Information Dispute Mediation Committee (kopico.go.kr). For urgent physical danger or crime, contact emergency authorities."
+      ]
+    },
+    {
+      "title": "17. Policy Changes and Prior Versions",
+      "paragraphs": [
+        "Updates disclose the changes, reasons, and effective date at least 7 days in advance (with longer notice for material changes). Separate consent or statutory steps are performed where required.",
+        "Full texts and effective dates of prior policies are preserved in the revision history below rather than overwritten."
+      ]
+    }
+  ]
+}

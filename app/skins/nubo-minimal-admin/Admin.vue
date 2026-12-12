@@ -14,7 +14,7 @@
           </NuxtLink>
         </div>
 
-        <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5" aria-label="관리자 메뉴">
+        <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5" :aria-label="t('admin.menuAria')">
           <div v-for="group in menuGroups" :key="group.title" class="space-y-1">
             <p class="nubo-kicker px-2.5 pb-1">{{ group.title }}</p>
             <NuxtLink
@@ -56,14 +56,14 @@
               <SheetTrigger as-child>
                 <Button variant="ghost" size="icon" class="size-8 md:hidden">
                   <MenuIcon class="size-4" />
-                  <span class="sr-only">관리 메뉴 열기</span>
+                  <span class="sr-only">{{ t("admin.openMenuSr") }}</span>
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" class="w-72 p-0">
                 <SheetHeader class="border-b border-border/70 px-5 py-4 text-left">
                   <SheetTitle class="text-sm font-semibold">Admin Console</SheetTitle>
                   <SheetDescription class="text-xs text-muted-foreground">
-                    관리할 영역을 선택하세요.
+                    {{ t("admin.selectAreaDesc") }}
                   </SheetDescription>
                 </SheetHeader>
                 <nav class="space-y-5 p-4">
@@ -95,7 +95,7 @@
 
           <Button variant="ghost" size="sm" class="h-8 gap-1.5 text-xs text-muted-foreground" as-child>
             <NuxtLink to="/">
-              <ArrowUpRightIcon class="size-3.5" /> 사이트 보기
+              <ArrowUpRightIcon class="size-3.5" /> {{ t("admin.viewSite") }}
             </NuxtLink>
           </Button>
         </header>
@@ -105,7 +105,7 @@
             <component :is="panel" :key="menu" />
             <template #fallback>
               <p class="p-6 text-sm text-muted-foreground" role="status">
-                관리 메뉴를 불러오고 있습니다.
+                {{ t("admin.loadingPanel") }}
               </p>
             </template>
           </Suspense>
@@ -145,35 +145,36 @@ import { adminMenuPaths } from "~/utils/adminRoutes"
 defineOptions({ name: "NuboMinimalAdmin" })
 
 const config = useRuntimeConfig()
+const { t } = useI18n()
 const { panel, menu } = useNuboAdminContext()
 
-const menuGroups = [
+const menuGroups = computed(() => [
   {
     title: "Overview",
-    items: [{ label: "대시보드", value: ADMIN_DASHBOARD, icon: LayoutDashboardIcon }],
+    items: [{ label: t("admin.menuDashboard"), value: ADMIN_DASHBOARD, icon: LayoutDashboardIcon }],
   },
   {
     title: "Community",
     items: [
-      { label: "게시판 관리", value: ADMIN_BOARD, icon: FileTextIcon },
-      { label: "사용자 관리", value: ADMIN_USER, icon: UsersIcon },
-      { label: "업적 배지", value: ADMIN_BADGE, icon: AwardIcon },
-      { label: "신고 관리", value: ADMIN_REPORT, icon: MessageCircleWarningIcon },
-      { label: "단체 메일", value: ADMIN_MAIL, icon: MailIcon },
+      { label: t("admin.menuBoard"), value: ADMIN_BOARD, icon: FileTextIcon },
+      { label: t("admin.menuUser"), value: ADMIN_USER, icon: UsersIcon },
+      { label: t("admin.menuBadge"), value: ADMIN_BADGE, icon: AwardIcon },
+      { label: t("admin.menuReport"), value: ADMIN_REPORT, icon: MessageCircleWarningIcon },
+      { label: t("admin.menuMail"), value: ADMIN_MAIL, icon: MailIcon },
     ],
   },
   {
     title: "System",
     items: [
-      { label: "보안·방문 로그", value: "Logs" as const, icon: ShieldCheckIcon },
-      { label: "스킨 관리", value: ADMIN_SKIN, icon: PaletteIcon },
+      { label: t("admin.menuLogs"), value: "Logs" as const, icon: ShieldCheckIcon },
+      { label: t("admin.menuSkin"), value: ADMIN_SKIN, icon: PaletteIcon },
     ],
   },
-]
+])
 
 const activeLabel = computed(
   () =>
-    menuGroups.flatMap((group) => group.items).find((item) => item.value === menu.value)?.label ||
-    "대시보드",
+    menuGroups.value.flatMap((group) => group.items).find((item) => item.value === menu.value)?.label ||
+    t("admin.menuDashboard"),
 )
 </script>

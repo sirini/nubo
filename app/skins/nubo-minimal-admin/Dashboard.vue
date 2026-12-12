@@ -8,13 +8,12 @@
       <div class="flex gap-3">
         <TriangleAlertIcon class="mt-0.5 size-4 shrink-0 text-warning" />
         <div class="min-w-0 space-y-1.5">
-          <p class="font-semibold text-foreground">NUBO 실행 버전 확인이 필요합니다</p>
+          <p class="font-semibold text-foreground">{{ t("admin.versionAlertTitle") }}</p>
           <ul class="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
             <li v-for="message in compatibilityMessages" :key="message">{{ message }}</li>
           </ul>
           <p class="text-xs text-muted-foreground">
-            NUBO 소스 폴더에서 <code>./bin/nubo download --dry-run</code>으로 고정된 runtime을
-            확인하세요.
+            {{ t("admin.versionAlertHint") }}
           </p>
         </div>
       </div>
@@ -28,16 +27,15 @@
       <div class="flex gap-3">
         <MailWarningIcon class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <div>
-          <p class="text-sm font-medium text-foreground">Resend 이메일 발송 설정이 필요합니다</p>
+          <p class="text-sm font-medium text-foreground">{{ t("admin.resendSetupTitle") }}</p>
           <p class="mt-0.5 text-xs text-muted-foreground">
-            <code>RESEND_API_KEY</code>와 발신 주소를 설정하면 가입 인증·비밀번호 재설정 메일을
-            보낼 수 있습니다.
+            {{ t("admin.resendSetupDesc") }}
           </p>
         </div>
       </div>
       <Button variant="outline" size="sm" class="h-8 shrink-0 gap-1.5 text-xs" as-child>
         <a href="https://resend.com/signup" target="_blank" rel="noopener noreferrer">
-          Resend 설정 <ExternalLinkIcon class="size-3.5" />
+          {{ t("admin.resendSetupAction") }} <ExternalLinkIcon class="size-3.5" />
         </a>
       </Button>
     </div>
@@ -50,16 +48,15 @@
       <div class="flex gap-3">
         <MailWarningIcon class="mt-0.5 size-4 shrink-0 text-warning" />
         <div>
-          <p class="text-sm font-medium text-foreground">Resend 발신 도메인 확인이 필요합니다</p>
+          <p class="text-sm font-medium text-foreground">{{ t("admin.resendDomainTitle") }}</p>
           <p class="mt-0.5 text-xs text-muted-foreground">
-            <code>{{ mailStatus.from }}</code> 도메인 상태가
-            <strong>{{ mailStatus.domainStatus }}</strong>입니다.
+            {{ t("admin.resendDomainDesc", { from: mailStatus.from, status: mailStatus.domainStatus }) }}
           </p>
         </div>
       </div>
       <Button variant="outline" size="sm" class="h-8 shrink-0 gap-1.5 text-xs" as-child>
         <a href="https://resend.com/domains" target="_blank" rel="noopener noreferrer">
-          도메인 확인 <ExternalLinkIcon class="size-3.5" />
+          {{ t("admin.resendDomainAction") }} <ExternalLinkIcon class="size-3.5" />
         </a>
       </Button>
     </div>
@@ -70,7 +67,7 @@
         <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
           {{ num(statPost.total) }}
         </p>
-        <p class="nubo-meta mt-1">오늘 +{{ num(statPost.history[0]?.visit || 0) }}</p>
+        <p class="nubo-meta mt-1">{{ t("admin.todayPlus", { count: num(statPost.history[0]?.visit || 0) }) }}</p>
       </div>
 
       <div class="rounded-xl border border-border/80 bg-card p-4">
@@ -78,7 +75,7 @@
         <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
           {{ num(statReply.total) }}
         </p>
-        <p class="nubo-meta mt-1">오늘 +{{ num(statReply.history[0]?.visit || 0) }}</p>
+        <p class="nubo-meta mt-1">{{ t("admin.todayPlus", { count: num(statReply.history[0]?.visit || 0) }) }}</p>
       </div>
 
       <div class="rounded-xl border border-border/80 bg-card p-4">
@@ -86,7 +83,7 @@
         <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
           {{ num(statUser.total) }}
         </p>
-        <p class="nubo-meta mt-1">오늘 +{{ num(statUser.history[0]?.visit || 0) }}</p>
+        <p class="nubo-meta mt-1">{{ t("admin.todayPlus", { count: num(statUser.history[0]?.visit || 0) }) }}</p>
       </div>
 
       <div class="rounded-xl border border-border/80 bg-card p-4">
@@ -94,7 +91,7 @@
         <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
           {{ num(statVisit.total) }}
         </p>
-        <p class="nubo-meta mt-1">오늘 {{ num(statVisit.history[0]?.visit || 0) }}</p>
+        <p class="nubo-meta mt-1">{{ t("admin.todayCount", { count: num(statVisit.history[0]?.visit || 0) }) }}</p>
       </div>
     </div>
 
@@ -124,12 +121,12 @@
       class="overflow-hidden rounded-xl border border-border/80 bg-card"
     >
       <header class="flex items-center justify-between border-b border-border/70 px-5 py-3.5">
-        <h2 class="text-sm font-semibold text-foreground">미처리 신고</h2>
+        <h2 class="text-sm font-semibold text-foreground">{{ t("admin.pendingReports") }}</h2>
         <NuxtLink
           to="/admin/report"
           class="text-xs font-medium text-muted-foreground hover:text-foreground"
         >
-          전체 보기 →
+          {{ t("admin.viewAllArrow") }}
         </NuxtLink>
       </header>
       <div class="divide-y divide-border/60">
@@ -148,8 +145,8 @@
     <div class="grid gap-6 lg:grid-cols-2">
       <section class="overflow-hidden rounded-xl border border-border/80 bg-card">
         <header class="flex items-center justify-between border-b border-border/70 px-5 py-3.5">
-          <h2 class="text-sm font-semibold text-foreground">최근 게시글</h2>
-          <span class="nubo-meta">{{ latestPosts.length }}건</span>
+          <h2 class="text-sm font-semibold text-foreground">{{ t("admin.recentPosts") }}</h2>
+          <span class="nubo-meta">{{ t("admin.countUnit", { count: latestPosts.length }) }}</span>
         </header>
 
         <div v-if="latestPosts.length" class="divide-y divide-border/60">
@@ -164,7 +161,7 @@
                 {{ recoverChars(post.title) }}
               </p>
               <p class="nubo-meta mt-0.5 truncate">
-                {{ recoverChars(post.writer.name) }} · {{ date(post.date) }} · 조회
+                {{ recoverChars(post.writer.name) }} · {{ date(post.date) }} · {{ t("board.views") }}
                 {{ num(post.hit) }}
               </p>
             </div>
@@ -172,14 +169,14 @@
           </NuxtLink>
         </div>
         <p v-else class="px-5 py-10 text-center text-xs text-muted-foreground">
-          최근 게시글이 없습니다.
+          {{ t("admin.noRecentPosts") }}
         </p>
       </section>
 
       <section class="overflow-hidden rounded-xl border border-border/80 bg-card">
         <header class="flex items-center justify-between border-b border-border/70 px-5 py-3.5">
-          <h2 class="text-sm font-semibold text-foreground">최근 댓글</h2>
-          <span class="nubo-meta">{{ latestComments.length }}건</span>
+          <h2 class="text-sm font-semibold text-foreground">{{ t("admin.recentComments") }}</h2>
+          <span class="nubo-meta">{{ t("admin.countUnit", { count: latestComments.length }) }}</span>
         </header>
 
         <div v-if="latestComments.length" class="divide-y divide-border/60">
@@ -201,7 +198,7 @@
           </NuxtLink>
         </div>
         <p v-else class="px-5 py-10 text-center text-xs text-muted-foreground">
-          최근 댓글이 없습니다.
+          {{ t("admin.noRecentComments") }}
         </p>
       </section>
     </div>
@@ -221,6 +218,8 @@ import type { RuntimeVersionStatus } from "~/types/system"
 import { versionCompatibilityMessages } from "~/utils/runtimeVersion"
 
 defineOptions({ name: "NuboMinimalDashboard" })
+
+const { t } = useI18n()
 
 const {
   latestComments,
