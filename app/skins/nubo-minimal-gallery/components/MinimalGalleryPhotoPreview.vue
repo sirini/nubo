@@ -12,7 +12,7 @@
       >
         <img
           :src="src"
-          :alt="`${name} 미리보기`"
+          :alt="t('gallery.previewAlt', { name })"
           class="max-h-[min(20rem,50dvh)] max-w-full rounded-sm object-contain"
         />
       </TooltipContent>
@@ -25,4 +25,5 @@
 
 <script setup lang="ts">
 defineProps<{ name: string; src: string }>()
+const { t } = useI18n()
 </script>

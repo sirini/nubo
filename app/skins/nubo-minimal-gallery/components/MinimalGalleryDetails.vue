@@ -12,7 +12,7 @@
           {{ recoverChars(view.post.title) }}
         </h1>
         <p class="nubo-meta mt-2.5">
-          {{ dateFull(view.post.submitted) }} · 조회 {{ num(view.post.hit) }}
+          {{ dateFull(view.post.submitted) }} · {{ t("board.views") }} {{ num(view.post.hit) }}
         </p>
       </header>
 
@@ -53,7 +53,7 @@
           :disabled="!currentImage"
           @click="emit('openOriginal')"
         >
-          <Maximize2Icon class="size-3.5" /> 원본 보기
+          <Maximize2Icon class="size-3.5" /> {{ t("gallery.viewOriginal") }}
         </Button>
       </div>
 
@@ -106,16 +106,16 @@
       <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-5">
         <Button variant="outline" size="sm" class="h-8 gap-1.5 text-xs" as-child>
           <NuxtLink :to="`/board/${config.id}/page/${listPage}`">
-            <ListIcon class="size-3.5" /> 목록
+            <ListIcon class="size-3.5" /> {{ t("board.listShort") }}
           </NuxtLink>
         </Button>
         <div class="flex flex-wrap items-center justify-end gap-1.5">
           <Button v-if="isWriter || isAdmin" variant="outline" size="sm" class="h-8 text-xs" as-child>
-            <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">수정</NuxtLink>
+            <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">{{ t("common.edit") }}</NuxtLink>
           </Button>
           <BoardPostDeleteButton />
           <Button v-if="isLoggedIn" size="sm" class="h-8 text-xs" as-child>
-            <NuxtLink :to="`/board/${config.id}/write`">사진 올리기</NuxtLink>
+            <NuxtLink :to="`/board/${config.id}/write`">{{ t("board.uploadPhoto") }}</NuxtLink>
           </Button>
         </div>
       </footer>
@@ -129,6 +129,8 @@ import BoardImageDescription from "~/components/board/view/BoardImageDescription
 import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton.vue"
 import { useNuboViewContext } from "~/providers/contexts/view"
 import MinimalGalleryComments from "./MinimalGalleryComments.vue"
+
+const { t } = useI18n()
 
 const listPage = computed(() => {
   const page = useRoute().query.page

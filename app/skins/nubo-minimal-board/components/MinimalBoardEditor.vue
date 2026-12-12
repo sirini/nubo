@@ -3,7 +3,7 @@
     <header class="mb-8 border-b border-border/70 pb-6">
       <p class="nubo-kicker">{{ mode === "write" ? "New post" : "Edit post" }}</p>
       <h1 class="nubo-page-title mt-2">
-        {{ mode === "write" ? "새 글 쓰기" : "글 수정" }}
+        {{ mode === "write" ? t("board.newPostTitle") : t("board.editPostTitle") }}
       </h1>
       <p class="mt-2 text-sm text-muted-foreground">{{ recoverChars(config.name) }}</p>
     </header>
@@ -11,43 +11,43 @@
     <form class="space-y-7" @submit.prevent="submit">
       <div class="grid gap-4 sm:grid-cols-2">
         <div v-if="config.useCategory" class="space-y-2">
-          <Label class="text-xs font-medium text-muted-foreground">분류</Label>
-          <CommonVSelect v-model="categoryUid" :options="categoryOptions" placeholder="분류 선택" />
+          <Label class="text-xs font-medium text-muted-foreground">{{ t("board.category") }}</Label>
+          <CommonVSelect v-model="categoryUid" :options="categoryOptions" :placeholder="t('board.selectCategory')" />
         </div>
         <div class="flex items-end gap-5 pb-1.5">
           <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-            <Checkbox v-model="isSecret" /> 비밀글
+            <Checkbox v-model="isSecret" /> {{ t("board.secret") }}
           </label>
           <label
             v-if="isAdmin"
             class="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground"
           >
-            <Checkbox v-model="isNotice" /> 공지
+            <Checkbox v-model="isNotice" /> {{ t("board.notice") }}
           </label>
         </div>
       </div>
 
       <div class="space-y-2">
         <Label for="minimal-board-title" class="text-xs font-medium text-muted-foreground">
-          제목
+          {{ t("board.titleLabel") }}
         </Label>
         <Input
           id="minimal-board-title"
           v-model="title"
           class="h-11 text-base"
           maxlength="200"
-          placeholder="제목을 입력하세요"
+          :placeholder="t('board.titlePlaceholder')"
           required
         />
       </div>
 
       <div class="space-y-2">
-        <Label class="text-xs font-medium text-muted-foreground">본문</Label>
+        <Label class="text-xs font-medium text-muted-foreground">{{ t("board.contentLabel") }}</Label>
         <NuboTiptapEditor v-model="content" :config="config" />
       </div>
 
       <div class="space-y-2.5">
-        <Label class="text-xs font-medium text-muted-foreground">첨부 파일</Label>
+        <Label class="text-xs font-medium text-muted-foreground">{{ t("board.attachments") }}</Label>
         <div class="rounded-lg border border-dashed border-border/90 bg-surface/60 p-4">
           <input
             class="block w-full cursor-pointer text-xs text-muted-foreground file:mr-3 file:rounded-md file:border file:border-border file:bg-background file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-foreground hover:file:bg-accent"
@@ -68,7 +68,7 @@
               variant="ghost"
               size="icon"
               class="size-7 shrink-0"
-              aria-label="첨부 제거"
+              :aria-label="t('board.removeAttachment')"
               @click="removeFromList(index)"
             >
               <XIcon class="size-3.5" />
@@ -87,7 +87,7 @@
               variant="ghost"
               size="icon"
               class="size-7 shrink-0 text-destructive"
-              aria-label="기존 첨부 삭제"
+              :aria-label="t('board.deleteExistingAttachment')"
               @click="confirmRemoveFile(file.uid, index)"
             >
               <Trash2Icon class="size-3.5" />
@@ -97,18 +97,18 @@
       </div>
 
       <div class="space-y-2.5">
-        <Label for="minimal-board-tag" class="text-xs font-medium text-muted-foreground">태그</Label>
+        <Label for="minimal-board-tag" class="text-xs font-medium text-muted-foreground">{{ t("board.tags") }}</Label>
         <div class="flex gap-2">
           <Input
             id="minimal-board-tag"
             v-model="tag"
-            placeholder="쉼표, 스페이스 또는 Enter로 태그 추가"
+            :placeholder="t('board.tagPlaceholder')"
             enterkeyhint="done"
             @keydown="handleTagKeydown"
             @beforeinput="handleTagBeforeInput"
             @paste="handleTagPaste"
           />
-          <Button type="button" variant="outline" @click="addTag">추가</Button>
+          <Button type="button" variant="outline" @click="addTag">{{ t("board.addTag") }}</Button>
         </div>
         <div v-if="tags.length" class="flex flex-wrap gap-1.5">
           <Badge
@@ -121,7 +121,7 @@
             <button
               type="button"
               class="cursor-pointer"
-              :aria-label="`${item} 태그 삭제`"
+              :aria-label="t('board.removeTagAria', { tag: item })"
               @click="removeTag(index)"
             >
               <XIcon class="size-3" />
@@ -131,20 +131,20 @@
       </div>
 
       <footer class="flex items-center justify-between border-t border-border/70 pt-6">
-        <Button type="button" variant="ghost" @click="cancel">취소</Button>
+        <Button type="button" variant="ghost" @click="cancel">{{ t("common.cancel") }}</Button>
         <Button type="submit" class="min-w-28" :disabled="isWriting">
           <LoaderCircleIcon v-if="isWriting" class="size-4 animate-spin" />
-          {{ mode === "write" ? "게시하기" : "수정하기" }}
+          {{ mode === "write" ? t("board.publish") : t("board.update") }}
         </Button>
       </footer>
     </form>
 
     <CommonVConfirmDialog
       v-model="isConfirmDialog"
-      title="첨부 파일 삭제"
-      desc="선택한 파일을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
-      cancel-text="그대로 두기"
-      confirm-text="삭제하기"
+      :title="t('board.deleteAttachmentTitle')"
+      :desc="t('board.deleteAttachmentDesc')"
+      :cancel-text="t('board.keepFile')"
+      :confirm-text="t('board.confirmDelete')"
       variant="destructive"
       @confirm="removeAttachedFile()"
     />
@@ -158,6 +158,7 @@ import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { useNuboWriteContext } from "~/providers/contexts/write"
 
 const props = defineProps<{ mode: "write" | "modify" }>()
+const { t } = useI18n()
 const { config, content } = useNuboEditorContext()
 const {
   addTag,
@@ -185,7 +186,7 @@ const {
 } = useNuboWriteContext()
 
 const categoryOptions = computed(() => [
-  { label: "분류 선택", value: 0 },
+  { label: t("board.selectCategory"), value: 0 },
   ...categories.value.map((category) => ({
     label: recoverChars(category.name),
     value: category.uid,

@@ -13,6 +13,7 @@
 import { toast } from "vue-sonner"
 
 const props = defineProps<{ content: string }>()
+const { t, locale } = useI18n()
 const { sanitize } = useSanitize()
 const contentElement = ref<HTMLElement>()
 const sanitizedContent = computed(() => sanitize(props.content))
@@ -46,13 +47,21 @@ const renderCodeBlocks = async () => {
       copy.type = "button"
       copy.className = "nubo-code-copy"
       copy.dataset.codeCopy = "true"
-      copy.setAttribute("aria-label", `${label.textContent} 코드 복사`)
-      copy.textContent = "복사"
+      copy.setAttribute("aria-label", t("board.copyCodeAria", { lang: label.textContent || "" }))
+      copy.textContent = t("common.copy")
       toolbar.append(label, copy)
       wrapper.append(toolbar, rendered)
       pre.replaceWith(wrapper)
     }),
   )
+}
+
+const syncCopyLabels = () => {
+  const root = contentElement.value
+  if (!root) return
+  root.querySelectorAll<HTMLButtonElement>("[data-code-copy]").forEach((btn) => {
+    btn.textContent = t("common.copy")
+  })
 }
 
 const handleContentClick = async (event: MouseEvent) => {
@@ -64,15 +73,16 @@ const handleContentClick = async (event: MouseEvent) => {
   if (!code) return
   try {
     await navigator.clipboard.writeText(code)
-    button.textContent = "복사됨"
+    button.textContent = t("common.copied")
     window.setTimeout(() => {
-      button.textContent = "복사"
+      button.textContent = t("common.copy")
     }, 1600)
   } catch {
-    toast("코드를 복사하지 못했습니다")
+    toast(t("board.copyCodeFailed"))
   }
 }
 
 onMounted(renderCodeBlocks)
 watch(() => props.content, renderCodeBlocks, { flush: "post" })
+watch(locale, syncCopyLabels)
 </script>

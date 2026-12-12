@@ -2,7 +2,7 @@
   <aside v-if="headers.length" class="hidden xl:block">
     <div class="sticky top-24">
       <p class="nubo-kicker mb-3">On this page</p>
-      <nav aria-label="글 목차" class="space-y-0.5 border-l border-border/70 pl-3.5">
+      <nav :aria-label="t('board.tocAria')" class="space-y-0.5 border-l border-border/70 pl-3.5">
         <a
           v-for="header in headers"
           :key="header.id"
@@ -25,6 +25,7 @@
 import { useNuboViewContext } from "~/providers/contexts/view"
 import type { TableOfContent } from "~/types/board"
 
+const { t } = useI18n()
 const { makeTableOfContents } = useNuboViewContext()
 const headers = ref<TableOfContent[]>([])
 const activeId = ref("")

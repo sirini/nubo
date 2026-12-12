@@ -5,7 +5,7 @@
     aria-labelledby="minimal-gallery-comments-title"
   >
     <h2 id="minimal-gallery-comments-title" class="nubo-section-title mb-5">
-      댓글 <span class="nubo-meta ml-1">{{ num(view.post.comment) }}</span>
+      {{ t("comment.heading") }} <span class="nubo-meta ml-1">{{ num(view.post.comment) }}</span>
     </h2>
 
     <div v-if="comments.length">
@@ -21,7 +21,7 @@
       v-else
       class="rounded-lg border border-dashed border-border/80 py-8 text-center text-xs text-muted-foreground"
     >
-      아직 댓글이 없습니다. 첫 댓글을 남겨보세요.
+      {{ t("comment.empty") }}
     </p>
 
     <div class="mt-6 rounded-xl border border-border/70 bg-surface/60 p-4">
@@ -32,7 +32,7 @@
             v-if="commentTarget.reply || commentTarget.modify"
             class="mt-0.5 text-[11px] text-muted-foreground"
           >
-            취소하면 작성 중인 내용이 지워집니다.
+            {{ t("comment.cancelHint") }}
           </p>
         </div>
         <Button
@@ -43,7 +43,7 @@
           class="h-7 text-xs"
           @click="cancelTarget"
         >
-          취소
+          {{ t("common.cancel") }}
         </Button>
       </div>
       <NuboTiptapEditor
@@ -53,7 +53,7 @@
         profile="comment"
       />
       <p v-else class="rounded-md border border-border/70 bg-background p-3.5 text-xs text-muted-foreground">
-        로그인 후 댓글을 작성할 수 있습니다.
+        {{ t("comment.loginRequired") }}
       </p>
       <div class="mt-3 flex justify-end">
         <Button
@@ -71,10 +71,10 @@
 
     <CommonVConfirmDialog
       v-model="isConfirmRemoveCommentDialog"
-      title="댓글 삭제"
-      desc="선택한 댓글을 삭제하시겠습니까?"
-      cancel-text="그대로 두기"
-      confirm-text="삭제하기"
+      :title="t('comment.deleteTitle')"
+      :desc="t('comment.deleteDesc')"
+      :cancel-text="t('board.keepFile')"
+      :confirm-text="t('board.confirmDelete')"
       variant="destructive"
       @confirm="removeComment()"
     />
@@ -89,6 +89,7 @@ import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { useNuboViewContext } from "~/providers/contexts/view"
 import { buildCommentTree } from "~/types/comment"
 
+const { t } = useI18n()
 const { content } = useNuboEditorContext()
 const {
   cancelCommentTarget,
@@ -110,14 +111,18 @@ const hasEnoughContent = computed(() => {
   return text.trim().length >= 10
 })
 const formTitle = computed(() =>
-  commentTarget.value.reply ? "답글 작성" : commentTarget.value.modify ? "댓글 수정" : "댓글 작성",
+  commentTarget.value.reply
+    ? t("comment.writeReply")
+    : commentTarget.value.modify
+      ? t("comment.editComment")
+      : t("comment.writeComment"),
 )
 const submitLabel = computed(() =>
   commentTarget.value.reply
-    ? "답글 남기기"
+    ? t("comment.submitReply")
     : commentTarget.value.modify
-      ? "수정 완료"
-      : "댓글 남기기",
+      ? t("comment.submitEdit")
+      : t("comment.submitComment"),
 )
 
 const cancelTarget = () => {

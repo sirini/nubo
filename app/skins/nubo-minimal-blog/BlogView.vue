@@ -56,8 +56,8 @@
               {{ recoverChars(view.post.writer.name) }}
             </NuxtLink>
             <p class="nubo-meta mt-0.5">
-              {{ date(view.post.submitted) }} · {{ getReadingTime(view.post.content) }}분 읽기 ·
-              조회 {{ num(view.post.hit) }}
+              {{ date(view.post.submitted) }} · {{ t("board.readingTime", { min: getReadingTime(view.post.content) }) }} ·
+              {{ t("board.views") }} {{ num(view.post.hit) }}
             </p>
           </div>
         </div>
@@ -158,7 +158,7 @@
       v-if="view.writerPosts.length"
       class="mx-auto max-w-3xl border-t border-border/70 px-4 py-10 sm:px-6"
     >
-      <h2 class="nubo-section-title">작성자의 다른 글</h2>
+      <h2 class="nubo-section-title">{{ t("board.authorOtherPosts") }}</h2>
       <div class="mt-4 divide-y divide-border/70">
         <NuxtLink
           v-for="post in view.writerPosts.slice(0, 3)"
@@ -179,16 +179,16 @@
     >
       <Button variant="outline" size="sm" class="h-8 gap-1.5 text-xs" as-child>
         <NuxtLink :to="`/board/${config.id}/page/${listPage}`">
-          <ListIcon class="size-3.5" /> 목록 보기
+          <ListIcon class="size-3.5" /> {{ t("board.listView") }}
         </NuxtLink>
       </Button>
       <div class="flex flex-wrap items-center gap-2">
         <Button v-if="isWriter || isAdmin" variant="outline" size="sm" class="h-8 text-xs" as-child>
-          <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">수정</NuxtLink>
+          <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">{{ t("common.edit") }}</NuxtLink>
         </Button>
         <BoardPostDeleteButton />
         <Button v-if="isLoggedIn" size="sm" class="h-8 text-xs" as-child>
-          <NuxtLink :to="`/board/${config.id}/write`">글쓰기</NuxtLink>
+          <NuxtLink :to="`/board/${config.id}/write`">{{ t("board.writePost") }}</NuxtLink>
         </Button>
       </div>
     </footer>
@@ -203,6 +203,7 @@ import MinimalBlogComments from "./components/MinimalBlogComments.vue"
 import MinimalBlogContent from "./components/MinimalBlogContent.vue"
 import MinimalBlogToc from "./components/MinimalBlogToc.vue"
 
+const { t } = useI18n()
 const { config, downloadFile, isAdmin, isLoggedIn, isWriter, setPostReaction, view } =
   useNuboViewContext()
 const listPage = computed(() => {

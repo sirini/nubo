@@ -16,18 +16,18 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <Button v-if="isAdmin" variant="outline" size="icon" class="size-8" as-child>
-            <NuxtLink :to="`/admin/board/${config.id}`" aria-label="게시판 관리">
+            <NuxtLink :to="`/admin/board/${config.id}`" :aria-label="t('board.manage')">
               <SettingsIcon class="size-4" />
             </NuxtLink>
           </Button>
           <Button v-if="isLoggedIn" size="sm" class="h-8 gap-1.5" as-child>
             <NuxtLink :to="`/board/${config.id}/write`">
-              <PenLineIcon class="size-3.5" /> 글쓰기
+              <PenLineIcon class="size-3.5" /> {{ t("board.writePost") }}
             </NuxtLink>
           </Button>
           <Button v-else variant="outline" size="sm" class="h-8 gap-1.5" as-child>
             <NuxtLink :to="`/auth/login?redirect=/board/${config.id}/page/${page}`">
-              <LogInIcon class="size-3.5" /> 로그인
+              <LogInIcon class="size-3.5" /> {{ t("account.login") }}
             </NuxtLink>
           </Button>
         </div>
@@ -38,19 +38,19 @@
           <TableHeader class="hidden border-b border-border/70 bg-surface/80 md:table-header-group">
             <TableRow class="hover:bg-transparent">
               <TableHead class="w-16 text-center text-[11px] font-medium text-muted-foreground">
-                추천
+                {{ t("board.colRecommend") }}
               </TableHead>
               <TableHead class="text-left text-[11px] font-medium text-muted-foreground">
-                제목
+                {{ t("board.colTitle") }}
               </TableHead>
               <TableHead class="w-36 text-left text-[11px] font-medium text-muted-foreground">
-                글쓴이
+                {{ t("board.colAuthor") }}
               </TableHead>
               <TableHead class="w-24 text-center text-[11px] font-medium text-muted-foreground">
-                날짜
+                {{ t("board.colDate") }}
               </TableHead>
               <TableHead class="w-20 text-center text-[11px] font-medium text-muted-foreground">
-                조회
+                {{ t("board.colViews") }}
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -71,7 +71,7 @@
                     <span
                       class="inline-flex shrink-0 items-center rounded bg-foreground/10 px-1.5 py-0.5 text-[11px] font-medium text-foreground"
                     >
-                      공지
+                      {{ t("board.notice") }}
                     </span>
                     <NuxtLink
                       :to="postUrl(notice.uid)"
@@ -98,7 +98,7 @@
                     <span>·</span>
                     <span>{{ date(notice.submitted) }}</span>
                     <span>·</span>
-                    <span>조회 {{ num(notice.hit) }}</span>
+                    <span>{{ t("board.views") }} {{ num(notice.hit) }}</span>
                   </div>
                 </div>
               </TableCell>
@@ -176,7 +176,7 @@
                     <span>·</span>
                     <span>{{ date(post.submitted) }}</span>
                     <span>·</span>
-                    <span>조회 {{ num(post.hit) }}</span>
+                    <span>{{ t("board.views") }} {{ num(post.hit) }}</span>
                   </div>
                 </div>
               </TableCell>
@@ -204,7 +204,7 @@
 
             <TableRow v-if="posts.length === 0 && notices.length === 0">
               <TableCell colspan="5" class="py-16 text-center text-sm text-muted-foreground">
-                등록된 게시글이 없습니다.
+                {{ t("board.noPosts") }}
               </TableCell>
             </TableRow>
           </TableBody>
@@ -217,7 +217,7 @@
         <div class="flex items-center gap-2">
           <Button variant="outline" size="sm" class="h-8 gap-1" :disabled="page <= 1" as-child>
             <NuxtLink :to="setPagingUrl(Math.max(1, page - 1))">
-              <ChevronLeftIcon class="size-4" /> 이전
+              <ChevronLeftIcon class="size-4" /> {{ t("board.prevPage") }}
             </NuxtLink>
           </Button>
           <span class="nubo-meta min-w-16 text-center">{{ page }} / {{ pageCount }}</span>
@@ -229,7 +229,7 @@
             as-child
           >
             <NuxtLink :to="setPagingUrl(Math.min(pageCount, page + 1))">
-              다음 <ChevronRightIcon class="size-4" />
+              {{ t("board.nextPage") }} <ChevronRightIcon class="size-4" />
             </NuxtLink>
           </Button>
         </div>
@@ -238,17 +238,17 @@
           <CommonVSelect
             v-model="option"
             :options="searchOptions"
-            placeholder="검색 조건"
+            :placeholder="t('board.searchCriteria')"
             class="w-28 shrink-0"
           />
           <Input
             v-model="keyword"
             type="search"
-            aria-label="게시판 검색어"
-            placeholder="제목·내용·작성자·태그 검색"
+            :aria-label="t('board.searchAriaBoard')"
+            :placeholder="t('board.searchPlaceholder')"
             class="h-9"
           />
-          <Button type="submit" variant="outline" size="icon" class="size-9 shrink-0" aria-label="검색">
+          <Button type="submit" variant="outline" size="icon" class="size-9 shrink-0" :aria-label="t('common.search')">
             <SearchIcon class="size-4" />
           </Button>
         </form>
@@ -273,6 +273,7 @@ import { useNuboListContext } from "~/providers/contexts/list"
 import { SEARCH, STATUS } from "~/types/board"
 
 const route = useRoute()
+const { t } = useI18n()
 const {
   config,
   isAdmin,
@@ -292,10 +293,10 @@ const pageCount = computed(() =>
 
 const postUrl = (uid: number) => `/board/${config.value.id}/${uid}?page=${route.params.page || 1}`
 
-const searchOptions = [
-  { label: "제목", value: SEARCH.TITLE },
-  { label: "내용", value: SEARCH.CONTENT },
-  { label: "작성자", value: SEARCH.WRITER },
-  { label: "태그", value: SEARCH.TAG },
-]
+const searchOptions = computed(() => [
+  { label: t("search.optionTitle"), value: SEARCH.TITLE },
+  { label: t("search.optionContent"), value: SEARCH.CONTENT },
+  { label: t("search.optionWriter"), value: SEARCH.WRITER },
+  { label: t("search.optionTag"), value: SEARCH.TAG },
+])
 </script>

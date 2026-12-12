@@ -18,7 +18,7 @@
           <div
             class="inline-flex items-center rounded-md border border-border/80 bg-surface p-0.5"
             role="group"
-            aria-label="보기 방식"
+            :aria-label="t('gallery.viewMode')"
           >
             <button
               type="button"
@@ -32,7 +32,7 @@
               @click="layoutMode = 'grid'"
             >
               <LayoutGridIcon class="size-3.5" />
-              <span>그리드</span>
+              <span>{{ t("gallery.grid") }}</span>
             </button>
             <button
               type="button"
@@ -46,23 +46,23 @@
               @click="layoutMode = 'masonry'"
             >
               <Columns3Icon class="size-3.5" />
-              <span>원본 비율</span>
+              <span>{{ t("gallery.originalRatio") }}</span>
             </button>
           </div>
 
           <Button v-if="isAdmin" variant="outline" size="icon" class="size-8" as-child>
-            <NuxtLink :to="`/admin/board/${config.id}`" aria-label="게시판 관리">
+            <NuxtLink :to="`/admin/board/${config.id}`" :aria-label="t('board.manage')">
               <SettingsIcon class="size-4" />
             </NuxtLink>
           </Button>
           <Button v-if="isLoggedIn" size="sm" class="h-8 gap-1.5" as-child>
             <NuxtLink :to="`/board/${config.id}/write`">
-              <ImageUpIcon class="size-3.5" /> 사진 올리기
+              <ImageUpIcon class="size-3.5" /> {{ t("board.uploadPhoto") }}
             </NuxtLink>
           </Button>
           <Button v-else variant="outline" size="sm" class="h-8 gap-1.5" as-child>
             <NuxtLink :to="`/auth/login?redirect=/board/${config.id}/page/${page}`">
-              <LogInIcon class="size-3.5" /> 로그인
+              <LogInIcon class="size-3.5" /> {{ t("account.login") }}
             </NuxtLink>
           </Button>
         </div>
@@ -102,14 +102,14 @@
                 v-else
                 class="flex aspect-4/3 items-center justify-center text-xs text-media-foreground/50"
               >
-                이미지 없음
+                {{ t("gallery.noImage") }}
               </div>
 
               <span
                 v-if="post.status === STATUS.SECRET"
                 class="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded bg-black/65 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs"
               >
-                <LockIcon class="size-3" /> 비밀글
+                <LockIcon class="size-3" /> {{ t("board.secret") }}
               </span>
             </div>
 
@@ -138,7 +138,7 @@
         class="rounded-xl border border-dashed border-border/80 bg-surface/50 py-24 text-center"
       >
         <ImageIcon class="mx-auto size-7 text-muted-foreground/50" />
-        <p class="mt-3 text-sm text-muted-foreground">아직 전시된 사진이 없습니다.</p>
+        <p class="mt-3 text-sm text-muted-foreground">{{ t("gallery.noPhotos") }}</p>
       </div>
 
       <footer
@@ -147,7 +147,7 @@
         <div class="flex items-center gap-2">
           <Button variant="outline" size="sm" class="h-8 gap-1" :disabled="page <= 1" as-child>
             <NuxtLink :to="setPagingUrl(Math.max(1, page - 1))">
-              <ChevronLeftIcon class="size-4" /> 이전
+              <ChevronLeftIcon class="size-4" /> {{ t("board.prevPage") }}
             </NuxtLink>
           </Button>
           <span class="nubo-meta min-w-16 text-center">{{ page }} / {{ pageCount }}</span>
@@ -159,7 +159,7 @@
             as-child
           >
             <NuxtLink :to="setPagingUrl(Math.min(pageCount, page + 1))">
-              다음 <ChevronRightIcon class="size-4" />
+              {{ t("board.nextPage") }} <ChevronRightIcon class="size-4" />
             </NuxtLink>
           </Button>
         </div>
@@ -168,17 +168,17 @@
           <CommonVSelect
             v-model="option"
             :options="searchOptions"
-            placeholder="검색 조건"
+            :placeholder="t('board.searchCriteria')"
             class="w-28 shrink-0"
           />
           <Input
             v-model="keyword"
             type="search"
-            aria-label="갤러리 검색어"
-            placeholder="제목·작성자·태그·이미지 검색"
+            :aria-label="t('board.searchAriaGallery')"
+            :placeholder="t('board.searchGalleryPlaceholder')"
             class="h-9"
           />
-          <Button type="submit" variant="outline" size="icon" class="size-9 shrink-0" aria-label="검색">
+          <Button type="submit" variant="outline" size="icon" class="size-9 shrink-0" :aria-label="t('common.search')">
             <SearchIcon class="size-4" />
           </Button>
         </form>
@@ -203,6 +203,7 @@ import {
 import { useNuboListContext } from "~/providers/contexts/list"
 import { SEARCH, STATUS } from "~/types/board"
 
+const { t } = useI18n()
 const { config, isAdmin, isLoggedIn, keyword, option, page, posts, searchPost, setPagingUrl, totalPostCount } =
   useNuboListContext()
 const pageCount = computed(() =>
@@ -211,10 +212,10 @@ const pageCount = computed(() =>
 
 const layoutMode = ref<"grid" | "masonry">("grid")
 
-const searchOptions = [
-  { label: "제목", value: SEARCH.TITLE },
-  { label: "작성자", value: SEARCH.WRITER },
-  { label: "태그", value: SEARCH.TAG },
-  { label: "이미지", value: SEARCH.IMAGEDESC },
-]
+const searchOptions = computed(() => [
+  { label: t("search.optionTitle"), value: SEARCH.TITLE },
+  { label: t("search.optionWriter"), value: SEARCH.WRITER },
+  { label: t("search.optionTag"), value: SEARCH.TAG },
+  { label: t("search.optionImage"), value: SEARCH.IMAGEDESC },
+])
 </script>

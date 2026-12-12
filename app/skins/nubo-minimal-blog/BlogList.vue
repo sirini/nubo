@@ -15,24 +15,24 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <Button v-if="isAdmin" variant="outline" size="icon" class="size-8" as-child>
-          <NuxtLink :to="`/admin/board/${config.id}`" aria-label="블로그 관리">
+          <NuxtLink :to="`/admin/board/${config.id}`" :aria-label="t('board.manageBlog')">
             <SettingsIcon class="size-4" />
           </NuxtLink>
         </Button>
         <Button v-if="isLoggedIn" size="sm" class="h-8 gap-1.5" as-child>
           <NuxtLink :to="`/board/${config.id}/write`">
-            <PenLineIcon class="size-3.5" /> 글쓰기
+            <PenLineIcon class="size-3.5" /> {{ t("board.writePost") }}
           </NuxtLink>
         </Button>
         <Button v-else variant="outline" size="sm" class="h-8 gap-1.5" as-child>
           <NuxtLink :to="`/auth/login?redirect=/board/${config.id}/page/${page}`">
-            <LogInIcon class="size-3.5" /> 로그인
+            <LogInIcon class="size-3.5" /> {{ t("account.login") }}
           </NuxtLink>
         </Button>
       </div>
     </header>
 
-    <section v-if="notices.length" class="mt-6 space-y-2" aria-label="공지 글">
+    <section v-if="notices.length" class="mt-6 space-y-2" :aria-label="t('board.noticePosts')">
       <NuxtLink
         v-for="notice in notices"
         :key="notice.uid"
@@ -63,7 +63,7 @@
           v-else
           class="flex aspect-16/10 items-center justify-center bg-surface text-xs text-muted-foreground"
         >
-          대표 이미지 없음
+          {{ t("board.noCoverImage") }}
         </div>
       </NuxtLink>
 
@@ -78,7 +78,7 @@
           </Badge>
           <span>{{ date(featuredPost.submitted) }}</span>
           <span>·</span>
-          <span>{{ getReadingTime(featuredPost.content) }}분 읽기</span>
+          <span>{{ t("board.readingTime", { min: getReadingTime(featuredPost.content) }) }}</span>
         </div>
         <NuxtLink :to="postUrl(featuredPost.uid)" class="group block">
           <h2
@@ -120,7 +120,7 @@
       </article>
     </section>
 
-    <section v-if="remainingPosts.length" class="divide-y divide-border/70" aria-label="글 목록">
+    <section v-if="remainingPosts.length" class="divide-y divide-border/70" :aria-label="t('board.postList')">
       <article
         v-for="post in remainingPosts"
         :key="post.uid"
@@ -137,7 +137,7 @@
             </Badge>
             <span>{{ date(post.submitted) }}</span>
             <span>·</span>
-            <span>{{ getReadingTime(post.content) }}분 읽기</span>
+            <span>{{ t("board.readingTime", { min: getReadingTime(post.content) }) }}</span>
           </div>
           <NuxtLink :to="postUrl(post.uid)" class="group block">
             <h2
@@ -191,7 +191,7 @@
       class="mt-10 rounded-xl border border-dashed border-border/80 bg-surface/50 py-20 text-center"
     >
       <BookOpenIcon class="mx-auto size-7 text-muted-foreground/50" />
-      <p class="mt-3 text-sm text-muted-foreground">아직 발행된 글이 없습니다.</p>
+      <p class="mt-3 text-sm text-muted-foreground">{{ t("board.noBlogPosts") }}</p>
     </div>
 
     <footer
@@ -200,7 +200,7 @@
       <div class="flex items-center gap-2">
         <Button variant="outline" size="sm" class="h-8 gap-1" :disabled="page <= 1" as-child>
           <NuxtLink :to="setPagingUrl(Math.max(1, page - 1))">
-            <ChevronLeftIcon class="size-4" /> 이전
+            <ChevronLeftIcon class="size-4" /> {{ t("board.prevPage") }}
           </NuxtLink>
         </Button>
         <span class="nubo-meta min-w-16 text-center">{{ page }} / {{ pageCount }}</span>
@@ -212,7 +212,7 @@
           as-child
         >
           <NuxtLink :to="setPagingUrl(Math.min(pageCount, page + 1))">
-            다음 <ChevronRightIcon class="size-4" />
+            {{ t("board.nextPage") }} <ChevronRightIcon class="size-4" />
           </NuxtLink>
         </Button>
       </div>
@@ -221,17 +221,17 @@
         <CommonVSelect
           v-model="option"
           :options="searchOptions"
-          placeholder="검색 조건"
+          :placeholder="t('board.searchCriteria')"
           class="w-28 shrink-0"
         />
         <Input
           v-model="keyword"
           type="search"
-          aria-label="블로그 검색어"
-          placeholder="제목·내용·작성자·태그 검색"
+          :aria-label="t('board.searchAriaBlog')"
+          :placeholder="t('board.searchPlaceholder')"
           class="h-9"
         />
-        <Button type="submit" variant="outline" size="icon" class="size-9 shrink-0" aria-label="검색">
+        <Button type="submit" variant="outline" size="icon" class="size-9 shrink-0" :aria-label="t('common.search')">
           <SearchIcon class="size-4" />
         </Button>
       </form>
@@ -255,6 +255,7 @@ import { useNuboListContext } from "~/providers/contexts/list"
 import { SEARCH } from "~/types/board"
 
 const route = useRoute()
+const { t } = useI18n()
 const {
   config,
   isAdmin,
@@ -277,10 +278,10 @@ const remainingPosts = computed(() => (page.value === 1 ? posts.value.slice(1) :
 const postUrl = (uid: number) => `/board/${config.value.id}/${uid}?page=${route.params.page || 1}`
 const excerpt = (html: string) => recoverChars(stripTags(html)).trim()
 
-const searchOptions = [
-  { label: "제목", value: SEARCH.TITLE },
-  { label: "내용", value: SEARCH.CONTENT },
-  { label: "작성자", value: SEARCH.WRITER },
-  { label: "태그", value: SEARCH.TAG },
-]
+const searchOptions = computed(() => [
+  { label: t("search.optionTitle"), value: SEARCH.TITLE },
+  { label: t("search.optionContent"), value: SEARCH.CONTENT },
+  { label: t("search.optionWriter"), value: SEARCH.WRITER },
+  { label: t("search.optionTag"), value: SEARCH.TAG },
+])
 </script>

@@ -7,7 +7,7 @@
       >
         <ArrowLeftIcon class="size-3.5" /> {{ recoverChars(config.name) }}
       </NuxtLink>
-      <span class="nubo-meta">{{ readingTime }}분 읽기</span>
+      <span class="nubo-meta">{{ t("board.readingTime", { min: readingTime }) }}</span>
     </div>
 
     <article>
@@ -26,7 +26,7 @@
             variant="outline"
             class="gap-1 font-normal"
           >
-            <LockIcon class="size-3" /> 비밀글
+            <LockIcon class="size-3" /> {{ t("board.secret") }}
           </Badge>
         </div>
 
@@ -55,7 +55,7 @@
                 {{ recoverChars(view.post.writer.name) }}
               </NuxtLink>
               <p class="nubo-meta tabular-nums">
-                {{ dateFull(view.post.submitted) }} · 조회 {{ num(view.post.hit) }} · 댓글
+                {{ dateFull(view.post.submitted) }} · {{ t("board.views") }} {{ num(view.post.hit) }} · {{ t("board.comments") }}
                 {{ num(view.post.comment) }}
               </p>
             </div>
@@ -73,7 +73,7 @@
         <figure v-for="(image, index) in view.images" :key="image.file.uid || index">
           <img
             :src="getPreviewImage(image.thumbnail.large)"
-            :alt="`${recoverChars(view.post.title)} 이미지 ${index + 1}`"
+            :alt="t('board.imageAlt', { title: recoverChars(view.post.title), index: index + 1 })"
             :loading="index === 0 ? 'eager' : 'lazy'"
             class="mx-auto max-h-[75dvh] w-full rounded-xl bg-media object-contain"
           />
@@ -149,17 +149,17 @@
     <footer class="mt-8 flex flex-wrap items-center justify-between gap-3">
       <Button variant="outline" size="sm" class="h-8 gap-1.5 text-xs" as-child>
         <NuxtLink :to="`/board/${config.id}/page/${listPage}`">
-          <ListIcon class="size-3.5" /> 목록 보기
+          <ListIcon class="size-3.5" /> {{ t("board.listView") }}
         </NuxtLink>
       </Button>
 
       <div class="flex flex-wrap items-center gap-2">
         <Button v-if="isWriter || isAdmin" variant="outline" size="sm" class="h-8 text-xs" as-child>
-          <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">수정</NuxtLink>
+          <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">{{ t("common.edit") }}</NuxtLink>
         </Button>
         <BoardPostDeleteButton />
         <Button v-if="isLoggedIn" size="sm" class="h-8 text-xs" as-child>
-          <NuxtLink :to="`/board/${config.id}/write`">기사 쓰기</NuxtLink>
+          <NuxtLink :to="`/board/${config.id}/write`">{{ t("board.writeArticle") }}</NuxtLink>
         </Button>
       </div>
     </footer>
@@ -176,6 +176,8 @@ import MinimalBoardComments from "../nubo-minimal-board/components/MinimalBoardC
 import MinimalBoardContent from "../nubo-minimal-board/components/MinimalBoardContent.vue"
 
 defineOptions({ name: "NuboMinimalNewsBoardView" })
+
+const { t } = useI18n()
 
 const { config, downloadFile, isAdmin, isLoggedIn, isWriter, setPostReaction, view } =
   useNuboViewContext()

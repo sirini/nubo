@@ -10,7 +10,7 @@
             type="button"
             class="group flex h-full w-full cursor-zoom-in items-center justify-center focus-visible:outline-none"
             :disabled="!previewSource"
-            aria-label="원본 이미지를 전체 화면으로 보기"
+            :aria-label="t('gallery.viewOriginalFullscreen')"
             @click="openOriginal"
           >
             <img
@@ -19,7 +19,7 @@
               :alt="currentAlt"
               class="max-h-[calc(100dvh-11rem)] max-w-full select-none object-contain transition-opacity duration-300 group-hover:opacity-95"
             />
-            <span v-else class="text-sm text-media-foreground/50">이미지가 없습니다</span>
+            <span v-else class="text-sm text-media-foreground/50">{{ t("gallery.noImagesAvailable") }}</span>
           </button>
 
           <div
@@ -31,7 +31,7 @@
               size="icon"
               class="pointer-events-auto size-10 rounded-full border border-white/10 bg-black/55 text-white backdrop-blur-sm hover:bg-black/75"
               :disabled="imgIdx <= 0"
-              aria-label="이전 사진"
+              :aria-label="t('gallery.prevPhoto')"
               @click.stop="previous(false)"
             >
               <ChevronLeftIcon class="size-5" />
@@ -41,7 +41,7 @@
               size="icon"
               class="pointer-events-auto size-10 rounded-full border border-white/10 bg-black/55 text-white backdrop-blur-sm hover:bg-black/75"
               :disabled="imgIdx >= view.images.length - 1"
-              aria-label="다음 사진"
+              :aria-label="t('gallery.nextPhoto')"
               @click.stop="next(false)"
             >
               <ChevronRightIcon class="size-5" />
@@ -55,7 +55,7 @@
             @click="openOriginal"
           >
             <Maximize2Icon class="size-3.5" />
-            <span class="hidden sm:inline">원본</span>
+            <span class="hidden sm:inline">{{ t("gallery.original") }}</span>
           </button>
         </div>
 
@@ -73,12 +73,12 @@
                 ? 'ring-2 ring-white opacity-100'
                 : 'opacity-45 hover:opacity-80'
             "
-            :aria-label="`${idx + 1}번째 사진 보기`"
+            :aria-label="t('gallery.viewPhotoIndex', { index: idx + 1 })"
             @click="imgIdx = idx"
           >
             <img
               :src="getPreviewImage(image.thumbnail.small || image.thumbnail.large)"
-              :alt="`${recoverChars(view.post.title)} 썸네일 ${idx + 1}`"
+              :alt="t('gallery.thumbAlt', { title: recoverChars(view.post.title), index: idx + 1 })"
               class="size-full object-cover"
             />
           </button>
@@ -120,14 +120,14 @@
                 class="h-8 gap-1.5 border border-white/15 bg-white/10 text-xs text-white hover:bg-white/20"
                 @click="toggleFit"
               >
-                <ScanIcon class="size-3.5" />{{ fitToScreen ? "1:1" : "화면 맞춤" }}
+                <ScanIcon class="size-3.5" />{{ fitToScreen ? "1:1" : t("gallery.fitScreen") }}
               </Button>
               <Button
                 ref="closeButton"
                 variant="secondary"
                 size="icon"
                 class="size-8 border border-white/15 bg-white/10 text-white hover:bg-white/20"
-                aria-label="전체 화면 닫기"
+                :aria-label="t('gallery.closeFullscreen')"
                 @click="closeViewer"
               >
                 <XIcon class="size-4" />
@@ -147,7 +147,7 @@
               class="flex min-h-full flex-col items-center justify-center gap-3 text-sm text-white/70"
             >
               <LoaderCircleIcon class="size-6 animate-spin" />
-              원본 이미지를 불러오는 중입니다
+              {{ t("gallery.loadingOriginal") }}
             </div>
             <div
               v-else-if="originalError"
@@ -155,7 +155,7 @@
             >
               <p>{{ originalError }}</p>
               <Button variant="secondary" size="sm" class="mt-4" @click="loadOriginal">
-                다시 시도
+                {{ t("gallery.retry") }}
               </Button>
             </div>
             <div
@@ -190,7 +190,7 @@
             size="icon"
             class="absolute left-3 top-1/2 z-10 size-10 -translate-y-1/2 rounded-full border border-white/15 bg-white/10 text-white hover:bg-white/20 sm:left-6"
             :disabled="imgIdx <= 0"
-            aria-label="이전 원본 사진"
+            :aria-label="t('gallery.prevOriginal')"
             @click="previous(true)"
           >
             <ChevronLeftIcon class="size-5" />
@@ -201,7 +201,7 @@
             size="icon"
             class="absolute right-3 top-1/2 z-10 size-10 -translate-y-1/2 rounded-full border border-white/15 bg-white/10 text-white hover:bg-white/20 sm:right-6"
             :disabled="imgIdx >= view.images.length - 1"
-            aria-label="다음 원본 사진"
+            :aria-label="t('gallery.nextOriginal')"
             @click="next(true)"
           >
             <ChevronRightIcon class="size-5" />
@@ -225,6 +225,7 @@ import {
 import { useNuboViewContext } from "~/providers/contexts/view"
 import MinimalGalleryDetails from "./components/MinimalGalleryDetails.vue"
 
+const { t } = useI18n()
 const { imgIdx, originalImageUrl, view } = useNuboViewContext()
 const viewerOpen = ref(false)
 const fitToScreen = ref(true)
@@ -249,13 +250,13 @@ const previewSource = computed(() =>
     : getPreviewImage(view.value.post.cover),
 )
 const currentAlt = computed(
-  () => `${recoverChars(view.value.post.title)} 이미지 ${imgIdx.value + 1}`,
+  () => t("board.imageAlt", { title: recoverChars(view.value.post.title), index: imgIdx.value + 1 }),
 )
 const viewerStatus = computed(() =>
   originalLoading.value
-    ? "원본 이미지를 불러오는 중입니다"
+    ? t("gallery.loadingOriginal")
     : originalError.value ||
-      (originalUrl.value ? `${imgIdx.value + 1}번째 원본 이미지를 표시했습니다` : ""),
+      (originalUrl.value ? t("gallery.shownOriginal", { index: imgIdx.value + 1 }) : ""),
 )
 
 const loadOriginal = async () => {
@@ -265,7 +266,7 @@ const loadOriginal = async () => {
   originalError.value = ""
   originalUrl.value = ""
   if (!fileUid) {
-    originalError.value = "이 사진의 원본 파일을 찾을 수 없습니다."
+    originalError.value = t("gallery.originalNotFound")
     return
   }
   originalLoading.value = true
@@ -275,7 +276,7 @@ const loadOriginal = async () => {
   } catch (error) {
     if (sequence === requestSequence) {
       originalError.value =
-        error instanceof Error ? error.message : "원본 이미지를 불러오지 못했습니다."
+        error instanceof Error ? error.message : t("gallery.originalLoadFailed")
     }
   } finally {
     if (sequence === requestSequence) originalLoading.value = false
@@ -374,7 +375,7 @@ const endPan = (event: PointerEvent) => {
 
 const handleOriginalImageError = () => {
   originalUrl.value = ""
-  originalError.value = "원본 이미지 데이터를 표시하지 못했습니다. 다시 시도해주세요."
+  originalError.value = t("gallery.originalRenderFailed")
 }
 
 const onTouchStart = (event: TouchEvent) => {
