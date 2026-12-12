@@ -68,7 +68,7 @@ const { handleSubmit, resetForm } = useForm({
     adminUid: 1,
     groupUid: groupInfo.value.config.uid,
     type: BOARD.DEFAULT,
-    skinKey: "nubo-basic-board",
+    skinKey: "nubo-minimal-board",
     categories: "일반,유머,정보",
     rowCount: 20,
     width: 1000,

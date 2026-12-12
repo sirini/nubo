@@ -77,7 +77,7 @@ describe("admin navigation with real asynchronous skins", () => {
             ["/admin/reports", "미해결된 신고들"],
             ["/admin/mail", "단체 메일"],
             ["/admin/skins", "스킨 관리"],
-            ["/admin", "이메일 발송 알아두기"],
+            ["/admin", "최근 게시글"],
             ["/admin/members", "사용자 관리"],
           ] as const
           for (const [path, heading] of destinations) {
@@ -87,13 +87,13 @@ describe("admin navigation with real asynchronous skins", () => {
           }
           router.back()
           await vi.waitFor(() => expect(router.currentRoute.value.path).toBe("/admin"))
-          await vi.waitFor(() => expect(wrapper.findAll("h2").some((node) => node.text() === "이메일 발송 알아두기")).toBe(true))
+          await vi.waitFor(() => expect(wrapper.findAll("h2").some((node) => node.text() === "최근 게시글")).toBe(true))
           router.forward()
           await vi.waitFor(() => expect(router.currentRoute.value.path).toBe("/admin/members"))
           await vi.waitFor(() => expect(wrapper.findAll("h2").some((node) => node.text() === "사용자 관리")).toBe(true))
         }
         await wrapper.findAll('a[href="/"]').at(0)!.trigger("click")
-        await vi.waitFor(() => expect(wrapper.find("h1").text()).toBe("빌더들의 이야기"))
+        await vi.waitFor(() => expect(wrapper.find("h1").text()).toContain("NUBO"))
         expect(wrapper.find('a[href="/admin/members"]').exists()).toBe(false)
       }
       expect(renderErrors).not.toHaveBeenCalled()

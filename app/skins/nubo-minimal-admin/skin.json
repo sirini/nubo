@@ -1,0 +1,16 @@
+{
+  "key": "nubo-minimal-admin",
+  "name": "미니멀 관리화면 스킨",
+  "version": "0.1.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "정돈된 사이드바와 지표 중심 대시보드를 제공하는 NUBO 기본 미니멀 관리화면 스킨입니다",
+  "preview": "preview.png",
+  "features": [
+    "그룹형 관리자 내비게이션",
+    "지표 중심 대시보드",
+    "반응형 모바일 시트",
+    "미니멀 라이트·다크"
+  ],
+  "min_nubo_version": "1.3.1"
+}

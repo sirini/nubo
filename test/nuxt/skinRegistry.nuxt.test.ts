@@ -39,15 +39,27 @@ describe("built-in skin registry", () => {
     )
   })
 
-  it("registers nubo-minimal-layout as the default layout skin", () => {
+  it("registers the complete nubo-minimal-* series as NUBO defaults", () => {
     const { defaults, installed } = useSkins()
 
-    expect(defaults.layout).toBe("nubo-minimal-layout")
-    expect(installed.value).toContainEqual(
-      expect.objectContaining({ type: "layout", key: "nubo-minimal-layout" }),
-    )
+    expect(defaults).toEqual({
+      layout: "nubo-minimal-layout",
+      home: "nubo-minimal-home",
+      admin: "nubo-minimal-admin",
+      login: "nubo-minimal-login",
+      profile: "nubo-minimal-profile",
+      privacy: "nubo-minimal-privacy",
+      error: "nubo-minimal-error",
+      board: "nubo-minimal-board",
+    })
+    for (const [type, key] of Object.entries(defaults)) {
+      expect(installed.value).toContainEqual(expect.objectContaining({ type, key }))
+    }
     expect(resolveSkinComponentPath("nubo-minimal-layout", "Layout")).toMatch(
       /\/skins\/nubo-minimal-layout\/Layout\.vue$/,
+    )
+    expect(resolveSkinComponentPath("nubo-minimal-admin", "Admin")).toMatch(
+      /\/skins\/nubo-minimal-admin\/Admin\.vue$/,
     )
   })
 

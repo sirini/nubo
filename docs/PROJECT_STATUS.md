@@ -2,14 +2,16 @@
 
 ## Recent completion
 
-- NUBO 미니멀 디자인 시스템 1단계(기반 토큰·`nubo-minimal-layout`)(2026-12-12): 사진·글 중심의
-  무채색 라이트/다크 OKLCH 컬러 토큰(`app/assets/css/theme.css`)과 공용 타이포그래피·표면
-  유틸리티(`app/assets/css/tailwind.css`)를 도입했다. 새 `nubo-minimal-layout` 스킨(데스크톱
-  수평 상단 메뉴, `⌘K` 통합 검색 모달, 미니멀 알림 시트·계정 메뉴·모바일 드로어)을 추가하고
-  NUBO 기본 레이아웃 스킨으로 전환했다. lint(기존 경고 49개·오류 0), typecheck, 단위 테스트
-  119개, skinRegistry Nuxt 테스트 7개, production build를 통과했다. GOAPI 변경 없음.
-  다음 단계는 `nubo-minimal-gallery` → `nubo-minimal-blog` → `nubo-minimal-board` → `nubo-minimal-home`
-  순으로 새 기본 스킨 시리즈를 구축하는 것이다.
+- NUBO 미니멀 디자인 시스템 및 `nubo-minimal-*` 기본 스킨 시리즈 전면 구축(2026-12-12):
+  사진·글 중심의 무채색 라이트/다크 OKLCH 컬러 토큰(`app/assets/css/theme.css`)과 공용
+  타이포그래피·표면 유틸리티(`app/assets/css/tailwind.css`)를 도입하고, NUBO 전체 기본 스킨
+  시리즈 10종(`nubo-minimal-layout`, `nubo-minimal-gallery`, `nubo-minimal-blog`,
+  `nubo-minimal-board`, `nubo-minimal-home`, `nubo-minimal-login`, `nubo-minimal-profile`,
+  `nubo-minimal-privacy`, `nubo-minimal-error`, `nubo-minimal-admin`)을 구축해 기본값으로
+  전환했다. 기존 `nubo-basic-*`·`nubo-advance-*` 호환성과 GOAPI 계약은 그대로 유지된다.
+  lint(기존 경고 49개·오류 0), typecheck, 단위 테스트 119개, skinRegistry·admin Nuxt 테스트,
+  production build를 통과했다. 다음은 제품 소유자의 브라우저 시각 QA(라이트/다크, 갤러리·블로그·
+  게시판·홈·인증·프로필·관리자 콘솔)다.
 
 - 어드밴스 갤러리 작성·수정(2026-12-03): 새로 선택한 사진과 기존 첨부 사진에 마우스·키보드
   미리보기를 추가했다. 태그는 쉼표·스페이스·Enter로 확정하며 여러 태그를 한 번에 붙여넣을 수

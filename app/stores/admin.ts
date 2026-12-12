@@ -51,7 +51,7 @@ export const useAdminStore = defineStore("admin", () => {
   const isBoardRemoveConfirmDialog = ref<boolean>(false)
   const isAddGroupDialog = ref<boolean>(false)
   const isUserRemoveConfirmDialog = ref<boolean>(false)
-  const skin = ref<string>("nubo-basic-admin")
+  const skin = ref<string>("nubo-minimal-admin")
   const menu = ref<AdminMenu>("Dashboard")
   const dashboard = ref<AdminDashboard>({
     statistic: {

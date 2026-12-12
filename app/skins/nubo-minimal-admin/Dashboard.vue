@@ -1,0 +1,286 @@
+<template>
+  <div class="space-y-6 p-5 sm:p-6">
+    <div
+      v-if="compatibilityMessages.length"
+      class="rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm"
+      role="alert"
+    >
+      <div class="flex gap-3">
+        <TriangleAlertIcon class="mt-0.5 size-4 shrink-0 text-warning" />
+        <div class="min-w-0 space-y-1.5">
+          <p class="font-semibold text-foreground">NUBO 실행 버전 확인이 필요합니다</p>
+          <ul class="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
+            <li v-for="message in compatibilityMessages" :key="message">{{ message }}</li>
+          </ul>
+          <p class="text-xs text-muted-foreground">
+            NUBO 소스 폴더에서 <code>./bin/nubo download --dry-run</code>으로 고정된 runtime을
+            확인하세요.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div
+      v-if="mailStatusLoaded && !mailStatus.configured"
+      class="flex flex-col gap-3 rounded-xl border border-border/80 bg-surface/70 p-4 sm:flex-row sm:items-center sm:justify-between"
+      role="status"
+    >
+      <div class="flex gap-3">
+        <MailWarningIcon class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <div>
+          <p class="text-sm font-medium text-foreground">Resend 이메일 발송 설정이 필요합니다</p>
+          <p class="mt-0.5 text-xs text-muted-foreground">
+            <code>RESEND_API_KEY</code>와 발신 주소를 설정하면 가입 인증·비밀번호 재설정 메일을
+            보낼 수 있습니다.
+          </p>
+        </div>
+      </div>
+      <Button variant="outline" size="sm" class="h-8 shrink-0 gap-1.5 text-xs" as-child>
+        <a href="https://resend.com/signup" target="_blank" rel="noopener noreferrer">
+          Resend 설정 <ExternalLinkIcon class="size-3.5" />
+        </a>
+      </Button>
+    </div>
+
+    <div
+      v-else-if="mailStatusLoaded && !isMailDomainReady"
+      class="flex flex-col gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+      role="status"
+    >
+      <div class="flex gap-3">
+        <MailWarningIcon class="mt-0.5 size-4 shrink-0 text-warning" />
+        <div>
+          <p class="text-sm font-medium text-foreground">Resend 발신 도메인 확인이 필요합니다</p>
+          <p class="mt-0.5 text-xs text-muted-foreground">
+            <code>{{ mailStatus.from }}</code> 도메인 상태가
+            <strong>{{ mailStatus.domainStatus }}</strong>입니다.
+          </p>
+        </div>
+      </div>
+      <Button variant="outline" size="sm" class="h-8 shrink-0 gap-1.5 text-xs" as-child>
+        <a href="https://resend.com/domains" target="_blank" rel="noopener noreferrer">
+          도메인 확인 <ExternalLinkIcon class="size-3.5" />
+        </a>
+      </Button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="rounded-xl border border-border/80 bg-card p-4">
+        <p class="nubo-kicker">Posts</p>
+        <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
+          {{ num(statPost.total) }}
+        </p>
+        <p class="nubo-meta mt-1">오늘 +{{ num(statPost.history[0]?.visit || 0) }}</p>
+      </div>
+
+      <div class="rounded-xl border border-border/80 bg-card p-4">
+        <p class="nubo-kicker">Comments</p>
+        <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
+          {{ num(statReply.total) }}
+        </p>
+        <p class="nubo-meta mt-1">오늘 +{{ num(statReply.history[0]?.visit || 0) }}</p>
+      </div>
+
+      <div class="rounded-xl border border-border/80 bg-card p-4">
+        <p class="nubo-kicker">Members</p>
+        <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
+          {{ num(statUser.total) }}
+        </p>
+        <p class="nubo-meta mt-1">오늘 +{{ num(statUser.history[0]?.visit || 0) }}</p>
+      </div>
+
+      <div class="rounded-xl border border-border/80 bg-card p-4">
+        <p class="nubo-kicker">Visits</p>
+        <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
+          {{ num(statVisit.total) }}
+        </p>
+        <p class="nubo-meta mt-1">오늘 {{ num(statVisit.history[0]?.visit || 0) }}</p>
+      </div>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-3">
+      <div class="rounded-xl border border-border/80 bg-surface/50 px-4 py-3.5">
+        <p class="nubo-kicker">Images</p>
+        <p class="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
+          {{ num(statImage.total) }}
+        </p>
+      </div>
+      <div class="rounded-xl border border-border/80 bg-surface/50 px-4 py-3.5">
+        <p class="nubo-kicker">Files</p>
+        <p class="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
+          {{ num(statFile.total) }}
+        </p>
+      </div>
+      <div class="rounded-xl border border-border/80 bg-surface/50 px-4 py-3.5">
+        <p class="nubo-kicker">Upload Storage</p>
+        <p class="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
+          {{ formatBytes(statUploadUsage) }}
+        </p>
+      </div>
+    </div>
+
+    <section
+      v-if="latestReports.length"
+      class="overflow-hidden rounded-xl border border-border/80 bg-card"
+    >
+      <header class="flex items-center justify-between border-b border-border/70 px-5 py-3.5">
+        <h2 class="text-sm font-semibold text-foreground">미처리 신고</h2>
+        <NuxtLink
+          to="/admin/report"
+          class="text-xs font-medium text-muted-foreground hover:text-foreground"
+        >
+          전체 보기 →
+        </NuxtLink>
+      </header>
+      <div class="divide-y divide-border/60">
+        <NuxtLink
+          v-for="report in latestReports"
+          :key="report.uid"
+          to="/admin/report"
+          class="flex items-center justify-between gap-4 px-5 py-3 text-sm transition-colors hover:bg-accent/40"
+        >
+          <span class="truncate text-foreground">{{ recoverChars(report.request) }}</span>
+          <span class="nubo-meta shrink-0">{{ date(report.date) }}</span>
+        </NuxtLink>
+      </div>
+    </section>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <section class="overflow-hidden rounded-xl border border-border/80 bg-card">
+        <header class="flex items-center justify-between border-b border-border/70 px-5 py-3.5">
+          <h2 class="text-sm font-semibold text-foreground">최근 게시글</h2>
+          <span class="nubo-meta">{{ latestPosts.length }}건</span>
+        </header>
+
+        <div v-if="latestPosts.length" class="divide-y divide-border/60">
+          <NuxtLink
+            v-for="post in latestPosts"
+            :key="`${post.id}-${post.uid}`"
+            :to="`/board/${post.id}/${post.uid}`"
+            class="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-accent/40"
+          >
+            <div class="min-w-0">
+              <p class="truncate text-sm font-medium text-foreground">
+                {{ recoverChars(post.title) }}
+              </p>
+              <p class="nubo-meta mt-0.5 truncate">
+                {{ recoverChars(post.writer.name) }} · {{ date(post.date) }} · 조회
+                {{ num(post.hit) }}
+              </p>
+            </div>
+            <ArrowUpRightIcon class="size-3.5 shrink-0 text-muted-foreground/60" />
+          </NuxtLink>
+        </div>
+        <p v-else class="px-5 py-10 text-center text-xs text-muted-foreground">
+          최근 게시글이 없습니다.
+        </p>
+      </section>
+
+      <section class="overflow-hidden rounded-xl border border-border/80 bg-card">
+        <header class="flex items-center justify-between border-b border-border/70 px-5 py-3.5">
+          <h2 class="text-sm font-semibold text-foreground">최근 댓글</h2>
+          <span class="nubo-meta">{{ latestComments.length }}건</span>
+        </header>
+
+        <div v-if="latestComments.length" class="divide-y divide-border/60">
+          <NuxtLink
+            v-for="comment in latestComments"
+            :key="comment.uid"
+            :to="`/board/${comment.id}/${comment.postUid}#comments`"
+            class="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-accent/40"
+          >
+            <div class="min-w-0">
+              <p class="truncate text-sm text-foreground">
+                {{ recoverChars(stripTags(comment.content)) }}
+              </p>
+              <p class="nubo-meta mt-0.5 truncate">
+                {{ recoverChars(comment.writer.name) }} · {{ date(comment.date) }}
+              </p>
+            </div>
+            <ArrowUpRightIcon class="size-3.5 shrink-0 text-muted-foreground/60" />
+          </NuxtLink>
+        </div>
+        <p v-else class="px-5 py-10 text-center text-xs text-muted-foreground">
+          최근 댓글이 없습니다.
+        </p>
+      </section>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import {
+  ArrowUpRightIcon,
+  ExternalLinkIcon,
+  MailWarningIcon,
+  TriangleAlertIcon,
+} from "lucide-vue-next"
+import { useNuboAdminContext } from "~/providers/contexts/admin"
+import type { AdminMailStatus } from "~/types/admin"
+import type { RuntimeVersionStatus } from "~/types/system"
+import { versionCompatibilityMessages } from "~/utils/runtimeVersion"
+
+defineOptions({ name: "NuboMinimalDashboard" })
+
+const {
+  latestComments,
+  latestPosts,
+  latestReports,
+  loadInitCommentList,
+  loadInitDashboard,
+  loadInitPostList,
+  loadInitReportList,
+  statFile,
+  statImage,
+  statPost,
+  statReply,
+  statUploadUsage,
+  statUser,
+  statVisit,
+} = useNuboAdminContext()
+
+const { loadMailStatus } = useAdmin()
+const mailStatusLoaded = ref(false)
+const mailStatus = ref<AdminMailStatus>({
+  configured: false,
+  provider: "resend",
+  from: "",
+  replyTo: "",
+  domainStatus: "not_configured",
+  freeDaily: 100,
+  freeMonthly: 3000,
+  freeMarketingContacts: 1000,
+})
+const runtimeVersion = ref<RuntimeVersionStatus | null>(null)
+const compatibilityMessages = computed(() =>
+  versionCompatibilityMessages(runtimeVersion.value?.issues ?? []),
+)
+const isMailDomainReady = computed(() =>
+  ["verified", "unknown"].includes(mailStatus.value.domainStatus),
+)
+
+const formatBytes = (bytes: number) => {
+  if (!bytes || bytes <= 0) return "0 B"
+  const units = ["B", "KB", "MB", "GB", "TB"]
+  const idx = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)))
+  return `${(bytes / 1024 ** idx).toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`
+}
+
+onMounted(async () => {
+  const [, , , statusResponse, versionResponse] = await Promise.all([
+    loadInitReportList(false, 5),
+    loadInitCommentList(8),
+    loadInitPostList(8),
+    loadMailStatus().catch(() => null),
+    $fetch<RuntimeVersionStatus>("/version").catch(() => null),
+  ])
+  runtimeVersion.value = versionResponse
+  if (statusResponse?.success && statusResponse.result) {
+    mailStatus.value = statusResponse.result
+    mailStatusLoaded.value = true
+  }
+  if (statVisit.value.history.length < 1) {
+    await loadInitDashboard(90, 8)
+  }
+})
+</script>
