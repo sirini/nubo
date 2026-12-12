@@ -10,6 +10,7 @@ NUBO is a reusable community builder and media-oriented publishing platform. It 
 - Codex critically reviews proposals, implements agreed changes, tests them, and commits and pushes completed work units.
 - Work directly on `main` by default. After a coherent work unit passes proportional validation, commit and push `main` immediately; if an isolated branch is necessary, merge it with a merge commit first. Product-owner QA may follow on `main`; pause only when the product owner explicitly requests a QA gate or validation is incomplete.
 - Preserve unrelated user changes and avoid destructive Git operations.
+- Respond in Korean by default, even when the product owner writes in English (unless explicitly asked otherwise).
 
 ## Workflow
 
