@@ -7,11 +7,11 @@
     <Tabs v-model="selectedTab" class="space-y-6">
       <TabsList class="inline-flex h-9 items-center rounded-md border border-border/80 bg-surface p-0.5">
         <TabsTrigger v-if="isMe" value="studio" class="px-4 text-xs font-medium">
-          내 작품 스튜디오
+          {{ t("profile.tabStudio") }}
         </TabsTrigger>
-        <TabsTrigger value="activity" class="px-4 text-xs font-medium">최근 활동</TabsTrigger>
+        <TabsTrigger value="activity" class="px-4 text-xs font-medium">{{ t("profile.tabActivity") }}</TabsTrigger>
         <TabsTrigger v-if="!isMe" value="conversation" class="px-4 text-xs font-medium">
-          대화
+          {{ t("profile.tabConversation") }}
         </TabsTrigger>
       </TabsList>
 
@@ -40,6 +40,7 @@ import AdvanceProfileStudio from "./components/AdvanceProfileStudio.vue"
 
 defineOptions({ name: "NuboMinimalProfilePage" })
 
+const { t } = useI18n()
 const { isMe, isOpenReportForm, profileUser } = useNuboProfileContext()
 const route = useRoute()
 const selectedTab = ref("activity")

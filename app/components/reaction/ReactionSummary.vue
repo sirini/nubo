@@ -1,12 +1,12 @@
 <template>
   <span class="reaction-summary">
     <template v-if="visible.length">
-      <span v-for="item in visible" :key="item" :title="meta[item].label">
+      <span v-for="item in visible" :key="item" :title="t(`reaction.${item}`)">
         <span aria-hidden="true">{{ meta[item].icon }}</span>
-        <span class="sr-only">{{ meta[item].label }}</span>
+        <span class="sr-only">{{ t(`reaction.${item}`) }}</span>
         {{ state.reactions[item] }}
       </span>
-      <span v-if="hidden > 0">+{{ hidden }}종</span>
+      <span v-if="hidden > 0">{{ t("reaction.moreCount", { count: hidden }) }}</span>
     </template>
   </span>
 </template>
@@ -16,6 +16,7 @@ import { REACTIONS, REACTION_META as meta } from "~/types/reaction"
 import type { ReactionState } from "~/types/reaction"
 
 const props = defineProps<{ state: ReactionState; max?: number }>()
+const { t } = useI18n()
 const visibleCount = computed(() => props.max ?? 3)
 const visible = computed(() => REACTIONS.filter((item) => props.state.reactions[item] > 0).slice(0, visibleCount.value))
 const hidden = computed(() => REACTIONS.filter((item) => props.state.reactions[item] > 0).length - visible.value.length)

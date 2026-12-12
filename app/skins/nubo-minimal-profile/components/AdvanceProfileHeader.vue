@@ -12,16 +12,16 @@
             {{ recoverChars(profileUser.name) }}
           </h1>
           <Badge v-if="profileUser.admin" variant="outline" class="gap-1.5">
-            <ShieldCheckIcon class="size-3.5" /> 관리자
+            <ShieldCheckIcon class="size-3.5" /> {{ t("profile.adminBadge") }}
           </Badge>
         </div>
         <p class="max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-          {{ recoverChars(profileUser.signature) || "아직 작성한 소개가 없습니다." }}
+          {{ recoverChars(profileUser.signature) || t("profile.noSignature") }}
         </p>
         <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
           <span class="inline-flex items-center gap-1.5"><GraduationCapIcon class="size-4" />Lv. {{ profileUser.level }}</span>
-          <span class="inline-flex items-center gap-1.5"><CalendarDaysIcon class="size-4" />{{ date(profileUser.signup) }} 가입</span>
-          <span v-if="isMe" class="inline-flex items-center gap-1.5"><CoinsIcon class="size-4" />{{ num(myPoint) }} 포인트</span>
+          <span class="inline-flex items-center gap-1.5"><CalendarDaysIcon class="size-4" />{{ t("profile.joinedAt", { date: date(profileUser.signup) }) }}</span>
+          <span v-if="isMe" class="inline-flex items-center gap-1.5"><CoinsIcon class="size-4" />{{ t("profile.points", { count: num(myPoint) }) }}</span>
         </div>
       </div>
 
@@ -29,30 +29,30 @@
         <Sheet>
           <SheetTrigger as-child>
             <Button variant="outline" class="cursor-pointer gap-2">
-              <UserRoundPenIcon class="size-4" />프로필 수정
+              <UserRoundPenIcon class="size-4" />{{ t("profile.editProfile") }}
             </Button>
           </SheetTrigger>
           <SheetContent side="right" class="w-full overflow-y-auto px-4 sm:max-w-sm sm:px-6">
             <SheetHeader class="text-left">
-              <SheetTitle>프로필 수정</SheetTitle>
-              <SheetDescription>다른 사용자에게 보여질 정보를 수정합니다.</SheetDescription>
+              <SheetTitle>{{ t("profile.editProfile") }}</SheetTitle>
+              <SheetDescription>{{ t("profile.editProfileDesc") }}</SheetDescription>
             </SheetHeader>
             <div class="grid gap-4 py-6">
               <div class="mb-3 flex flex-col items-center gap-4">
                 <Avatar class="size-28 border-2 border-primary/10">
-                  <AvatarImage :src="editProfile.profile" alt="프로필 미리보기" />
+                  <AvatarImage :src="editProfile.profile" :alt="t('profile.previewAlt')" />
                   <AvatarFallback>{{ editProfile.nickname.substring(0, 2) }}</AvatarFallback>
                 </Avatar>
                 <input ref="fileInputRef" type="file" class="hidden" accept="image/*" @change="changeProfileImage" />
-                <Button type="button" variant="secondary" size="sm" class="cursor-pointer" @click="selectProfileImage">사진 변경</Button>
+                <Button type="button" variant="secondary" size="sm" class="cursor-pointer" @click="selectProfileImage">{{ t("profile.changePhoto") }}</Button>
               </div>
-              <Label for="advance-password1">새 비밀번호</Label>
-              <Input id="advance-password1" v-model="editProfile.password1" type="password" placeholder="변경하지 않으려면 비워 두세요" />
-              <Label for="advance-password2">새 비밀번호 확인</Label>
+              <Label for="advance-password1">{{ t("profile.newPassword") }}</Label>
+              <Input id="advance-password1" v-model="editProfile.password1" type="password" :placeholder="t('profile.newPasswordPlaceholder')" />
+              <Label for="advance-password2">{{ t("profile.newPasswordConfirm") }}</Label>
               <Input id="advance-password2" v-model="editProfile.password2" type="password" />
-              <Label for="advance-nickname">닉네임</Label>
+              <Label for="advance-nickname">{{ t("profile.nickname") }}</Label>
               <Input id="advance-nickname" v-model="editProfile.nickname" />
-              <Label for="advance-signature">소개</Label>
+              <Label for="advance-signature">{{ t("profile.signature") }}</Label>
               <Textarea id="advance-signature" v-model="editProfile.signature" class="h-28 resize-none" />
               <div class="space-y-2 border-t border-border/70 pt-3">
                 <Label>{{ t("locale.label") }}</Label>
@@ -62,23 +62,23 @@
             <SheetFooter>
               <Button class="w-full cursor-pointer gap-2" @click="updateMyProfile">
                 <Spinner v-if="isLoading" />
-                <CheckCircle2Icon v-else class="size-4" />변경사항 저장
+                <CheckCircle2Icon v-else class="size-4" />{{ t("profile.saveChanges") }}
               </Button>
             </SheetFooter>
           </SheetContent>
         </Sheet>
         <Button variant="outline" class="cursor-pointer gap-2" as-child>
-          <NuxtLink to="/auth/logout"><LogOutIcon class="size-4" />로그아웃</NuxtLink>
+          <NuxtLink to="/auth/logout"><LogOutIcon class="size-4" />{{ t("account.logout") }}</NuxtLink>
         </Button>
       </div>
 
       <div v-else class="flex shrink-0 flex-wrap gap-2">
         <Button variant="destructive" class="cursor-pointer gap-2" :disabled="profileUser.admin" @click="openReportForm(profileUser.uid)">
-          <SirenIcon class="size-4" />신고
+          <SirenIcon class="size-4" />{{ t("profile.report") }}
         </Button>
         <Button variant="outline" class="cursor-pointer gap-2" :disabled="profileUser.admin" @click="isOpenBlockDialog = true">
           <UserRoundCheckIcon v-if="isBlockedByMe" class="size-4" />
-          <BanIcon v-else class="size-4" />{{ isBlockedByMe ? "차단 해제" : "차단" }}
+          <BanIcon v-else class="size-4" />{{ isBlockedByMe ? t("profile.unblock") : t("profile.block") }}
         </Button>
       </div>
     </CardContent>
@@ -87,14 +87,14 @@
   <AlertDialog v-model:open="isOpenBlockDialog">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ isBlockedByMe ? "차단을 해제할까요?" : "사용자를 차단할까요?" }}</AlertDialogTitle>
+        <AlertDialogTitle>{{ isBlockedByMe ? t("profile.unblockConfirmTitle") : t("profile.blockConfirmTitle") }}</AlertDialogTitle>
         <AlertDialogDescription>
-          {{ isBlockedByMe ? "이 사용자의 콘텐츠와 대화를 다시 볼 수 있습니다." : "이 사용자의 콘텐츠와 대화를 숨깁니다." }}
+          {{ isBlockedByMe ? t("profile.unblockConfirmDesc") : t("profile.blockConfirmDesc") }}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>취소</AlertDialogCancel>
-        <AlertDialogAction @click="confirmBlockChange">{{ isBlockedByMe ? "차단 해제" : "차단" }}</AlertDialogAction>
+        <AlertDialogCancel>{{ t("common.cancel") }}</AlertDialogCancel>
+        <AlertDialogAction @click="confirmBlockChange">{{ isBlockedByMe ? t("profile.unblock") : t("profile.block") }}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>

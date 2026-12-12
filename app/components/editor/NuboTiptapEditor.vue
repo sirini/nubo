@@ -10,7 +10,7 @@
         class="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-lg border border-border bg-background/95 px-3.5 py-2 text-xs font-medium shadow-lg backdrop-blur-md"
       >
         <Spinner />
-        이미지 업로드 중
+        {{ t("editor.uploadingImage") }}
       </div>
 
       <div
@@ -20,7 +20,7 @@
         <div
           class="flex flex-wrap items-center gap-0.5 px-2 py-1.5"
           role="toolbar"
-          aria-label="에디터 서식 도구"
+          :aria-label="t('editor.toolbarAria')"
         >
           <div class="flex items-center gap-0.5">
             <Button
@@ -28,8 +28,8 @@
               size="sm"
               variant="ghost"
               class="h-8 w-8 cursor-pointer p-0"
-              title="실행 취소 (Ctrl+Z)"
-              aria-label="실행 취소"
+              :title="t('editor.undoTitle')"
+              :aria-label="t('editor.undo')"
               :disabled="!canUndo"
               @mousedown.prevent
               @click="runUndo"
@@ -42,8 +42,8 @@
               size="sm"
               variant="ghost"
               class="h-8 w-8 cursor-pointer p-0"
-              title="다시 실행 (Ctrl+Y)"
-              aria-label="다시 실행"
+              :title="t('editor.redoTitle')"
+              :aria-label="t('editor.redo')"
               :disabled="!canRedo"
               @mousedown.prevent
               @click="runRedo"
@@ -61,13 +61,13 @@
           >
             <SelectTrigger
               class="h-8 w-24 cursor-pointer border-border/70 bg-transparent px-2.5 text-xs shadow-none"
-              aria-label="문단 스타일"
+              :aria-label="t('editor.paragraphStyle')"
             >
-              <SelectValue placeholder="스타일" />
+              <SelectValue :placeholder="t('editor.stylePlaceholder')" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="0" :selected="!ed.isActive('heading')">본문</SelectItem>
+                <SelectItem value="0" :selected="!ed.isActive('heading')">{{ t("editor.bodyText") }}</SelectItem>
                 <SelectItem
                   v-for="(_, index) in 4"
                   :key="index"
@@ -88,8 +88,8 @@
               size="sm"
               :variant="isBold ? 'secondary' : 'ghost'"
               class="h-8 w-8 cursor-pointer p-0"
-              title="굵게 (Ctrl+B)"
-              aria-label="굵게"
+              :title="t('editor.boldTitle')"
+              :aria-label="t('editor.bold')"
               @mousedown.prevent
               @click="runNoScroll(toggleBold)"
             >
@@ -101,8 +101,8 @@
               size="sm"
               :variant="isItalic ? 'secondary' : 'ghost'"
               class="h-8 w-8 cursor-pointer p-0"
-              title="기울임 (Ctrl+I)"
-              aria-label="기울임"
+              :title="t('editor.italicTitle')"
+              :aria-label="t('editor.italic')"
               @mousedown.prevent
               @click="runNoScroll(toggleItalic)"
             >
@@ -114,8 +114,8 @@
               size="sm"
               :variant="isStrike ? 'secondary' : 'ghost'"
               class="h-8 w-8 cursor-pointer p-0"
-              title="취소선"
-              aria-label="취소선"
+              :title="t('editor.strike')"
+              :aria-label="t('editor.strike')"
               @mousedown.prevent
               @click="runNoScroll(() => toggleStrike())"
             >
@@ -128,8 +128,8 @@
               size="sm"
               :variant="isHighlight ? 'secondary' : 'ghost'"
               class="h-8 w-8 cursor-pointer p-0"
-              title="형광펜"
-              aria-label="형광펜"
+              :title="t('editor.highlight')"
+              :aria-label="t('editor.highlight')"
               @mousedown.prevent
               @click="toggleHighlight"
             >
@@ -143,8 +143,8 @@
                   size="sm"
                   variant="ghost"
                   class="relative h-8 w-8 cursor-pointer p-0"
-                  title="글자 색상"
-                  aria-label="글자 색상"
+                  :title="t('editor.textColor')"
+                  :aria-label="t('editor.textColor')"
                   @mousedown.prevent
                 >
                   <PaletteIcon class="size-4" />
@@ -155,7 +155,7 @@
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="start" class="w-48 p-2.5">
-                <p class="mb-2 text-[11px] font-medium text-muted-foreground">글자 색상</p>
+                <p class="mb-2 text-[11px] font-medium text-muted-foreground">{{ t("editor.textColor") }}</p>
                 <div class="grid grid-cols-6 gap-1.5">
                   <button
                     v-for="swatch in textColorSwatches"
@@ -171,12 +171,12 @@
                 </div>
                 <div class="mt-2.5 flex items-center justify-between gap-2 border-t border-border/60 pt-2">
                   <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
-                    <span>직접 선택</span>
+                    <span>{{ t("editor.customColor") }}</span>
                     <input
                       type="color"
                       class="h-5 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
                       :value="activeTextColor || '#000000'"
-                      aria-label="글자 색상 선택"
+                      :aria-label="t('editor.selectTextColor')"
                       @input="selectTextColor"
                     />
                   </label>
@@ -186,7 +186,7 @@
                     @mousedown.prevent
                     @click="clearTextColor"
                   >
-                    기본색
+                    {{ t("editor.defaultColor") }}
                   </button>
                 </div>
               </PopoverContent>
@@ -198,8 +198,8 @@
               size="sm"
               variant="ghost"
               class="h-8 w-8 cursor-pointer p-0 text-muted-foreground hover:text-foreground"
-              title="서식 지우기"
-              aria-label="서식 지우기"
+              :title="t('editor.clearFormat')"
+              :aria-label="t('editor.clearFormat')"
               @mousedown.prevent
               @click="clearFormatting"
             >
@@ -209,7 +209,7 @@
 
           <div class="mx-1 h-5 w-px bg-border/80" ></div>
 
-          <div class="flex items-center gap-0.5" role="group" aria-label="문단 정렬">
+          <div class="flex items-center gap-0.5" role="group" :aria-label="t('editor.textAlign')">
             <Button
               v-for="option in alignmentOptions"
               :key="option.value"
@@ -236,8 +236,8 @@
               size="sm"
               :variant="isBulletList ? 'secondary' : 'ghost'"
               class="h-8 w-8 cursor-pointer p-0"
-              title="글머리 기호 목록"
-              aria-label="글머리 기호 목록"
+              :title="t('editor.bulletList')"
+              :aria-label="t('editor.bulletList')"
               @mousedown.prevent
               @click="toggleBulletList"
             >
@@ -249,8 +249,8 @@
               size="sm"
               :variant="isOrderedList ? 'secondary' : 'ghost'"
               class="h-8 w-8 cursor-pointer p-0"
-              title="번호 매기기 목록"
-              aria-label="번호 매기기 목록"
+              :title="t('editor.orderedList')"
+              :aria-label="t('editor.orderedList')"
               @mousedown.prevent
               @click="toggleOrderedList"
             >
@@ -262,8 +262,8 @@
               size="sm"
               :variant="isBlockquote ? 'secondary' : 'ghost'"
               class="h-8 w-8 cursor-pointer p-0"
-              title="인용구"
-              aria-label="인용구"
+              :title="t('editor.blockquote')"
+              :aria-label="t('editor.blockquote')"
               @mousedown.prevent
               @click="runNoScroll(toggleBlockquote)"
             >
@@ -276,8 +276,8 @@
               size="sm"
               variant="ghost"
               class="h-8 w-8 cursor-pointer p-0"
-              title="구분선 삽입"
-              aria-label="구분선 삽입"
+              :title="t('editor.horizontalRule')"
+              :aria-label="t('editor.horizontalRule')"
               @mousedown.prevent
               @click="insertHorizontalRule"
             >
@@ -293,8 +293,8 @@
               size="sm"
               :variant="isLink ? 'secondary' : 'ghost'"
               class="h-8 w-8 cursor-pointer p-0"
-              title="링크 추가"
-              aria-label="링크 추가"
+              :title="t('editor.addLink')"
+              :aria-label="t('editor.addLink')"
               @mousedown.prevent
               @click="isAddLinkDialog = true"
             >
@@ -307,8 +307,8 @@
               size="sm"
               variant="ghost"
               class="h-8 w-8 cursor-pointer p-0"
-              title="이미지 삽입"
-              aria-label="이미지 삽입"
+              :title="t('editor.insertImage')"
+              :aria-label="t('editor.insertImage')"
               @mousedown.prevent
               @click="isImageUploadDialog = true"
             >
@@ -321,8 +321,8 @@
               size="sm"
               variant="ghost"
               class="h-8 w-8 cursor-pointer p-0"
-              title="YouTube 동영상 삽입"
-              aria-label="YouTube 동영상 삽입"
+              :title="t('editor.insertYoutube')"
+              :aria-label="t('editor.insertYoutube')"
               @mousedown.prevent
               @click="isYoutubeDialog = true"
             >
@@ -334,8 +334,8 @@
               size="sm"
               :variant="isCode ? 'secondary' : 'ghost'"
               class="h-8 w-8 cursor-pointer p-0"
-              title="인라인 코드"
-              aria-label="인라인 코드"
+              :title="t('editor.inlineCode')"
+              :aria-label="t('editor.inlineCode')"
               @mousedown.prevent
               @click="runNoScroll(toggleCode)"
             >
@@ -348,8 +348,8 @@
               size="sm"
               :variant="isCodeBlock ? 'secondary' : 'ghost'"
               class="h-8 w-8 cursor-pointer p-0"
-              title="코드 블록"
-              aria-label="코드 블록"
+              :title="t('editor.codeBlock')"
+              :aria-label="t('editor.codeBlock')"
               @mousedown.prevent
               @click="runNoScroll(toggleCodeBlock)"
             >
@@ -398,19 +398,19 @@
         class="flex flex-wrap items-center justify-between gap-2 rounded-b-xl border-t border-border/60 bg-surface/50 px-3.5 py-2 text-[11px] text-muted-foreground"
       >
         <div class="flex items-center gap-3 tabular-nums">
-          <span>{{ charCount.toLocaleString() }}자</span>
+          <span>{{ t("editor.charCount", { count: charCount.toLocaleString() }) }}</span>
           <span>·</span>
-          <span>{{ wordCount.toLocaleString() }}단어</span>
+          <span>{{ t("editor.wordCount", { count: wordCount.toLocaleString() }) }}</span>
           <span>·</span>
-          <span>약 {{ readingMinutes }}분 읽기</span>
+          <span>{{ t("editor.readingMinutes", { min: readingMinutes }) }}</span>
         </div>
         <div class="flex items-center gap-2">
-          <span v-if="isTable" class="font-medium text-foreground">표 편집 모드</span>
-          <span v-else-if="isImage" class="font-medium text-foreground">이미지 편집 모드</span>
+          <span v-if="isTable" class="font-medium text-foreground">{{ t("editor.tableEditMode") }}</span>
+          <span v-else-if="isImage" class="font-medium text-foreground">{{ t("editor.imageEditMode") }}</span>
           <span v-else-if="isCodeBlockActive" class="font-medium text-foreground">
-            코드 스니펫 ({{ getCodeLanguageLabel(activeCodeLanguage) }})
+            {{ t("editor.codeSnippetMode", { lang: getCodeLanguageLabel(activeCodeLanguage) }) }}
           </span>
-          <span class="hidden sm:inline">마크다운 붙여넣기 · 이미지 드래그&amp;드롭 지원</span>
+          <span class="hidden sm:inline">{{ t("editor.supportHint") }}</span>
         </div>
       </div>
 
@@ -470,25 +470,26 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ (e: "update:modelValue", value: string): void }>()
 
+const { t } = useI18n()
 const ed = shallowRef<Editor | null>(null)
 const editorShellRef = ref<HTMLElement | null>(null)
 
-const alignmentOptions = [
-  { value: "left", label: "왼쪽 정렬", icon: AlignLeft },
-  { value: "center", label: "가운데 정렬", icon: AlignCenter },
-  { value: "right", label: "오른쪽 정렬", icon: AlignRight },
-  { value: "justify", label: "양쪽 정렬", icon: AlignJustify },
-] as const
-type TextAlignment = (typeof alignmentOptions)[number]["value"]
+type TextAlignment = "left" | "center" | "right" | "justify"
+const alignmentOptions = computed(() => [
+  { value: "left" as const, label: t("editor.alignLeft"), icon: AlignLeft },
+  { value: "center" as const, label: t("editor.alignCenter"), icon: AlignCenter },
+  { value: "right" as const, label: t("editor.alignRight"), icon: AlignRight },
+  { value: "justify" as const, label: t("editor.alignJustify"), icon: AlignJustify },
+])
 
-const textColorSwatches = [
-  { label: "검정", value: "#18181b" },
-  { label: "회색", value: "#71717a" },
-  { label: "빨강", value: "#dc2626" },
-  { label: "주황", value: "#ea580c" },
-  { label: "초록", value: "#16a34a" },
-  { label: "파랑", value: "#2563eb" },
-] as const
+const textColorSwatches = computed(() => [
+  { label: t("editor.colorBlack"), value: "#18181b" },
+  { label: t("editor.colorGray"), value: "#71717a" },
+  { label: t("editor.colorRed"), value: "#dc2626" },
+  { label: t("editor.colorOrange"), value: "#ea580c" },
+  { label: t("editor.colorGreen"), value: "#16a34a" },
+  { label: t("editor.colorBlue"), value: "#2563eb" },
+])
 
 const activeAlignment = ref<TextAlignment | null>(null)
 const canAlign = ref(false)
@@ -540,7 +541,7 @@ onMounted(() => {
 
 const uploadEditorImages = async (files: File[]) => {
   const sources = await uploadContentImages(files)
-  if (sources.length > 0) toast(`✅ 본문에 이미지를 삽입하였습니다`)
+  if (sources.length > 0) toast(`✅ ${t("editor.imageInsertedToast")}`)
   return sources
 }
 
@@ -552,7 +553,7 @@ const syncEditorState = () => {
   canAlign.value = editor.isActive(block)
   const alignment = editor.getAttributes(block).textAlign
   activeAlignment.value = canAlign.value
-    ? (alignmentOptions.find((option) => option.value === alignment)?.value ?? "left")
+    ? (alignmentOptions.value.find((option) => option.value === alignment)?.value ?? "left")
     : null
 
   isBulletList.value = editor.isActive("bulletList")

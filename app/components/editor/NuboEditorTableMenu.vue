@@ -6,8 +6,8 @@
         size="sm"
         :variant="isTableActive ? 'secondary' : 'ghost'"
         class="h-8 w-8 cursor-pointer p-0"
-        title="표 삽입 및 편집"
-        aria-label="표 삽입 및 편집"
+        :title="t('editor.tableMenuTitle')"
+        :aria-label="t('editor.tableMenuTitle')"
         @mousedown.prevent
       >
         <Table2Icon class="size-4" />
@@ -16,7 +16,7 @@
     <DropdownMenuContent align="start" class="w-56 p-2">
       <div class="px-1 pb-2">
         <div class="mb-2 flex items-center justify-between text-xs">
-          <span class="font-medium text-foreground">표 삽입</span>
+          <span class="font-medium text-foreground">{{ t("editor.insertTable") }}</span>
           <span class="font-mono text-[11px] text-muted-foreground tabular-nums">
             {{ hoverRows }} × {{ hoverCols }}
           </span>
@@ -35,7 +35,7 @@
                 ? 'border-foreground bg-foreground/20'
                 : 'border-border/80 bg-surface/60 hover:border-foreground/50'
             "
-            :aria-label="`${cellRow(cell)}행 ${cellCol(cell)}열 표 삽입`"
+            :aria-label="t('editor.insertTableSizeAria', { rows: cellRow(cell), cols: cellCol(cell) })"
             :disabled="isTableActive"
             @mouseenter="setHover(cellRow(cell), cellCol(cell))"
             @mousedown.prevent
@@ -43,7 +43,7 @@
           ></button>
         </div>
         <p v-if="isTableActive" class="mt-2 text-[11px] text-muted-foreground">
-          현재 표 안에서는 상단 표 편집 바를 바로 사용할 수 있습니다.
+          {{ t("editor.tableBarHint") }}
         </p>
       </div>
 
@@ -54,55 +54,55 @@
         @select.prevent="insertTable"
       >
         <TablePropertiesIcon class="size-3.5" />
-        3 × 3 기본 표 삽입
+        {{ t("editor.insertDefaultTable") }}
       </DropdownMenuItem>
 
       <template v-if="isTableActive">
         <DropdownMenuSeparator />
-        <DropdownMenuLabel class="text-[11px] font-medium text-muted-foreground">행</DropdownMenuLabel>
+        <DropdownMenuLabel class="text-[11px] font-medium text-muted-foreground">{{ t("editor.rowLabel") }}</DropdownMenuLabel>
         <DropdownMenuItem class="cursor-pointer text-xs" @select.prevent="addRowBefore">
           <Rows3Icon class="size-3.5" />
-          위에 행 추가
+          {{ t("editor.addRowBefore") }}
         </DropdownMenuItem>
         <DropdownMenuItem class="cursor-pointer text-xs" @select.prevent="addRowAfter">
           <Rows3Icon class="size-3.5" />
-          아래에 행 추가
+          {{ t("editor.addRowAfter") }}
         </DropdownMenuItem>
         <DropdownMenuItem class="cursor-pointer text-xs" @select.prevent="deleteRow">
           <Trash2Icon class="size-3.5" />
-          현재 행 삭제
+          {{ t("editor.deleteRow") }}
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
-        <DropdownMenuLabel class="text-[11px] font-medium text-muted-foreground">열</DropdownMenuLabel>
+        <DropdownMenuLabel class="text-[11px] font-medium text-muted-foreground">{{ t("editor.colLabel") }}</DropdownMenuLabel>
         <DropdownMenuItem class="cursor-pointer text-xs" @select.prevent="addColumnBefore">
           <Columns3Icon class="size-3.5" />
-          왼쪽에 열 추가
+          {{ t("editor.addColBefore") }}
         </DropdownMenuItem>
         <DropdownMenuItem class="cursor-pointer text-xs" @select.prevent="addColumnAfter">
           <Columns3Icon class="size-3.5" />
-          오른쪽에 열 추가
+          {{ t("editor.addColAfter") }}
         </DropdownMenuItem>
         <DropdownMenuItem class="cursor-pointer text-xs" @select.prevent="deleteColumn">
           <Trash2Icon class="size-3.5" />
-          현재 열 삭제
+          {{ t("editor.deleteCol") }}
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
         <DropdownMenuItem class="cursor-pointer text-xs" @select.prevent="mergeOrSplit">
           <BetweenHorizontalEndIcon class="size-3.5" />
-          셀 병합 또는 분할
+          {{ t("editor.mergeOrSplit") }}
         </DropdownMenuItem>
         <DropdownMenuItem class="cursor-pointer text-xs" @select.prevent="toggleHeaderRow">
           <PanelTopIcon class="size-3.5" />
-          머리글 행 전환
+          {{ t("editor.toggleHeaderRow") }}
         </DropdownMenuItem>
         <DropdownMenuItem
           class="cursor-pointer text-xs text-destructive focus:text-destructive"
           @select.prevent="deleteTable"
         >
           <Trash2Icon class="size-3.5" />
-          표 삭제
+          {{ t("editor.deleteTable") }}
         </DropdownMenuItem>
       </template>
     </DropdownMenuContent>
@@ -122,6 +122,7 @@ import {
 } from "lucide-vue-next"
 
 const props = defineProps<{ editor: Editor; active?: boolean }>()
+const { t } = useI18n()
 
 const hoverRows = ref(3)
 const hoverCols = ref(3)

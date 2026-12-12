@@ -13,7 +13,7 @@
       class="pointer-events-auto absolute z-30 flex items-center gap-0.5 rounded-lg border border-border/90 bg-popover/95 p-1 text-popover-foreground shadow-lg backdrop-blur-md"
       :style="{ left: `${position.left}px`, top: `${position.top}px` }"
       role="toolbar"
-      aria-label="선택 텍스트 빠른 서식"
+      :aria-label="t('editor.bubbleAria')"
       @mousedown.prevent
     >
       <Button
@@ -21,8 +21,8 @@
         size="sm"
         :variant="editor.isActive('bold') ? 'secondary' : 'ghost'"
         class="h-7 w-7 cursor-pointer p-0"
-        title="굵게 (Ctrl+B)"
-        aria-label="빠른 굵게"
+        :title="t('editor.boldTitle')"
+        :aria-label="t('editor.quickBold')"
         @click="editor.chain().focus(undefined, { scrollIntoView: false }).toggleBold().run()"
       >
         <BoldIcon class="size-3.5" />
@@ -33,8 +33,8 @@
         size="sm"
         :variant="editor.isActive('italic') ? 'secondary' : 'ghost'"
         class="h-7 w-7 cursor-pointer p-0"
-        title="기울임 (Ctrl+I)"
-        aria-label="빠른 기울임"
+        :title="t('editor.italicTitle')"
+        :aria-label="t('editor.quickItalic')"
         @click="editor.chain().focus(undefined, { scrollIntoView: false }).toggleItalic().run()"
       >
         <ItalicIcon class="size-3.5" />
@@ -45,8 +45,8 @@
         size="sm"
         :variant="editor.isActive('strike') ? 'secondary' : 'ghost'"
         class="h-7 w-7 cursor-pointer p-0"
-        title="취소선"
-        aria-label="빠른 취소선"
+        :title="t('editor.strike')"
+        :aria-label="t('editor.quickStrike')"
         @click="editor.chain().focus(undefined, { scrollIntoView: false }).toggleStrike().run()"
       >
         <StrikethroughIcon class="size-3.5" />
@@ -58,8 +58,8 @@
         size="sm"
         :variant="editor.isActive('highlight') ? 'secondary' : 'ghost'"
         class="h-7 w-7 cursor-pointer p-0"
-        title="형광펜"
-        aria-label="빠른 형광펜"
+        :title="t('editor.highlight')"
+        :aria-label="t('editor.quickHighlight')"
         @click="editor.chain().focus(undefined, { scrollIntoView: false }).toggleHighlight().run()"
       >
         <HighlighterIcon class="size-3.5" />
@@ -70,8 +70,8 @@
         size="sm"
         :variant="editor.isActive('code') ? 'secondary' : 'ghost'"
         class="h-7 w-7 cursor-pointer p-0"
-        title="인라인 코드"
-        aria-label="빠른 인라인 코드"
+        :title="t('editor.inlineCode')"
+        :aria-label="t('editor.quickInlineCode')"
         @click="editor.chain().focus(undefined, { scrollIntoView: false }).toggleCode().run()"
       >
         <CodeIcon class="size-3.5" />
@@ -84,8 +84,8 @@
         size="sm"
         :variant="editor.isActive('link') ? 'secondary' : 'ghost'"
         class="h-7 w-7 cursor-pointer p-0"
-        title="링크 추가"
-        aria-label="빠른 링크"
+        :title="t('editor.addLink')"
+        :aria-label="t('editor.quickLink')"
         @click="emit('open-link')"
       >
         <LinkIcon class="size-3.5" />
@@ -96,8 +96,8 @@
         size="sm"
         variant="ghost"
         class="h-7 w-7 cursor-pointer p-0 text-muted-foreground hover:text-foreground"
-        title="서식 지우기"
-        aria-label="빠른 서식 지우기"
+        :title="t('editor.clearFormat')"
+        :aria-label="t('editor.quickClearFormat')"
         @click="editor.chain().focus(undefined, { scrollIntoView: false }).unsetAllMarks().run()"
       >
         <RemoveFormattingIcon class="size-3.5" />
@@ -126,6 +126,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ (e: "open-link"): void }>()
+const { t } = useI18n()
 
 const barRef = ref<HTMLElement | null>(null)
 const visible = ref(false)

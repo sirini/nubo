@@ -28,7 +28,7 @@
                     v-if="replyTo"
                     class="rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground"
                   >
-                    {{ replyTo }}님께 답글
+                    {{ t("comment.replyTo", { name: replyTo }) }}
                   </span>
                 </div>
                 <div class="mt-1 text-xs text-muted-foreground">{{ dateFull(comment.submitted) }}</div>
@@ -51,7 +51,7 @@
                     @click="setModifyComment(comment.uid, comment.content)"
                   >
                     <EraserIcon class="w-4 h-4" />
-                    수정</DropdownMenuItem
+                    {{ t("common.edit") }}</DropdownMenuItem
                   >
                   <DropdownMenuItem
                     class="text-destructive focus:text-destructive cursor-pointer flex items-center gap-3"
@@ -59,7 +59,7 @@
                     @click="confirmRemoveComment(comment.uid)"
                   >
                     <ShredderIcon class="w-4 h-4" />
-                    삭제</DropdownMenuItem
+                    {{ t("common.delete") }}</DropdownMenuItem
                   >
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -73,7 +73,7 @@
             <!-- eslint-enable vue/no-v-html -->
 
             <div class="flex items-center gap-2 pt-3">
-              <CommonVTooltip content="이 댓글에 나의 답글을 달아봅니다">
+              <CommonVTooltip :content="t('comment.replyTooltip')">
                 <Button
                   variant="outline"
                   size="sm"
@@ -82,7 +82,7 @@
                   @click="setReplyComment(comment.uid, comment.content)"
                 >
                   <MessageSquareIcon class="mr-1.5 h-3 w-3" />
-                  <span class="text-xs">답글 달기</span>
+                  <span class="text-xs">{{ t("comment.replyAction") }}</span>
                 </Button>
               </CommonVTooltip>
 
@@ -105,7 +105,7 @@
                   :class="collapsed ? '' : 'rotate-90'"
                   aria-hidden="true"
                 />
-                <span class="text-xs">{{ collapsed ? `답글 ${node.children.length}개 펼치기` : "답글 접기" }}</span>
+                <span class="text-xs">{{ collapsed ? t("comment.expandReplies", { count: node.children.length }) : t("comment.collapseReplies") }}</span>
               </Button>
             </div>
           </div>
@@ -137,6 +137,8 @@ import {
 } from "lucide-vue-next"
 import type { CommentNode as CommentNodeType } from "~/types/comment"
 import { useNuboViewContext } from "~/providers/contexts/view"
+
+const { t } = useI18n()
 
 // 화면 들여쓰기 상한. 저장 깊이는 제한하지 않는다.
 const COMMENT_MAX_DEPTH = 6

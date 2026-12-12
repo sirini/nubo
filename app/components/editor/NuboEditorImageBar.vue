@@ -2,13 +2,13 @@
   <div
     class="flex flex-wrap items-center gap-1 border-t border-border/60 bg-surface/80 px-2.5 py-1.5 text-xs"
     role="toolbar"
-    aria-label="이미지 편집 도구"
+    :aria-label="t('editor.imageBarAria')"
   >
     <span class="mr-1 inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-      <ImageIcon class="size-3.5" /> 이미지 편집
+      <ImageIcon class="size-3.5" /> {{ t("editor.imageEdit") }}
     </span>
 
-    <div class="flex items-center gap-0.5" role="group" aria-label="이미지 크기">
+    <div class="flex items-center gap-0.5" role="group" :aria-label="t('editor.imageSizeAria')">
       <Button
         v-for="preset in widthPresets"
         :key="preset.label"
@@ -16,8 +16,8 @@
         size="sm"
         :variant="currentWidth === preset.value ? 'secondary' : 'ghost'"
         class="h-7 cursor-pointer px-2 text-xs tabular-nums"
-        :title="`이미지 너비 ${preset.label}`"
-        :aria-label="`이미지 너비 ${preset.label}`"
+        :title="t('editor.imageWidthAria', { size: preset.label })"
+        :aria-label="t('editor.imageWidthAria', { size: preset.label })"
         @mousedown.prevent
         @click="setWidth(preset.value)"
       >
@@ -27,7 +27,7 @@
 
     <div class="mx-1 h-4 w-px bg-border/80"></div>
 
-    <div class="flex items-center gap-0.5" role="group" aria-label="이미지 정렬">
+    <div class="flex items-center gap-0.5" role="group" :aria-label="t('editor.imageAlignAria')">
       <Button
         v-for="item in alignPresets"
         :key="item.value"
@@ -53,22 +53,22 @@
           size="sm"
           variant="ghost"
           class="h-7 cursor-pointer gap-1 px-2 text-xs"
-          title="대체 텍스트(alt) 편집"
-          aria-label="대체 텍스트 편집"
+          :title="t('editor.altEditTitle')"
+          :aria-label="t('editor.altEditAria')"
           @mousedown.prevent
           @click="openAltEditor"
         >
           <TypeIcon class="size-3.5" />
-          <span class="hidden sm:inline">대체 텍스트</span>
+          <span class="hidden sm:inline">{{ t("editor.altShort") }}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" class="w-64 p-3">
         <form class="space-y-2.5" @submit.prevent="saveAlt">
-          <Label for="nubo-img-alt" class="text-xs">이미지 설명 (alt)</Label>
+          <Label for="nubo-img-alt" class="text-xs">{{ t("editor.altLabel") }}</Label>
           <Input
             id="nubo-img-alt"
             v-model="altDraft"
-            placeholder="사진 설명을 입력하세요"
+            :placeholder="t('editor.altPlaceholder')"
             class="h-8 text-xs"
           />
           <div class="flex justify-end gap-1.5">
@@ -79,9 +79,9 @@
               class="h-7 cursor-pointer text-xs"
               @click="altOpen = false"
             >
-              취소
+              {{ t("common.cancel") }}
             </Button>
-            <Button type="submit" size="sm" class="h-7 cursor-pointer text-xs">적용</Button>
+            <Button type="submit" size="sm" class="h-7 cursor-pointer text-xs">{{ t("editor.apply") }}</Button>
           </div>
         </form>
       </PopoverContent>
@@ -92,13 +92,13 @@
       size="sm"
       variant="ghost"
       class="ml-auto h-7 cursor-pointer gap-1 px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
-      title="이미지 삭제"
-      aria-label="이미지 삭제"
+      :title="t('editor.deleteImage')"
+      :aria-label="t('editor.deleteImage')"
       @mousedown.prevent
       @click="removeImage"
     >
       <Trash2Icon class="size-3.5" />
-      <span class="hidden sm:inline">삭제</span>
+      <span class="hidden sm:inline">{{ t("common.delete") }}</span>
     </Button>
   </div>
 </template>
@@ -120,20 +120,21 @@ const props = defineProps<{
   align: string | null
   alt: string
 }>()
+const { t } = useI18n()
 
-const widthPresets = [
+const widthPresets = computed(() => [
   { label: "25%", value: "25%" },
   { label: "50%", value: "50%" },
   { label: "75%", value: "75%" },
   { label: "100%", value: "100%" },
-  { label: "원본", value: null },
-] as const
+  { label: t("editor.imageOriginal"), value: null },
+])
 
-const alignPresets = [
-  { label: "이미지 왼쪽 정렬", value: "left", icon: AlignLeftIcon },
-  { label: "이미지 가운데 정렬", value: "center", icon: AlignCenterIcon },
-  { label: "이미지 오른쪽 정렬", value: "right", icon: AlignRightIcon },
-] as const
+const alignPresets = computed(() => [
+  { label: t("editor.imageAlignLeft"), value: "left" as const, icon: AlignLeftIcon },
+  { label: t("editor.imageAlignCenter"), value: "center" as const, icon: AlignCenterIcon },
+  { label: t("editor.imageAlignRight"), value: "right" as const, icon: AlignRightIcon },
+])
 
 const currentWidth = computed(() => props.width)
 const currentAlign = computed(() => props.align || "left")

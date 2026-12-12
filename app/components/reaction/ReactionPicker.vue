@@ -5,21 +5,21 @@
         <button
           type="button"
           class="trigger"
-          :title="current ? `현재 리액션: ${meta[current].label}` : '리액션 선택'"
-          :aria-label="current ? `리액션 선택, 현재 ${meta[current].label}` : '리액션 선택'"
+          :title="current ? t('reaction.current', { label: t(`reaction.${current}`) }) : t('reaction.select')"
+          :aria-label="current ? t('reaction.selectCurrent', { label: t(`reaction.${current}`) }) : t('reaction.select')"
         >
           <span aria-hidden="true">{{ current ? meta[current].icon : "🙂" }}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" class="w-max max-w-[calc(100vw-2rem)] p-2">
-        <div class="menu" role="group" aria-label="리액션 선택">
+        <div class="menu" role="group" :aria-label="t('reaction.select')">
           <button
             v-for="item in REACTIONS"
             :key="item"
             type="button"
-            :title="`${meta[item].label} · ${state.reactions[item]}개${state.myReaction === item ? ' · 선택 취소' : ''}`"
+            :title="state.myReaction === item ? t('reaction.itemTitleActive', { label: t(`reaction.${item}`), count: state.reactions[item] }) : t('reaction.itemTitle', { label: t(`reaction.${item}`), count: state.reactions[item] })"
             :aria-pressed="state.myReaction === item"
-            :aria-label="state.myReaction === item ? `${meta[item].label} ${state.reactions[item]}개, 선택 취소` : `${meta[item].label} 선택, ${state.reactions[item]}개`"
+            :aria-label="state.myReaction === item ? t('reaction.itemAriaActive', { label: t(`reaction.${item}`), count: state.reactions[item] }) : t('reaction.itemAria', { label: t(`reaction.${item}`), count: state.reactions[item] })"
             :class="['choice', { selected: state.myReaction === item }]"
             @click="select(item)"
           >
@@ -38,6 +38,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover
 
 const props = defineProps<{ state: ReactionState; disabled?: boolean }>()
 const emit = defineEmits<{ (event: "select", reaction: Reaction | null): void }>()
+const { t } = useI18n()
 const open = ref(false)
 const route = useRoute()
 

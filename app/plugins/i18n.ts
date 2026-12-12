@@ -12,16 +12,6 @@ export default defineNuxtPlugin(() => {
     const detected = parseAcceptLanguage(headers["accept-language"])
     const fallback = matchSupportedLocale(String(config.public.defaultLocale || "")) ?? DEFAULT_LOCALE
     locale.value = detected ?? fallback
-  } else if (import.meta.client) {
-    const candidates = navigator.languages?.length ? navigator.languages : [navigator.language]
-    let detected = null
-    for (const candidate of candidates) {
-      detected = matchSupportedLocale(candidate)
-      if (detected) break
-    }
-    if (detected) {
-      locale.value = detected
-    }
   }
 
   useHead({

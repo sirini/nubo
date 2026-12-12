@@ -4,10 +4,10 @@
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <YoutubeIcon class="size-4" />
-          YouTube 동영상 삽입
+          {{ t("editor.insertYoutube") }}
         </DialogTitle>
         <DialogDescription>
-          YouTube 주소(일반 영상, 짧은 링크, Shorts)를 입력하면 본문에 반응형 플레이어로 삽입됩니다.
+          {{ t("editor.youtubeDesc") }}
         </DialogDescription>
       </DialogHeader>
 
@@ -27,7 +27,7 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1.5">
-            <Label for="nubo-youtube-start">시작 시간 (초, 선택)</Label>
+            <Label for="nubo-youtube-start">{{ t("editor.youtubeStartLabel") }}</Label>
             <Input
               id="nubo-youtube-start"
               v-model="startSeconds"
@@ -37,16 +37,16 @@
             />
           </div>
           <div class="space-y-1.5">
-            <Label for="nubo-youtube-size">기본 너비</Label>
+            <Label for="nubo-youtube-size">{{ t("editor.youtubeWidthLabel") }}</Label>
             <Select v-model="widthPreset">
               <SelectTrigger id="nubo-youtube-size" class="w-full cursor-pointer">
-                <SelectValue placeholder="너비 선택" />
+                <SelectValue :placeholder="t('editor.youtubeWidthPlaceholder')" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="640">표준 (640px)</SelectItem>
-                  <SelectItem value="800">넓게 (800px)</SelectItem>
-                  <SelectItem value="960">와이드 (960px)</SelectItem>
+                  <SelectItem value="640">{{ t("editor.youtubeWidthStandard") }}</SelectItem>
+                  <SelectItem value="800">{{ t("editor.youtubeWidthLarge") }}</SelectItem>
+                  <SelectItem value="960">{{ t("editor.youtubeWidthWide") }}</SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>
@@ -55,9 +55,9 @@
 
         <DialogFooter>
           <Button type="button" variant="outline" class="cursor-pointer" @click="close">
-            취소
+            {{ t("common.cancel") }}
           </Button>
-          <Button type="submit" class="cursor-pointer">삽입</Button>
+          <Button type="submit" class="cursor-pointer">{{ t("editor.insert") }}</Button>
         </DialogFooter>
       </form>
     </DialogContent>
@@ -70,6 +70,7 @@ import { Youtube as YoutubeIcon } from "lucide-vue-next"
 
 const props = defineProps<{ open: boolean; editor: Editor }>()
 const emit = defineEmits<{ (e: "update:open", value: boolean): void }>()
+const { t } = useI18n()
 
 const url = ref("")
 const startSeconds = ref("")
@@ -99,7 +100,7 @@ const close = () => {
 const submit = () => {
   const trimmed = url.value.trim()
   if (!isValidYoutubeUrl(trimmed)) {
-    errorMessage.value = "올바른 YouTube URL을 입력해 주세요."
+    errorMessage.value = t("editor.invalidYoutubeUrl")
     return
   }
 

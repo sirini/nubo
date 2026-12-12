@@ -3,18 +3,18 @@
     <div
       class="flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 text-xs"
       role="toolbar"
-      aria-label="코드 블록 편집 도구"
+      :aria-label="t('editor.codeBarAria')"
     >
       <span class="mr-1 inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-        <SquareCodeIcon class="size-3.5" /> 코드 스니펫 (Shiki)
+        <SquareCodeIcon class="size-3.5" /> {{ t("editor.codeSnippetTitle") }}
       </span>
 
       <Select :model-value="normalizedLanguage" @update:model-value="changeLanguage">
         <SelectTrigger
           class="h-7 w-36 cursor-pointer border-border/70 bg-background px-2 text-xs shadow-none"
-          aria-label="코드 언어 선택"
+          :aria-label="t('editor.codeLangAria')"
         >
-          <SelectValue placeholder="언어 선택" />
+          <SelectValue :placeholder="t('editor.codeLangPlaceholder')" />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
@@ -34,13 +34,13 @@
         size="sm"
         :variant="showPreview ? 'secondary' : 'ghost'"
         class="h-7 cursor-pointer gap-1 px-2 text-xs"
-        title="Shiki 구문 강조 미리보기"
-        aria-label="Shiki 구문 강조 미리보기"
+        :title="t('editor.shikiPreviewTitle')"
+        :aria-label="t('editor.shikiPreviewTitle')"
         @mousedown.prevent
         @click="togglePreview"
       >
         <SparklesIcon class="size-3.5" />
-        <span>{{ showPreview ? "미리보기 닫기" : "Shiki 미리보기" }}</span>
+        <span>{{ showPreview ? t("editor.shikiPreviewClose") : t("editor.shikiPreviewOpen") }}</span>
       </Button>
 
       <Button
@@ -48,14 +48,14 @@
         size="sm"
         variant="ghost"
         class="h-7 cursor-pointer gap-1 px-2 text-xs"
-        title="코드 복사"
-        aria-label="코드 복사"
+        :title="t('editor.copyCode')"
+        :aria-label="t('editor.copyCode')"
         @mousedown.prevent
         @click="copyCode"
       >
         <CheckIcon v-if="copied" class="size-3.5 text-foreground" />
         <CopyIcon v-else class="size-3.5" />
-        <span class="hidden sm:inline">{{ copied ? "복사됨" : "복사" }}</span>
+        <span class="hidden sm:inline">{{ copied ? t("common.copied") : t("common.copy") }}</span>
       </Button>
 
       <Button
@@ -63,24 +63,24 @@
         size="sm"
         variant="ghost"
         class="ml-auto h-7 cursor-pointer gap-1 px-2 text-xs text-muted-foreground hover:text-destructive"
-        title="코드 블록 해제"
-        aria-label="코드 블록 해제"
+        :title="t('editor.unwrapCodeBlock')"
+        :aria-label="t('editor.unwrapCodeBlock')"
         @mousedown.prevent
         @click="exitCodeBlock"
       >
         <XIcon class="size-3.5" />
-        <span class="hidden sm:inline">블록 해제</span>
+        <span class="hidden sm:inline">{{ t("editor.unwrapCodeBlockShort") }}</span>
       </Button>
     </div>
 
     <div
       v-if="showPreview"
       class="border-t border-border/60 bg-background/95 px-3.5 py-3"
-      aria-label="Shiki 구문 강조 미리보기 영역"
+      :aria-label="t('editor.shikiPreviewAreaAria')"
     >
       <div class="mb-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
-        <span>Shiki 하이라이트 미리보기 · {{ getCodeLanguageLabel(normalizedLanguage) }}</span>
-        <span v-if="previewLoading">렌더링 중...</span>
+        <span>{{ t("editor.shikiPreviewLabel", { lang: getCodeLanguageLabel(normalizedLanguage) }) }}</span>
+        <span v-if="previewLoading">{{ t("editor.rendering") }}</span>
       </div>
       <!-- eslint-disable-next-line vue/no-v-html -->
       <div class="nubo overflow-x-auto rounded-lg" v-html="highlightedHtml"></div>
@@ -110,6 +110,7 @@ const props = defineProps<{
   language: string
   codeText: string
 }>()
+const { t } = useI18n()
 
 const normalizedLanguage = computed(() => normalizeCodeLanguage(props.language || "typescript"))
 const showPreview = ref(false)
