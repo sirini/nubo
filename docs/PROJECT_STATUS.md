@@ -2,6 +2,15 @@
 
 ## Recent completion
 
+- 공용 Tiptap 에디터 툴바 전면 개편(2026-12-12):
+  긴 글 작성 시 화면 상단에 고정되는 Sticky 툴바(`sticky top-14`), 텍스트 선택 시 커서 위에
+  나타나는 플로팅 빠른 서식 바(`NuboEditorBubbleBar`), 표 안에서 자동 노출되는 원클릭 표 편집
+  바(`NuboEditorTableBar`), 6×6 그리드 표 삽입 피커(`NuboEditorTableMenu`), 글머리·번호 목록·
+  형광펜·구분선·글자색 프리셋/초기화·서식 지우기·하단 글자/단어/읽기시간 상태 바를 추가했다.
+  모든 툴바·표 명령에 `@mousedown.prevent` + `scrollIntoView: false` + 스크롤 위치 복원을 적용해
+  표 행/열 추가·편집 시 스크롤이 튀는 문제를 제거했다. lint(기존 경고 49개·오류 0), typecheck,
+  에디터 계약·제목·이미지·툴바 4개 테스트 파일(9개 테스트), production build 통과.
+
 - 사진가 전용 홈·뉴스 매거진 미니멀 스킨 및 원격 배포 자동화(2026-12-12):
   `nubo-minimal-sensta-home`(대형 피처드 2장 + 4열 사진 전시 그리드, 게시판 타입별 자동 큐레이션,
   선택적 `NUXT_PUBLIC_IOS_APP_URL`/`NUXT_PUBLIC_ANDROID_APP_URL` 앱 링크)과
