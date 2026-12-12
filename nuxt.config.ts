@@ -57,6 +57,9 @@ export default defineNuxtConfig({
       legalEmail: "",
       legalAddress: "",
       legalProcessingDetails: "",
+      // 모바일 앱 스토어 링크 (선택 사항, prebuilt에서도 NUXT_PUBLIC_* 환경 변수로 덮어쓴다)
+      androidAppUrl: env.NUXT_PUBLIC_ANDROID_APP_URL || "",
+      iosAppUrl: env.NUXT_PUBLIC_IOS_APP_URL || "",
       skins: defaultSkins,
     },
   },

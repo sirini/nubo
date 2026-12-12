@@ -39,6 +39,17 @@ describe("built-in skin registry", () => {
     )
   })
 
+  it("registers nubo-minimal-sensta-home as a photography community home skin", () => {
+    const { installed } = useSkins()
+
+    expect(installed.value).toContainEqual(
+      expect.objectContaining({ type: "home", key: "nubo-minimal-sensta-home" }),
+    )
+    expect(resolveSkinComponentPath("nubo-minimal-sensta-home", "Home")).toMatch(
+      /\/skins\/nubo-minimal-sensta-home\/Home\.vue$/,
+    )
+  })
+
   it("registers the complete nubo-minimal-* series as NUBO defaults", () => {
     const { defaults, installed } = useSkins()
 
