@@ -15,7 +15,7 @@ const defaultSkins = {
   home: "nubo-basic-home",
   login: "nubo-basic-login",
   profile: "nubo-basic-profile",
-  board: "nubo-basic-board",
+  board: "nubo-minimal-board",
   privacy: "nubo-basic-privacy",
   error: "nubo-basic-error",
 }

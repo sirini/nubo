@@ -22,7 +22,7 @@ edit.resetForm()
 trade.resetForm()
 
 const selectedSkin = computed(() => {
-  const skinName = edit.config.skinKey || "nubo-basic-board"
+  const skinName = edit.config.skinKey || "nubo-minimal-board"
   const boardType = BOARD_PREFIX[edit.config.type]
   return resolveSkinComponent(skinName, `${boardType}Write`, "DefaultWrite")
 })

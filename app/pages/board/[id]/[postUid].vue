@@ -25,7 +25,7 @@ const postUid = computed(() => parseInt(route.params.postUid as string, 10))
 
 // 게시판 타입에 따른 글보기 미지원 시 기본 글보기 스킨 출력
 const selectedSkin = computed(() => {
-  const skinName = board.view.config.skinKey || "nubo-basic-board"
+  const skinName = board.view.config.skinKey || "nubo-minimal-board"
   const boardType = BOARD_PREFIX[board.view.config.type]
   return resolveSkinComponent(skinName, `${boardType}View`, "DefaultView")
 })

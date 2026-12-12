@@ -25,7 +25,7 @@ const options: Record<string, number> = {
 
 // 게시판 타입에 따른 목록 미지원 시 기본 목록 스킨 출력
 const selectedSkin = computed(() => {
-  const skinName = board.list.config.skinKey || "nubo-basic-board"
+  const skinName = board.list.config.skinKey || "nubo-minimal-board"
   const boardType = BOARD_PREFIX[board.list.config.type]
   return resolveSkinComponent(skinName, `${boardType}List`, "DefaultList")
 })

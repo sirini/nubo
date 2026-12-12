@@ -19,7 +19,7 @@ const boardId = route.params.id as string
 edit.postUid = parseInt(route.params.editTargetUid as string)
 
 const selectedSkin = computed(() => {
-  const skinName = edit.config.skinKey || "nubo-basic-board"
+  const skinName = edit.config.skinKey || "nubo-minimal-board"
   const boardType = BOARD_PREFIX[edit.config.type]
   return resolveSkinComponent(skinName, `${boardType}Modify`, "DefaultModify")
 })

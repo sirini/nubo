@@ -51,6 +51,24 @@ describe("built-in skin registry", () => {
     )
   })
 
+  it("registers nubo-minimal-board, blog, and gallery skins and resolves minimal defaults", () => {
+    const { defaults, installed } = useSkins()
+
+    expect(defaults.board).toBe("nubo-minimal-board")
+    for (const key of ["nubo-minimal-board", "nubo-minimal-blog", "nubo-minimal-gallery"]) {
+      expect(installed.value).toContainEqual(expect.objectContaining({ type: "board", key }))
+    }
+    expect(resolveSkinComponentPath("nubo-minimal-board", "BlogList", "DefaultList")).toMatch(
+      /\/skins\/nubo-minimal-blog\/BlogList\.vue$/,
+    )
+    expect(resolveSkinComponentPath("nubo-minimal-board", "GalleryView", "DefaultView")).toMatch(
+      /\/skins\/nubo-minimal-gallery\/GalleryView\.vue$/,
+    )
+    expect(resolveSkinComponentPath("nubo-minimal-board", "DefaultList", "DefaultList")).toMatch(
+      /\/skins\/nubo-minimal-board\/DefaultList\.vue$/,
+    )
+  })
+
   it("keeps legacy basic-board selections on their matching blog and gallery UI", () => {
     expect(resolveSkinComponentPath("nubo-basic-board", "BlogList", "DefaultList")).toMatch(
       /\/skins\/nubo-basic-blog\/BlogList\.vue$/,

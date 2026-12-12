@@ -11,7 +11,7 @@ const defaults: Record<AdminSkinType, string> = {
   profile: "nubo-basic-profile",
   privacy: "nubo-basic-privacy",
   error: "nubo-basic-error",
-  board: "nubo-basic-board",
+  board: "nubo-minimal-board",
 }
 
 const manifests = import.meta.glob("~/skins/*/skin.json", { eager: true, import: "default" })
@@ -30,6 +30,12 @@ const manifestSchema = z.object({
 })
 
 const builtInBoardSkin = (entry: string) => {
+  if (entry.startsWith("Blog")) return "nubo-minimal-blog"
+  if (entry.startsWith("Gallery")) return "nubo-minimal-gallery"
+  return "nubo-minimal-board"
+}
+
+const legacyBasicBoardSkin = (entry: string) => {
   if (entry.startsWith("Blog")) return "nubo-basic-blog"
   if (entry.startsWith("Gallery")) return "nubo-basic-gallery"
   return "nubo-basic-board"
@@ -39,18 +45,20 @@ export const resolveSkinComponentPath = (skinKey: string, entry: string, fallbac
   const find = (key: string, filename: string) =>
     Object.keys(components).find((path) => path.endsWith(`/skins/${key}/${filename}.vue`))
   const builtIn = builtInBoardSkin(entry)
+  const legacyBasic = legacyBasicBoardSkin(entry)
 
   // 1. 선택한 스킨의 종류별 엔트리를 가장 먼저 존중한다.
-  // 2. 분리 전 기본 key를 쓰는 기존 블로그·갤러리는 새 전용 기본 스킨으로 호환한다.
+  // 2. 분리 전 기본 key(nubo-basic-board / nubo-minimal-board)를 쓰는 블로그·갤러리는 대응 전용 스킨으로 호환한다.
   // 3. 사용자 스킨의 Default* fallback을 유지한 뒤 공식 기본 스킨을 최종 안전망으로 쓴다.
   return (
     find(skinKey, entry) ||
-    (skinKey === "nubo-basic-board" && builtIn !== skinKey ? find(builtIn, entry) : undefined) ||
+    (skinKey === "nubo-basic-board" && legacyBasic !== skinKey ? find(legacyBasic, entry) : undefined) ||
+    (skinKey === "nubo-minimal-board" && builtIn !== skinKey ? find(builtIn, entry) : undefined) ||
     find(skinKey, fallbackEntry) ||
     find(builtIn, entry) ||
     find(builtIn, fallbackEntry) ||
-    find("nubo-basic-board", entry) ||
-    find("nubo-basic-board", fallbackEntry)
+    find("nubo-minimal-board", entry) ||
+    find("nubo-minimal-board", fallbackEntry)
   )
 }
 
