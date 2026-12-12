@@ -236,13 +236,13 @@ if [[ ! -f "$BUILD_OUTPUT_DIR/server/index.mjs" ]]; then
   exit 1
 fi
 
-# Step 3: Sync .output to remote staging directory (.output.next)
-echo "==> Syncing .output to ${DEPLOY_HOST}:${DEPLOY_DIR}/.output.next/ via rsync..."
+# Step 3: Sync .output to remote staging directory (.output-next)
+echo "==> Syncing .output to ${DEPLOY_HOST}:${DEPLOY_DIR}/.output-next/ via rsync..."
 rsync -az --delete \
   --human-readable \
   --stats \
   "$BUILD_OUTPUT_DIR/" \
-  "${DEPLOY_HOST}:${DEPLOY_DIR}/.output.next/"
+  "${DEPLOY_HOST}:${DEPLOY_DIR}/.output-next/"
 
 if [[ "$SYNC_ONLY" -eq 1 ]]; then
   echo "==> Swapping .output on ${DEPLOY_HOST} (--sync-only, skipping tmux restart)..."
@@ -250,11 +250,11 @@ if [[ "$SYNC_ONLY" -eq 1 ]]; then
 set -euo pipefail
 DEPLOY_DIR="$1"
 cd "$DEPLOY_DIR"
-rm -rf .output.prev
+rm -rf .output-prev
 if [[ -d .output ]]; then
-  mv .output .output.prev
+  mv .output .output-prev
 fi
-mv .output.next .output
+mv .output-next .output
 REMOTE_SWAP
   echo "==> Sync complete."
   exit 0
@@ -278,11 +278,13 @@ fi
 
 stop_frontend_window() {
   if tmux has-session -t "$TMUX_SESSION" 2>/dev/null; then
-    if tmux list-windows -t "$TMUX_SESSION" -F '#{window_name}' | grep -Fxq "$TMUX_WINDOW"; then
-      echo "Stopping existing tmux window ${TMUX_SESSION}:${TMUX_WINDOW}..."
-      tmux send-keys -t "${TMUX_SESSION}:${TMUX_WINDOW}" C-c
+    local win_id
+    win_id="$(tmux list-windows -t "$TMUX_SESSION" -F '#{window_id} #{window_name}' | awk -v w="$TMUX_WINDOW" '$2 == w {print $1; exit}')"
+    if [[ -n "$win_id" ]]; then
+      echo "Stopping existing tmux window ${TMUX_SESSION}:${TMUX_WINDOW} (${win_id})..."
+      tmux send-keys -t "$win_id" C-c
       sleep 1
-      tmux kill-window -t "${TMUX_SESSION}:${TMUX_WINDOW}" 2>/dev/null || true
+      tmux kill-window -t "$win_id" 2>/dev/null || true
     fi
   fi
 }
@@ -315,12 +317,12 @@ wait_healthy() {
 
 stop_frontend_window
 
-# Swap .output atomically while keeping one previous backup (.output.prev)
-rm -rf .output.prev
+# Swap .output atomically while keeping one previous backup (.output-prev)
+rm -rf .output-prev
 if [[ -d .output ]]; then
-  mv .output .output.prev
+  mv .output .output-prev
 fi
-mv .output.next .output
+mv .output-next .output
 
 start_frontend_window
 
@@ -334,12 +336,12 @@ echo "Error: New frontend failed health check within 20s." >&2
 echo "--- Recent tmux output (${TMUX_SESSION}:${TMUX_WINDOW}) ---" >&2
 tmux capture-pane -pt "${TMUX_SESSION}:${TMUX_WINDOW}" -S -40 >&2 || true
 
-if [[ -d .output.prev ]]; then
-  echo "Rolling back to .output.prev..." >&2
+if [[ -d .output-prev ]]; then
+  echo "Rolling back to .output-prev..." >&2
   stop_frontend_window
-  rm -rf .output.failed
-  mv .output .output.failed
-  mv .output.prev .output
+  rm -rf .output-failed
+  mv .output .output-failed
+  mv .output-prev .output
   start_frontend_window
   if wait_healthy; then
     echo "Rollback succeeded; previous frontend is running again." >&2
