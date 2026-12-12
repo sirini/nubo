@@ -111,6 +111,115 @@ describe("modern NuboTiptapEditor toolbar", () => {
     wrapper.unmount()
   })
 
+  it("reveals the contextual image bar and updates width and alignment attributes", async () => {
+    const editor = shallowRef<Editor | null>(null)
+    const wrapper = await mountSuspended(NuboTiptapEditor, {
+      props: {
+        modelValue: '<p>Before</p><img src="https://example.com/photo.jpg" alt="photo">',
+        config: BOARD_CONFIG,
+        profile: "post",
+      },
+      global: {
+        provide: { [nuboEditorKey as symbol]: createEditorContext(editor) },
+        stubs: {
+          NuboEditorImageDialog: true,
+          NuboEditorLinkDialog: true,
+          NuboEditorYoutubeDialog: true,
+        },
+      },
+      attachTo: document.body,
+    })
+
+    await nextTick()
+    const imgPos = editor.value?.state.doc.content.size
+      ? (() => {
+          let found = -1
+          editor.value?.state.doc.descendants((node, pos) => {
+            if (node.type.name === "image" && found === -1) found = pos
+          })
+          return found
+        })()
+      : -1
+    expect(imgPos).toBeGreaterThanOrEqual(0)
+    editor.value?.commands.setNodeSelection(imgPos)
+    await nextTick()
+
+    expect(wrapper.find('[aria-label="이미지 편집 도구"]').exists()).toBe(true)
+
+    await wrapper.get('[aria-label="이미지 너비 50%"]').trigger("click")
+    await nextTick()
+    expect(editor.value?.getHTML()).toContain("width: 50%")
+
+    await wrapper.get('[aria-label="이미지 가운데 정렬"]').trigger("click")
+    await nextTick()
+    expect(editor.value?.getHTML()).toContain('data-align="center"')
+
+    wrapper.unmount()
+  })
+
+  it("reveals the Shiki code snippet bar inside a code block and updates language", async () => {
+    const editor = shallowRef<Editor | null>(null)
+    const wrapper = await mountSuspended(NuboTiptapEditor, {
+      props: {
+        modelValue: "<p>const x = 1</p>",
+        config: BOARD_CONFIG,
+        profile: "post",
+      },
+      global: {
+        provide: { [nuboEditorKey as symbol]: createEditorContext(editor) },
+        stubs: {
+          NuboEditorImageDialog: true,
+          NuboEditorLinkDialog: true,
+          NuboEditorYoutubeDialog: true,
+        },
+      },
+      attachTo: document.body,
+    })
+
+    await nextTick()
+    expect(wrapper.find('[aria-label="코드 블록 편집 도구"]').exists()).toBe(false)
+
+    editor.value?.chain().focus().toggleCodeBlock().run()
+    await nextTick()
+
+    expect(wrapper.find('[aria-label="코드 블록 편집 도구"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain("코드 스니펫 (Shiki)")
+
+    editor.value?.chain().focus().updateAttributes("codeBlock", { language: "go" }).run()
+    await nextTick()
+    expect(editor.value?.getHTML()).toContain('class="language-go"')
+
+    wrapper.unmount()
+  })
+
+  it("inserts a YouTube embed from the YouTube dialog button", async () => {
+    const editor = shallowRef<Editor | null>(null)
+    const wrapper = await mountSuspended(NuboTiptapEditor, {
+      props: { modelValue: "<p>Video</p>", config: BOARD_CONFIG, profile: "post" },
+      global: {
+        provide: { [nuboEditorKey as symbol]: createEditorContext(editor) },
+        stubs: {
+          NuboEditorImageDialog: true,
+          NuboEditorLinkDialog: true,
+        },
+      },
+      attachTo: document.body,
+    })
+
+    await nextTick()
+    expect(wrapper.find('[aria-label="YouTube 동영상 삽입"]').exists()).toBe(true)
+
+    editor.value?.commands.setYoutubeVideo({
+      src: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      width: 640,
+      height: 360,
+    })
+    await nextTick()
+    expect(editor.value?.getHTML()).toContain("data-youtube-video")
+
+    wrapper.unmount()
+  })
+
   it("keeps comment profile compact without sticky post toolbar or table bar", async () => {
     const editor = shallowRef<Editor | null>(null)
     const wrapper = await mountSuspended(NuboTiptapEditor, {

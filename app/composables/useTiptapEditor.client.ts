@@ -74,6 +74,34 @@ export const looksLikeMarkdown = (text: string) => {
   return blockSyntax.some((pattern) => pattern.test(value)) || inlineSyntax.some((pattern) => pattern.test(value))
 }
 
+const NuboImage = TiptapImage.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      width: {
+        default: null,
+        parseHTML: (element) => {
+          const styleWidth = element.style?.width
+          if (styleWidth) return styleWidth
+          return element.getAttribute("width") || null
+        },
+        renderHTML: (attributes) => {
+          if (!attributes.width) return {}
+          return { style: `width: ${attributes.width};` }
+        },
+      },
+      align: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-align") || null,
+        renderHTML: (attributes) => {
+          if (!attributes.align) return {}
+          return { "data-align": attributes.align }
+        },
+      },
+    }
+  },
+})
+
 // Tiptap 에디터 객체 반환
 export const useTiptapEditor = (
   content: Ref<string>,
@@ -105,8 +133,12 @@ export const useTiptapEditor = (
     Heading.configure({ levels: [1, 2, 3, 4] }),
     HorizontalRule,
     Highlight,
-    TiptapImage.configure({ inline: true }),
-    Youtube,
+    NuboImage.configure({ inline: false }),
+    Youtube.configure({
+      nocookie: true,
+      controls: true,
+      modestBranding: true,
+    }),
     Color,
     TextStyle,
     Table.configure({ resizable: true }),

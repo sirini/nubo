@@ -316,6 +316,20 @@
             </Button>
 
             <Button
+              v-if="profile === 'post'"
+              type="button"
+              size="sm"
+              variant="ghost"
+              class="h-8 w-8 cursor-pointer p-0"
+              title="YouTube 동영상 삽입"
+              aria-label="YouTube 동영상 삽입"
+              @mousedown.prevent
+              @click="isYoutubeDialog = true"
+            >
+              <YoutubeIcon class="size-4" />
+            </Button>
+
+            <Button
               type="button"
               size="sm"
               :variant="isCode ? 'secondary' : 'ghost'"
@@ -351,6 +365,19 @@
         </div>
 
         <NuboEditorTableBar v-if="profile === 'post' && isTable" :editor="ed" />
+        <NuboEditorImageBar
+          v-else-if="profile === 'post' && isImage"
+          :editor="ed"
+          :width="activeImageWidth"
+          :align="activeImageAlign"
+          :alt="activeImageAlt"
+        />
+        <NuboEditorCodeBar
+          v-else-if="profile === 'post' && isCodeBlockActive"
+          :editor="ed"
+          :language="activeCodeLanguage"
+          :code-text="activeCodeText"
+        />
       </div>
 
       <NuboEditorBubbleBar
@@ -379,12 +406,17 @@
         </div>
         <div class="flex items-center gap-2">
           <span v-if="isTable" class="font-medium text-foreground">표 편집 모드</span>
+          <span v-else-if="isImage" class="font-medium text-foreground">이미지 편집 모드</span>
+          <span v-else-if="isCodeBlockActive" class="font-medium text-foreground">
+            코드 스니펫 ({{ getCodeLanguageLabel(activeCodeLanguage) }})
+          </span>
           <span class="hidden sm:inline">마크다운 붙여넣기 · 이미지 드래그&amp;드롭 지원</span>
         </div>
       </div>
 
       <NuboEditorLinkDialog />
       <NuboEditorImageDialog v-if="profile === 'post'" />
+      <NuboEditorYoutubeDialog v-if="profile === 'post'" v-model:open="isYoutubeDialog" :editor="ed" />
     </div>
     <Toaster />
   </ClientOnly>
@@ -416,16 +448,21 @@ import {
   SquareCode as SquareCodeIcon,
   Strikethrough as StrikethroughIcon,
   Undo as UndoIcon,
+  Youtube as YoutubeIcon,
 } from "lucide-vue-next"
 import type { BoardConfig } from "~/types/board"
 import type { EditorProfile } from "~/types/editor"
+import { getCodeLanguageLabel } from "~/composables/useShiki"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import type { AcceptableValue } from "reka-ui"
 import NuboEditorBubbleBar from "./NuboEditorBubbleBar.vue"
+import NuboEditorCodeBar from "./NuboEditorCodeBar.vue"
+import NuboEditorImageBar from "./NuboEditorImageBar.vue"
 import NuboEditorImageDialog from "./NuboEditorImageDialog.vue"
 import NuboEditorLinkDialog from "./NuboEditorLinkDialog.vue"
 import NuboEditorTableBar from "./NuboEditorTableBar.vue"
 import NuboEditorTableMenu from "./NuboEditorTableMenu.vue"
+import NuboEditorYoutubeDialog from "./NuboEditorYoutubeDialog.vue"
 
 const props = withDefaults(
   defineProps<{ modelValue: string; config: BoardConfig; profile?: EditorProfile }>(),
@@ -460,6 +497,14 @@ const isBulletList = ref(false)
 const isOrderedList = ref(false)
 const isLink = ref(false)
 const isTable = ref(false)
+const isImage = ref(false)
+const isCodeBlockActive = ref(false)
+const isYoutubeDialog = ref(false)
+const activeImageWidth = ref<string | null>(null)
+const activeImageAlign = ref<string | null>(null)
+const activeImageAlt = ref("")
+const activeCodeLanguage = ref("typescript")
+const activeCodeText = ref("")
 const canUndo = ref(false)
 const canRedo = ref(false)
 const activeTextColor = ref("")
@@ -520,7 +565,25 @@ const syncEditorState = () => {
 
   isHighlight.value = editor.isActive("highlight")
   isTable.value = editor.isActive("table")
+  isImage.value = editor.isActive("image")
+  isCodeBlockActive.value = editor.isActive("codeBlock")
   activeTextColor.value = String(getAttr("textStyle")?.color || "")
+
+  if (isImage.value) {
+    const imgAttrs = editor.getAttributes("image")
+    activeImageWidth.value = typeof imgAttrs.width === "string" ? imgAttrs.width : null
+    activeImageAlign.value = typeof imgAttrs.align === "string" ? imgAttrs.align : null
+    activeImageAlt.value = typeof imgAttrs.alt === "string" ? imgAttrs.alt : ""
+  }
+
+  if (isCodeBlockActive.value) {
+    const codeAttrs = editor.getAttributes("codeBlock")
+    activeCodeLanguage.value =
+      typeof codeAttrs.language === "string" && codeAttrs.language
+        ? codeAttrs.language
+        : "typescript"
+    activeCodeText.value = editor.state.selection.$from.parent.textContent || ""
+  }
 
   const activeLevel = ([1, 2, 3, 4] as const).find((level) =>
     editor.isActive("heading", { level }),

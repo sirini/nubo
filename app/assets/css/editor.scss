@@ -223,6 +223,46 @@
   img {
     max-width: 100%;
     height: auto;
+    border-radius: 0.5rem;
+    display: block;
+
+    &[data-align="left"] {
+      margin-left: 0;
+      margin-right: auto;
+    }
+
+    &[data-align="center"] {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    &[data-align="right"] {
+      margin-left: auto;
+      margin-right: 0;
+    }
+  }
+
+  img.ProseMirror-selectednode {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  div[data-youtube-video] {
+    margin: 1.25rem 0;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--media);
+
+    iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
   }
 
   blockquote {

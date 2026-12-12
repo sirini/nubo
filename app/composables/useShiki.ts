@@ -1,6 +1,6 @@
 import type { HighlighterCore } from "shiki/core"
 
-type SupportedLanguage =
+export type SupportedLanguage =
   | "cpp"
   | "css"
   | "go"
@@ -9,18 +9,25 @@ type SupportedLanguage =
   | "javascript"
   | "json"
   | "kotlin"
+  | "markdown"
   | "php"
   | "python"
   | "rust"
   | "shellscript"
+  | "sql"
+  | "swift"
   | "text"
   | "typescript"
   | "vue"
+  | "yaml"
 
 const LANGUAGE_ALIASES: Record<string, SupportedLanguage> = {
+  bash: "shellscript",
+  c: "cpp",
   cpp: "cpp",
   css: "css",
   go: "go",
+  golang: "go",
   html: "html",
   java: "java",
   javascript: "javascript",
@@ -28,17 +35,53 @@ const LANGUAGE_ALIASES: Record<string, SupportedLanguage> = {
   json: "json",
   kotlin: "kotlin",
   kt: "kotlin",
+  markdown: "markdown",
+  md: "markdown",
   php: "php",
+  plaintext: "text",
   py: "python",
   python: "python",
   rs: "rust",
   rust: "rust",
-  shell: "shellscript",
   sh: "shellscript",
+  shell: "shellscript",
+  shellscript: "shellscript",
+  sql: "sql",
+  swift: "swift",
+  text: "text",
   ts: "typescript",
   typescript: "typescript",
   vue: "vue",
+  yaml: "yaml",
+  yml: "yaml",
+  zsh: "shellscript",
 }
+
+const LANGUAGE_LABELS: Record<SupportedLanguage, string> = {
+  typescript: "TypeScript",
+  javascript: "JavaScript",
+  vue: "Vue",
+  html: "HTML",
+  css: "CSS",
+  go: "Go",
+  python: "Python",
+  swift: "Swift",
+  kotlin: "Kotlin",
+  java: "Java",
+  rust: "Rust",
+  cpp: "C++",
+  php: "PHP",
+  sql: "SQL",
+  shellscript: "Shell / Bash",
+  json: "JSON",
+  yaml: "YAML",
+  markdown: "Markdown",
+  text: "Plain Text",
+}
+
+export const CODE_LANGUAGE_OPTIONS: Array<{ value: SupportedLanguage; label: string }> = (
+  Object.entries(LANGUAGE_LABELS) as Array<[SupportedLanguage, string]>
+).map(([value, label]) => ({ value, label }))
 
 let highlighterPromise: Promise<HighlighterCore> | undefined
 
@@ -59,12 +102,16 @@ const getHighlighter = () => {
           import("@shikijs/langs/javascript"),
           import("@shikijs/langs/json"),
           import("@shikijs/langs/kotlin"),
+          import("@shikijs/langs/markdown"),
           import("@shikijs/langs/php"),
           import("@shikijs/langs/python"),
           import("@shikijs/langs/rust"),
           import("@shikijs/langs/shellscript"),
+          import("@shikijs/langs/sql"),
+          import("@shikijs/langs/swift"),
           import("@shikijs/langs/typescript"),
           import("@shikijs/langs/vue"),
+          import("@shikijs/langs/yaml"),
         ],
         engine: createJavaScriptRegexEngine(),
       }),
@@ -79,25 +126,8 @@ export const normalizeCodeLanguage = (language: string): SupportedLanguage => {
   return LANGUAGE_ALIASES[normalized] || "text"
 }
 
-const LANGUAGE_LABELS: Record<SupportedLanguage, string> = {
-  cpp: "C++",
-  css: "CSS",
-  go: "Go",
-  html: "HTML",
-  java: "Java",
-  javascript: "JavaScript",
-  json: "JSON",
-  kotlin: "Kotlin",
-  php: "PHP",
-  python: "Python",
-  rust: "Rust",
-  shellscript: "Shell",
-  text: "Text",
-  typescript: "TypeScript",
-  vue: "Vue",
-}
-
-export const getCodeLanguageLabel = (language: string) => LANGUAGE_LABELS[normalizeCodeLanguage(language)]
+export const getCodeLanguageLabel = (language: string) =>
+  LANGUAGE_LABELS[normalizeCodeLanguage(language)]
 
 export const highlightCode = async (code: string, language: string): Promise<string> => {
   const highlighter = await getHighlighter()
