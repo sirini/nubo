@@ -2,15 +2,15 @@
 
 ## Active goal
 
-- 다국어(i18n, 한국어·영어) 지원 및 GOAPI 사용자 선호 언어(`user.locale`)·원격 배포 자동화(`scripts/deploy-goapi.sh`)의 운영 반영(`nubohub.org`, `sensta.me`) 및 브라우저 QA.
+- 다국어(i18n, 한국어·영어) 지원의 GOAPI 백엔드 운영 배포(`nubohub.org`, `sensta.me`) 및 실제 브라우저 QA.
 
 ## Recent completion
 
-- **다국어(i18n) 아키텍처·한국어/영어 전면 적용 및 GOAPI 배포 자동화 (2026-12-12, GOAPI `d6d1a1a`, NUBO `2cad8e6`~`fc81b3a`)**:
+- **다국어(i18n) 아키텍처·한국어/영어 전면 적용 및 원격 배포 자동화 (2026-12-12, GOAPI `d6d1a1a`~`068a6d7`, NUBO `2cad8e6`~`0ac4608`)**:
   - **GOAPI 백엔드**: `{prefix}user.locale VARCHAR(16)` 컬럼 및 재실행 가능한 `InstallSchema` 마이그레이션, BCP-47 로케일 검증·정규화(`pkg/utils/locale_util.go`), `/auth/load`·`/auth/signin` `locale` 반환 및 `PATCH /auth/locale` 전용 엔드포인트 추가.
-  - **GOAPI 원격 배포 스크립트**: `~/github/goapi.git/scripts/deploy-goapi.sh` 추가 (`./scripts/build-ubuntu22.sh` 공식 빌드 + `rsync` + 선택적 `--install` + tmux 재시작 + `/ready` 20초 헬스체크 및 `bin/goapi.prev` 자동 롤백).
+  - **GOAPI 원격 배포 스크립트**: `~/github/goapi.git/scripts/deploy-goapi.sh` 추가 (`./scripts/build-ubuntu22.sh` 공식 빌드 + `rsync` + 선택적 `--install` + tmux `window_id` 기반 재시작 + `/ready` 20초 헬스체크 및 `bin/goapi.prev` 자동 롤백). `.env.deploy`·`.env.deploy.sensta` 구성 완료.
   - **NUBO 프론트엔드 i18n 코어**: 확장 가능한 언어팩 레지스트리(`app/locales/{types,ko,en,index}.ts`), `useI18n` 컴포저블, SSR 쿠키(`nubo-locale`)·`Accept-Language` 자동 감지 및 `<html lang>` 플러그인(`app/plugins/i18n.ts`), 로그인·세션 복원 시 서버 `user.locale` 양방향 동기화, `LocaleSwitcher` 컴포넌트(헤더 드롭다운·모바일 메뉴·프로필 시트).
-  - **UI 전면 번역**: `nubo-minimal-*` 레이아웃·홈·센스타홈·로그인·에러·게시판·뉴스·블로그·갤러리·프로필 스킨 전체와 공용 Tiptap 에디터 9개 컴포넌트·댓글 노드·리액션·법적 링크·알림에 즉시 반응형 한/영 전환 적용.
+  - **UI·정책·관리자 전면 번역 및 프론트엔드 운영 배포**: `nubo-minimal-*` 스킨 전체(레이아웃·홈·센스타홈·로그인·에러·게시판·뉴스·블로그·갤러리·프로필·관리자 콘솔), 공용 Tiptap 에디터 9개 컴포넌트·댓글 노드·리액션·알림, 법적 문서 전문(`terms.en.json`, `privacy.en.json`, `disclaimer.en.json`)·운영 현황·고객지원·계정삭제 페이지에 한/영 즉시 전환 적용 후 `nubohub.org`·`sensta.me` 프론트엔드 배포 완료(`HTTP 200`).
 
 - **공용 Tiptap 에디터 툴바 전면 개편 (2026-12-12, `376b927`, `27b014d`)**:
   긴 글 작성용 Sticky 상단 툴바(`sticky top-14`), 선택 텍스트 플로팅 바(`NuboEditorBubbleBar`),
@@ -64,10 +64,10 @@
 - GOAPI (`~/github/goapi.git`): `go vet ./...`, `TestEnsureUserLocaleSchema`, `TestNormalizeLocale`, `TestChangeUserLocaleNormalizesAndRejectsInvalidTag`, `TestUpdateMyLocaleHandlerUpdatesAndValidatesLocale`, `bash -n scripts/deploy-goapi.sh` 통과 (2026-12-12)
 - NUBO `npm run lint`: 오류 0, 기존 경고 49개 유지 (2026-12-12)
 - NUBO `npm run typecheck`: 통과 (2026-12-12)
-- NUBO 테스트: `i18n`(4개), `i18n-reactive`(1개), `editor-toolbar`/`editor-heading`/`editor-image-url`/`comment-node`/`reaction-picker` 포함 20개 통과 (2026-12-12)
-- NUBO 프로덕션 빌드: `npm run build` (25.7s) 통과 (2026-12-12)
+- NUBO 테스트: `i18n`(4), `i18n-reactive`(1), `support-page`(2), `legal-documents`(9), `admin-access`(3), `admin-navigation`(6), `editor-*`/`comment-node`/`reaction-picker` 포함 전체 관련 테스트 통과 (2026-12-12)
+- NUBO 프로덕션 빌드 및 프론트엔드 운영 배포: `npm run build` (25.5s) 후 `nubohub.org`, `sensta.me` 양쪽 `HTTP 200` 헬스체크 통과 (2026-12-12)
 
 ## Next action
 
-1. `nubohub.org`·`sensta.me`에 GOAPI(`deploy-goapi.sh --install`)와 프론트엔드(`deploy-frontend.sh`)를 배포하고 한국어/영어 즉시 전환 및 재방문·로그인 동기화를 QA한다.
-2. 필요 시 관리자 콘솔·레거시(`nubo-basic-*`/`nubo-advance-*`) 스킨 및 추가 언어팩(`ja`, `zh-CN` 등) 확장을 진행한다.
+1. `docker` 그룹이 적용된 새 셸에서 `~/github/goapi.git/scripts/deploy-goapi.sh --env-file .env.deploy --install` 및 `--env-file .env.deploy.sensta --install --skip-build`로 양쪽 서버에 GOAPI 백엔드와 `user.locale` DB 마이그레이션을 반영한다.
+2. `nubohub.org`·`sensta.me`에서 한국어/영어 즉시 전환, 로그인 사용자 `locale` 서버 동기화, 정책/관리자 콘솔 영어 표시를 브라우저 QA한다.
