@@ -11,6 +11,7 @@
     "build:nubo": "bash scripts/build-nubo-linux.sh",
     "build:release": "bash scripts/build-v1.3-release.sh",
     "build:runtime": "bash scripts/build-runtime-bundle.sh",
+    "deploy:frontend": "bash scripts/deploy-frontend.sh",
     "dev": "nuxt dev --host",
     "generate": "nuxt generate",
     "lint": "eslint . --max-warnings 50",
