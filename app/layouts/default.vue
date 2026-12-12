@@ -17,7 +17,11 @@ const route = useRoute()
 const home = useHomeStore()
 const { settings, loadSettings } = useSkins()
 await loadSettings()
-const homeHasPolicyLinks = computed(() => route.path === "/" && ["nubo-basic-home", "nubo-advance-home"].includes(settings.value.home))
+const homeHasPolicyLinks = computed(
+  () =>
+    route.path === "/" &&
+    ["nubo-basic-home", "nubo-advance-home", "nubo-minimal-home"].includes(settings.value.home),
+)
 
 const modules = import.meta.glob("~/skins/*/Layout.vue")
 const selectedSkin = getSkin(modules, () => settings.value.layout, "nubo-minimal-layout")

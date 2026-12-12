@@ -12,7 +12,7 @@ const APP_BASE_URL = normalizeAppBaseURL(env.NUXT_APP_BASE_URL)
 const defaultSkins = {
   admin: "nubo-basic-admin",
   layout: "nubo-minimal-layout",
-  home: "nubo-basic-home",
+  home: "nubo-minimal-home",
   login: "nubo-basic-login",
   profile: "nubo-basic-profile",
   board: "nubo-minimal-board",

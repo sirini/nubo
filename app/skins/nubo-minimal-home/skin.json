@@ -1,0 +1,17 @@
+{
+  "key": "nubo-minimal-home",
+  "name": "미니멀 홈 스킨",
+  "version": "0.1.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "사진 쇼케이스와 에디토리얼 통합 피드를 결합한 NUBO 기본 미니멀 홈 스킨입니다",
+  "preview": "preview.png",
+  "features": [
+    "최신 사진 쇼케이스",
+    "통합 피드·미디어 필터",
+    "인라인 리액션",
+    "게시판 디렉터리 레일",
+    "미니멀 라이트·다크"
+  ],
+  "min_nubo_version": "1.3.1"
+}

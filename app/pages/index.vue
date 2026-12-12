@@ -11,7 +11,7 @@ import { SEARCH, type Search } from "~/types/board"
 const { settings } = useSkins()
 const home = useHomeStore()
 const modules = import.meta.glob("~/skins/*/Home.vue")
-const selectedSkin = getSkin(modules, () => settings.value.home, "nubo-basic-home")
+const selectedSkin = getSkin(modules, () => settings.value.home, "nubo-minimal-home")
 
 home.option = SEARCH.TITLE as Search
 home.keyword = ""

@@ -5,7 +5,7 @@ import { z } from "zod"
 
 const defaults: Record<AdminSkinType, string> = {
   layout: "nubo-minimal-layout",
-  home: "nubo-basic-home",
+  home: "nubo-minimal-home",
   admin: "nubo-basic-admin",
   login: "nubo-basic-login",
   profile: "nubo-basic-profile",
