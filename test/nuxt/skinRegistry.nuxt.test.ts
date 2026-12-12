@@ -50,6 +50,20 @@ describe("built-in skin registry", () => {
     )
   })
 
+  it("registers nubo-minimal-news-board as a magazine news board skin", () => {
+    const { installed } = useSkins()
+
+    expect(installed.value).toContainEqual(
+      expect.objectContaining({ type: "board", key: "nubo-minimal-news-board" }),
+    )
+    expect(resolveSkinComponentPath("nubo-minimal-news-board", "DefaultList")).toMatch(
+      /\/skins\/nubo-minimal-news-board\/DefaultList\.vue$/,
+    )
+    expect(resolveSkinComponentPath("nubo-minimal-news-board", "DefaultView")).toMatch(
+      /\/skins\/nubo-minimal-news-board\/DefaultView\.vue$/,
+    )
+  })
+
   it("registers the complete nubo-minimal-* series as NUBO defaults", () => {
     const { defaults, installed } = useSkins()
 

@@ -2,6 +2,14 @@
 
 ## Recent completion
 
+- 사진가 전용 홈·뉴스 매거진 미니멀 스킨 및 원격 배포 자동화(2026-12-12):
+  `nubo-minimal-sensta-home`(대형 피처드 2장 + 4열 사진 전시 그리드, 게시판 타입별 자동 큐레이션,
+  선택적 `NUXT_PUBLIC_IOS_APP_URL`/`NUXT_PUBLIC_ANDROID_APP_URL` 앱 링크)과
+  `nubo-minimal-news-board`(피처드 톱 기사 + 3열 매거진 카드 그리드 + 기사형 상세)를 공식 `main`에
+  추가했다. `scripts/deploy-frontend.sh`로 로컬 빌드·`rsync`·tmux 프론트엔드 재시작·실패 시 자동 롤백을
+  구성하고, `sensta.me`의 중복 `internal` 브랜치를 제거해 순정 `main`으로 전환했다.
+  lint(기존 경고 49개·오류 0), typecheck, `skinRegistry` 10개 테스트, production build 통과.
+
 - NUBO 미니멀 디자인 시스템 및 `nubo-minimal-*` 기본 스킨 시리즈 전면 구축(2026-12-12):
   사진·글 중심의 무채색 라이트/다크 OKLCH 컬러 토큰(`app/assets/css/theme.css`)과 공용
   타이포그래피·표면 유틸리티(`app/assets/css/tailwind.css`)를 도입하고, NUBO 전체 기본 스킨

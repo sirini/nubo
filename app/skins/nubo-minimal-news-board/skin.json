@@ -1,0 +1,17 @@
+{
+  "key": "nubo-minimal-news-board",
+  "name": "미니멀 뉴스·매거진 스킨",
+  "version": "0.1.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "피처드 톱 기사와 3열 매거진 카드 그리드로 전문 소식과 콘텐츠를 돋보이게 하는 NUBO 미니멀 뉴스 게시판 스킨입니다",
+  "preview": "preview.png",
+  "features": [
+    "피처드 톱 기사 레이아웃",
+    "3열 매거진 카드 그리드",
+    "읽기 시간·기사형 상세",
+    "다층 댓글·리액션",
+    "미니멀 라이트·다크"
+  ],
+  "min_nubo_version": "1.3.1"
+}
