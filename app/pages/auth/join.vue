@@ -7,7 +7,7 @@ import { nuboLoginKey } from "~/providers/contexts/login"
 import { useLoginProvider } from "~/providers/login"
 const { settings } = useSkins()
 const modules = import.meta.glob("~/skins/*/Join.vue")
-const selectedSkin = getSkin(modules, () => settings.value.login, "nubo-basic-login")
+const selectedSkin = getSkin(modules, () => settings.value.login, "nubo-minimal-login")
 
 provide(nuboLoginKey, useLoginProvider())
 </script>

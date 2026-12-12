@@ -7,10 +7,10 @@ const defaults: Record<AdminSkinType, string> = {
   layout: "nubo-minimal-layout",
   home: "nubo-minimal-home",
   admin: "nubo-basic-admin",
-  login: "nubo-basic-login",
-  profile: "nubo-basic-profile",
-  privacy: "nubo-basic-privacy",
-  error: "nubo-basic-error",
+  login: "nubo-minimal-login",
+  profile: "nubo-minimal-profile",
+  privacy: "nubo-minimal-privacy",
+  error: "nubo-minimal-error",
   board: "nubo-minimal-board",
 }
 

@@ -13,11 +13,11 @@ const defaultSkins = {
   admin: "nubo-basic-admin",
   layout: "nubo-minimal-layout",
   home: "nubo-minimal-home",
-  login: "nubo-basic-login",
-  profile: "nubo-basic-profile",
+  login: "nubo-minimal-login",
+  profile: "nubo-minimal-profile",
   board: "nubo-minimal-board",
-  privacy: "nubo-basic-privacy",
-  error: "nubo-basic-error",
+  privacy: "nubo-minimal-privacy",
+  error: "nubo-minimal-error",
 }
 
 export default defineNuxtConfig({

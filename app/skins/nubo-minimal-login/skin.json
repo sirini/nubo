@@ -1,0 +1,11 @@
+{
+  "key": "nubo-minimal-login",
+  "name": "미니멀 인증 스킨",
+  "version": "0.1.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "로그인, 회원가입, 비밀번호 재설정을 간결하게 구성한 NUBO 기본 미니멀 인증 스킨입니다",
+  "preview": "preview.png",
+  "features": ["이메일·소셜 로그인", "초대·이메일 인증 가입", "미니멀 라이트·다크"],
+  "min_nubo_version": "1.3.1"
+}

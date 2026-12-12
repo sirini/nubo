@@ -1,0 +1,17 @@
+{
+  "key": "nubo-minimal-profile",
+  "name": "미니멀 프로필 스킨",
+  "version": "0.1.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "공개 프로필, 업적 진열장, 본인 작품 스튜디오와 1:1 대화를 정갈하게 담은 NUBO 기본 미니멀 프로필 스킨입니다",
+  "preview": "preview.svg",
+  "features": [
+    "작품 스튜디오 통계",
+    "업적 진열장",
+    "최근 활동",
+    "1:1 대화",
+    "미니멀 라이트·다크"
+  ],
+  "min_nubo_version": "1.3.1"
+}

@@ -10,7 +10,7 @@ const route = useRoute()
 const { settings } = useSkins()
 const join = useJoinStore()
 const modules = import.meta.glob("~/skins/*/ChangePassword.vue")
-const selectedSkin = getSkin(modules, () => settings.value.login, "nubo-basic-login")
+const selectedSkin = getSkin(modules, () => settings.value.login, "nubo-minimal-login")
 
 join.resetTarget = parseInt(route.params.userUid as string)
 join.resetCode = route.params.code as string

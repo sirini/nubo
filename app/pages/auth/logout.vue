@@ -6,7 +6,7 @@
 const { settings } = useSkins()
 const auth = useAuthStore()
 const modules = import.meta.glob("~/skins/*/Logout.vue")
-const selectedSkin = getSkin(modules, () => settings.value.login, "nubo-basic-login")
+const selectedSkin = getSkin(modules, () => settings.value.login, "nubo-minimal-login")
 
 await callOnce(async () => {
   await auth.logout()

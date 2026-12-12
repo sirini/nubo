@@ -16,7 +16,7 @@ const targetUserUid = computed(() => parseInt(route.params.userUid as string))
 
 const limit = 5
 const modules = import.meta.glob("~/skins/*/Profile.vue")
-const selectedSkin = getSkin(modules, () => settings.value.profile, "nubo-basic-profile")
+const selectedSkin = getSkin(modules, () => settings.value.profile, "nubo-minimal-profile")
 
 await Promise.all([
   auth.getInitOtherUserInfo(targetUserUid.value),

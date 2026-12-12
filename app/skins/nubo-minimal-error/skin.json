@@ -1,0 +1,11 @@
+{
+  "key": "nubo-minimal-error",
+  "name": "미니멀 에러 스킨",
+  "version": "0.1.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "잘못된 경로와 접근 오류를 정갈하게 안내하는 NUBO 기본 미니멀 에러 스킨입니다",
+  "preview": "preview.png",
+  "features": ["상태별 안내", "미니멀 라이트·다크", "홈 복귀"],
+  "min_nubo_version": "1.3.1"
+}
