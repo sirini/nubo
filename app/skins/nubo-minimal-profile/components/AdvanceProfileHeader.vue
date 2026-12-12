@@ -54,6 +54,10 @@
               <Input id="advance-nickname" v-model="editProfile.nickname" />
               <Label for="advance-signature">소개</Label>
               <Textarea id="advance-signature" v-model="editProfile.signature" class="h-28 resize-none" />
+              <div class="space-y-2 border-t border-border/70 pt-3">
+                <Label>{{ t("locale.label") }}</Label>
+                <LocaleSwitcher variant="inline" />
+              </div>
             </div>
             <SheetFooter>
               <Button class="w-full cursor-pointer gap-2" @click="updateMyProfile">
@@ -98,8 +102,10 @@
 
 <script setup lang="ts">
 import { BanIcon, CalendarDaysIcon, CheckCircle2Icon, CoinsIcon, GraduationCapIcon, LogOutIcon, ShieldCheckIcon, SirenIcon, UserRoundCheckIcon, UserRoundPenIcon } from "lucide-vue-next"
+import LocaleSwitcher from "~/components/common/LocaleSwitcher.vue"
 import { useNuboProfileContext } from "~/providers/contexts/profile"
 
+const { t } = useI18n()
 const { changeProfileImage, changeUserBlock, editProfile, isBlockedByMe, isLoading, isMe, myPoint, openReportForm, profileUser, updateMyProfile } = useNuboProfileContext()
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const isOpenBlockDialog = ref(false)

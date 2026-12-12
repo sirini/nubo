@@ -62,6 +62,15 @@ export const useAuth = () => {
     })
   }
 
+  // 사용자 선호 언어(locale) 변경
+  const updateMyLocale = async (locale: string) => {
+    const { $api } = useNuxtApp()
+    return await $api<Resp<{ locale: string }>>("/auth/locale", {
+      method: "PATCH",
+      body: { locale },
+    })
+  }
+
   // 내 프로필 정보 업데이트
   const updateMyInfo = async (param: UpdateMyInfoParam) => {
     const fd = new FormData()
@@ -173,6 +182,7 @@ export const useAuth = () => {
     doLogout,
     deleteMyAccount,
     updateMyInfo,
+    updateMyLocale,
     checkUsedEmail,
     checkUsedName,
     submitJoinForm,

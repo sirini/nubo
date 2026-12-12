@@ -5,7 +5,7 @@
         variant="ghost"
         size="icon"
         class="size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-        aria-label="내비게이션 메뉴 열기"
+        :aria-label="t('nav.openNav')"
       >
         <MenuIcon class="size-4" />
       </Button>
@@ -16,10 +16,10 @@
         <SheetTitle class="text-sm font-semibold tracking-[-0.02em]">
           {{ config.public.title }}
         </SheetTitle>
-        <SheetDescription class="sr-only">사이트 메뉴 탐색</SheetDescription>
+        <SheetDescription class="sr-only">{{ t("nav.siteNavigation") }}</SheetDescription>
       </SheetHeader>
 
-      <nav class="flex-1 space-y-5 overflow-y-auto px-4 py-5" aria-label="모바일 메뉴">
+      <nav class="flex-1 space-y-5 overflow-y-auto px-4 py-5" :aria-label="t('nav.mobileMenu')">
         <div>
           <NuxtLink
             to="/"
@@ -28,7 +28,7 @@
             @click="open = false"
           >
             <HomeIcon class="size-4" />
-            <span>홈</span>
+            <span>{{ t("nav.home") }}</span>
           </NuxtLink>
         </div>
 
@@ -38,7 +38,7 @@
             v-if="menu.boards.length === 0"
             class="px-2.5 py-1.5 text-xs text-muted-foreground/70"
           >
-            게시판 없음
+            {{ t("nav.noBoards") }}
           </p>
           <NuxtLink
             v-for="board in menu.boards"
@@ -63,7 +63,7 @@
             @click="open = false"
           >
             <LifeBuoyIcon class="size-4" />
-            <span>고객 지원</span>
+            <span>{{ t("nav.support") }}</span>
           </NuxtLink>
           <NuxtLink
             v-if="isAdmin"
@@ -72,8 +72,13 @@
             @click="open = false"
           >
             <SettingsIcon class="size-4" />
-            <span>관리화면</span>
+            <span>{{ t("nav.admin") }}</span>
           </NuxtLink>
+        </div>
+
+        <div class="space-y-2 border-t border-border/70 px-2.5 pt-4">
+          <p class="nubo-kicker">{{ t("locale.label") }}</p>
+          <LocaleSwitcher variant="inline" @change="open = false" />
         </div>
       </nav>
     </SheetContent>
@@ -82,10 +87,12 @@
 
 <script setup lang="ts">
 import { HomeIcon, LifeBuoyIcon, MenuIcon, SettingsIcon } from "lucide-vue-next"
+import LocaleSwitcher from "~/components/common/LocaleSwitcher.vue"
 import { useNuboLayoutContext } from "~/providers/contexts/layout"
 
 const config = useRuntimeConfig()
 const route = useRoute()
+const { t } = useI18n()
 const { isAdmin, menus } = useNuboLayoutContext()
 const open = ref(false)
 </script>

@@ -19,6 +19,7 @@ export const useAuthStore = defineStore("auth", () => {
     updateMyInfo,
   } = useAuth()
   const { loadInitUserLatestContent } = useBoard()
+  const { t, syncLocaleFromUser } = useI18n()
   const user = useState<UserMyResult>("user-state", () => MY_INFO_RESULT)
   const isLoggedIn = computed(() => user.value.uid > 0)
   const isLoading = ref<boolean>(false)
@@ -39,8 +40,9 @@ export const useAuthStore = defineStore("auth", () => {
       user.value = response.result
       user.value.name = recoverChars(user.value.name)
       user.value.signature = recoverChars(user.value.signature)
+      await syncLocaleFromUser(user.value.locale)
     } catch (e) {
-      toast(`❌ 사용자 정보를 가져오지 못했습니다: ${e}`)
+      toast(`❌ ${t("toast.userInfoLoadFailed", { error: String(e) })}`)
     }
   }
 
@@ -90,9 +92,10 @@ export const useAuthStore = defineStore("auth", () => {
       }
 
       user.value = response.result
+      await syncLocaleFromUser(user.value.locale)
       await navigateTo(redirect)
     } catch (e) {
-      toast(`❌ 로그인에 실패하였습니다: ${e}`)
+      toast(`❌ ${t("toast.loginFailed", { error: String(e) })}`)
     }
   }
 

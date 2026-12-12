@@ -13,7 +13,7 @@
 
         <nav
           v-if="menus.length > 0"
-          aria-label="주요 메뉴"
+          :aria-label="t('nav.mainMenu')"
           class="hidden items-center gap-1 md:flex"
         >
           <template v-for="(menu, index) in menus" :key="index">
@@ -68,6 +68,7 @@
 
       <div class="flex shrink-0 items-center gap-1.5">
         <MinimalSearchDialog />
+        <LocaleSwitcher />
         <MinimalThemeToggle />
         <MinimalNotiSheet v-if="isLoggedIn" />
         <MinimalAccountMenu />
@@ -78,6 +79,7 @@
 
 <script setup lang="ts">
 import { ChevronDownIcon } from "lucide-vue-next"
+import LocaleSwitcher from "~/components/common/LocaleSwitcher.vue"
 import { useNuboLayoutContext } from "~/providers/contexts/layout"
 import type { HomeSidebarBoardResult } from "~/types/home"
 import MinimalAccountMenu from "./MinimalAccountMenu.vue"
@@ -88,6 +90,7 @@ import MinimalThemeToggle from "./MinimalThemeToggle.vue"
 
 const config = useRuntimeConfig()
 const route = useRoute()
+const { t } = useI18n()
 const { isLoggedIn, menus } = useNuboLayoutContext()
 
 const currentBoardId = computed(() => {

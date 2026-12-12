@@ -5,6 +5,7 @@ export const USER_INFO_KEY = "nuboUserInfo"
 export type UserMyResult = UserInfoResult & {
   id: string
   point: number
+  locale?: string
   token: string
   refresh: string
 }
@@ -37,6 +38,7 @@ export const MY_INFO_RESULT: UserMyResult = {
   ...USER_INFO_RESULT,
   id: "",
   point: 0,
+  locale: "",
   token: "",
   refresh: "",
 }
