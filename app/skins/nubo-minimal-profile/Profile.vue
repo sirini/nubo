@@ -2,6 +2,8 @@
   <section class="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
     <AdvanceProfileHeader />
 
+    <UserPointProgressCard v-if="isMe" />
+
     <UserAchievementShelf :badges="profileUser.badges ?? []" />
 
     <Tabs v-model="selectedTab" class="space-y-6">

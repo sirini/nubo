@@ -93,6 +93,23 @@
               />
 
               <Button
+                v-if="isLoggedIn && !isOwnComment"
+                variant="ghost"
+                size="sm"
+                class="cursor-pointer gap-1 text-xs"
+                :class="
+                  helpfulDone
+                    ? 'text-primary'
+                    : 'text-muted-foreground hover:text-foreground'
+                "
+                :disabled="helpfulDone || helpfulBusy"
+                @click="sendHelpful"
+              >
+                <HeartHandshakeIcon class="size-3.5" />
+                <span>{{ helpfulDone ? t("comment.helpfulDone") : t("comment.helpfulAction") }}</span>
+              </Button>
+
+              <Button
                 v-if="node.children.length"
                 variant="ghost"
                 size="sm"
@@ -132,13 +149,17 @@ import {
   ChevronRightIcon,
   EllipsisVerticalIcon,
   EraserIcon,
+  HeartHandshakeIcon,
   MessageSquareIcon,
   ShredderIcon,
 } from "lucide-vue-next"
+import { toast } from "vue-sonner"
 import type { CommentNode as CommentNodeType } from "~/types/comment"
 import { useNuboViewContext } from "~/providers/contexts/view"
 
 const { t } = useI18n()
+const auth = useAuthStore()
+const { markCommentHelpful } = useReward()
 
 // 화면 들여쓰기 상한. 저장 깊이는 제한하지 않는다.
 const COMMENT_MAX_DEPTH = 6
@@ -151,6 +172,26 @@ const collapsed = ref(false)
 
 const comment = computed(() => props.node.comment)
 const replyTo = computed(() => props.node.replyTo)
+const isOwnComment = computed(() => auth.user.uid > 0 && auth.user.uid === comment.value.writer.uid)
+const helpfulDone = ref(false)
+const helpfulBusy = ref(false)
+
+const sendHelpful = async () => {
+  if (helpfulBusy.value || helpfulDone.value) return
+  helpfulBusy.value = true
+  try {
+    const resp = await markCommentHelpful(comment.value.uid)
+    if (!resp.success) return
+    helpfulDone.value = true
+    if (resp.result.added) {
+      toast.success(t("comment.helpfulToast", { points: resp.result.pointsAwarded }))
+    } else {
+      toast(t("comment.helpfulAlreadyToast"))
+    }
+  } finally {
+    helpfulBusy.value = false
+  }
+}
 const childrenExpanded = computed(() => props.node.children.length > 0 && !collapsed.value)
 // 부모가 나를 들여쓰기한 경우(깊이 상한 안)에만 부모와의 연결선을 그린다.
 const showConnector = computed(() => props.depth >= 1 && props.depth <= COMMENT_MAX_DEPTH)
