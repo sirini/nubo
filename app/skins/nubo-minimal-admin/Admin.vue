@@ -128,6 +128,7 @@ import {
   MessageCircleWarningIcon,
   PaletteIcon,
   ShieldCheckIcon,
+  SlidersHorizontalIcon,
   SparklesIcon,
   UsersIcon,
 } from "lucide-vue-next"
@@ -140,6 +141,7 @@ import {
   ADMIN_MAIL,
   ADMIN_REPORT,
   ADMIN_SKIN,
+  ADMIN_SYSTEM,
   ADMIN_USER,
 } from "~/types/admin"
 import { adminMenuPaths } from "~/utils/adminRoutes"
@@ -168,6 +170,7 @@ const menuGroups = computed(() => [
   {
     title: "System",
     items: [
+      { label: t("admin.menuSystem"), value: ADMIN_SYSTEM, icon: SlidersHorizontalIcon },
       { label: t("admin.menuAi"), value: ADMIN_AI, icon: SparklesIcon },
       { label: t("admin.menuLogs"), value: "Logs" as const, icon: ShieldCheckIcon },
       { label: t("admin.menuSkin"), value: ADMIN_SKIN, icon: PaletteIcon },

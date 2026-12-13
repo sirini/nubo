@@ -2,72 +2,46 @@
 
 ## Active goal
 
-- 다국어(i18n, 한국어·영어) 지원의 GOAPI 백엔드 운영 배포(`nubohub.org`, `sensta.me`) 및 실제 브라우저 QA.
+- NUBO v2.0.0(`goapi` + `nubo`)의 운영 서버 배포(`nubohub.org`, `sensta.me`) 및 브라우저 QA.
 
 ## Recent completion
 
-- **다국어(i18n) 아키텍처·한국어/영어 전면 적용 및 원격 배포 자동화 (2026-12-12, GOAPI `d6d1a1a`~`068a6d7`, NUBO `2cad8e6`~`0ac4608`)**:
-  - **GOAPI 백엔드**: `{prefix}user.locale VARCHAR(16)` 컬럼 및 재실행 가능한 `InstallSchema` 마이그레이션, BCP-47 로케일 검증·정규화(`pkg/utils/locale_util.go`), `/auth/load`·`/auth/signin` `locale` 반환 및 `PATCH /auth/locale` 전용 엔드포인트 추가.
-  - **GOAPI 원격 배포 스크립트**: `~/github/goapi.git/scripts/deploy-goapi.sh` 추가 (`./scripts/build-ubuntu22.sh` 공식 빌드 + `rsync` + 선택적 `--install` + tmux `window_id` 기반 재시작 + `/ready` 20초 헬스체크 및 `bin/goapi.prev` 자동 롤백). `.env.deploy`·`.env.deploy.sensta` 구성 완료.
-  - **NUBO 프론트엔드 i18n 코어**: 확장 가능한 언어팩 레지스트리(`app/locales/{types,ko,en,index}.ts`), `useI18n` 컴포저블, SSR 쿠키(`nubo-locale`)·`Accept-Language` 자동 감지 및 `<html lang>` 플러그인(`app/plugins/i18n.ts`), 로그인·세션 복원 시 서버 `user.locale` 양방향 동기화, `LocaleSwitcher` 컴포넌트(헤더 드롭다운·모바일 메뉴·프로필 시트).
-  - **UI·정책·관리자 전면 번역 및 프론트엔드 운영 배포**: `nubo-minimal-*` 스킨 전체(레이아웃·홈·센스타홈·로그인·에러·게시판·뉴스·블로그·갤러리·프로필·관리자 콘솔), 공용 Tiptap 에디터 9개 컴포넌트·댓글 노드·리액션·알림, 법적 문서 전문(`terms.en.json`, `privacy.en.json`, `disclaimer.en.json`)·운영 현황·고객지원·계정삭제 페이지에 한/영 즉시 전환 적용 후 `nubohub.org`·`sensta.me` 프론트엔드 배포 완료(`HTTP 200`).
+- **NUBO v2.0.0 — AI 글쓰기 어시스턴트·포인트 순환 경제·Pi 스타일 TUI·미니멀 단일화·보상 루프·운영 정책 (2026-12-13, GOAPI `84071b0`~`9ef81ab`, NUBO `ac57c8e`~HEAD)**:
+  - **Phase 1 — AI 글쓰기 어시스턴트 & 예산/포인트 통제**:
+    - GOAPI: OpenAI 공식 API(`gpt-6-luna`) 및 사내 OpenAI 호환 엔드포인트(`OPENAI_BASE_URL`) 지원, `{prefix}site_setting`·`{prefix}ai_usage_log`·`point_history.created` 재실행 가능 마이그레이션, 월별 USD 예산 하드 캡(`0` = 사내 무제한), 일일 사용자 한도, 기능별 포인트 차감(백지 깨기·초안 검토·문장 다듬기), 타인 글 첫 리액션 포인트 보상(일일 한도·자가/반복 어뷰징 차단).
+    - NUBO: `NuboEditorAiDrawer.vue`(아웃라인·초안 검토·원클릭 맞춤법 반영·제목/태그 추천·선택 문장 톤 다듬기), `NuboTiptapEditor`/`NuboEditorBubbleBar` 통합, 관리자 콘솔 `/admin/ai` 월별 비용·토큰·예산·포인트 순환 정책 관리 화면.
+  - **Phase 2 — 미니멀 스킨 단일화 & Pi 스타일 `nubo` TUI**:
+    - 구형 `nubo-basic-*`/`nubo-advance-*` 16종 및 실패한 Market API·CLI 코드 전면 정리(-14,000여 줄, 번들 -24%, 빌드 18.4s, ESLint 경고 49→41), 기존 DB 스킨 키의 미니멀 자동 폴백 유지, `nubo-minimal-admin` 단독 구성 및 `nubo-minimal-trade` 전환.
+    - `tools/nubo`: Charm `bubbletea/v2` 기반 Pi 스타일 테트리스 블록 조립 `NUBO` 로고 애니메이션, 대화형/비대화형 `nubo setup` 최초 설치 마법사(`0600` 권한 `.env`/`.env.goapi` 안전 생성·난수 시크릿 자동 발급·AI 모드 선택), `nubo doctor` 상태 진단 명령 구축.
+  - **Phase 3 — 살아있는 커뮤니티 보상·소통 루프**:
+    - GOAPI: 일반 회원 Lv.1~8 자동 등업 엔진(Lv.9 관리자 승격 원천 차단), 커뮤니티 업적 5종 추가(`first-photo`, `active-writer-10`, `kind-commenter-10`, `beloved-post`, `helpful-neighbor`), `GET /auth/user/points` 포인트 내역·성장 진행도 API, 댓글 `@멘션` 알림, `POST /comment/helpful` '도움됐어요' 감사 보상.
+    - NUBO: 프로필 `UserPointProgressCard.vue`(레벨 진행 바 + 포인트 적립/소모 내역), `CommentNode.vue` '도움됐어요' 감사 버튼.
+  - **Phase 4 — 실전 관리자 운영 정책 (`/admin/system`)**:
+    - GOAPI/NUBO: 재빌드 없이 DB 런타임으로 관리하는 커뮤니티 운영 정책(사이트명·소개, 금지어 필터, 글/댓글 도배 방지 쿨다운, 자동 등업 포인트 기준, 감사 보상 포인트) 및 v2.0.0 버전 정리.
 
-- **공용 Tiptap 에디터 툴바 전면 개편 (2026-12-12, `376b927`, `27b014d`)**:
-  긴 글 작성용 Sticky 상단 툴바(`sticky top-14`), 선택 텍스트 플로팅 바(`NuboEditorBubbleBar`),
-  표 전용 원클릭 컨텍스트 바(`NuboEditorTableBar`) 및 6×6 그리드 피커(`NuboEditorTableMenu`),
-  이미지 크기(25/50/75/100%/원본)·정렬(좌/중/우)·alt·삭제 바(`NuboEditorImageBar`),
-  Shiki(VS Code 엔진) 19개 언어 선택·실시간 미리보기·복사 바(`NuboEditorCodeBar`),
-  YouTube 반응형 임베드(`NuboEditorYoutubeDialog`), 글머리·번호 목록·형광펜·구분선·글자색
-  프리셋/초기화·서식 지우기·하단 상태 바를 구축했다. 모든 명령에 스크롤 위치 보존을 적용했고
-  `useSanitize`에 `data-align`·`data-youtube-video`를 허용했다.
-
-- **사진가 전용 홈·뉴스 매거진 미니멀 스킨 및 원격 배포 자동화 (2026-12-12, `f2c4284`~`52196e1`)**:
-  - `nubo-minimal-sensta-home`: 대형 피처드 2장 + 4열 사진 전시 그리드, 게시판 타입별 자동 큐레이션,
-    선택적 `NUXT_PUBLIC_IOS_APP_URL`/`NUXT_PUBLIC_ANDROID_APP_URL` 앱 링크.
-  - `nubo-minimal-news-board`: 피처드 톱 기사 + 3열 매거진 카드 그리드 + 기사형 상세.
-  - `scripts/deploy-frontend.sh`: 로컬 빌드 + `rsync` + tmux 프론트엔드 창 재시작 + 20초 헬스체크
-    및 실패 시 `.output-prev` 자동 롤백. `sensta.me`의 중복 `internal` 브랜치를 제거해 순정 `main`으로
-    전환 완료(`goapi` 백엔드 무중단 유지).
-
-- **NUBO 미니멀 디자인 시스템 및 기본 스킨 10종 구축 (2026-12-12, `102e9aa`~`2efee09`)**:
-  OKLCH 라이트/다크 토큰(`app/assets/css/theme.css`)과 공용 유틸리티(`app/assets/css/tailwind.css`)를
-  도입하고 기본 스킨 10종(`nubo-minimal-*`)을 기본값으로 전환했다. 기존 `nubo-basic-*`·`nubo-advance-*`
-  호환성과 GOAPI 계약은 유지된다.
-
-- **주요 이전 완료 요약 (2026-09 ~ 2026-12)**:
-  - 어드밴스 갤러리 미리보기·IME 안전 태그 입력(12-03), 로그 삭제 제거·KST 기준 표시(11-12),
-    개인정보 운영 현황·보안 감사 로그·공통 서비스 정책(11-09~11-10), Nuxt 4.6.4/Tailwind 4.3.5 등
-    의존성 업데이트(11-09, `docs/DEPENDENCY_UPDATES.md` 참조), 다층 댓글 스레드·리액션 10종·
-    문단 정렬·hydration 안정화·관리자 전환 구조 정리.
+- **다국어(i18n) 아키텍처·한국어/영어 전면 적용 및 공용 Tiptap 에디터 개편 (2026-12-12)**:
+  - `user.locale` DB 마이그레이션·양방향 동기화, 한/영 언어팩 전면 적용, Sticky Tiptap 에디터·버블바·표·이미지·Shiki 코드·YouTube 임베드 구축, 원격 배포 스크립트(`scripts/deploy-frontend.sh`, `goapi/scripts/deploy-goapi.sh`) 완성.
 
 ## Current decisions
 
 - **응답 언어**: 제품 소유자가 영어로 입력하더라도 기본적으로 한국어로 응답한다 (`AGENTS.md`).
-- **원격 배포 전략**: `nubohub.org`, `sensta.me` 모두 구형 QEMU CPU(`cpu64-rhel6`, SSE2)이므로
-  서버에서 직접 `npm run build`를 돌리지 않고 로컬에서 빌드한 `.output`을 `scripts/deploy-frontend.sh`로
-  `rsync` 배포한다. 서버별 대상은 gitignored `.env.deploy`, `.env.deploy.sensta`에 분리한다.
-- **의존성 고정**: Vite 8은 저사양(2 CPU/2GB) 빌드 정지 재현으로 `rolldown-vite 7.3.1` 유지,
-  Unovis는 SSR 오류로 `1.6.7` 유지 (`docs/DEPENDENCY_UPDATES.md`).
-- **GOAPI 바이너리**: 공식 배포 바이너리는 항상 형제 GOAPI 저장소의 `./scripts/build-ubuntu22.sh`로만
-  빌드한다.
+- **스킨 표준**: NUBO v2부터 `nubo-minimal-*` 계열(한/영 다국어 완비)을 유일한 공식 스킨 표준으로 유지하며, 외부 스킨 마켓플레이스/다운로드·업로드 기능은 지원하지 않는다.
+- **원격 배포 전략**: `nubohub.org`, `sensta.me` 모두 구형 QEMU CPU(`cpu64-rhel6`, SSE2)이므로 로컬에서 빌드한 `.output`을 `scripts/deploy-frontend.sh`로 `rsync` 배포하고, GOAPI 공식 바이너리는 항상 형제 저장소의 `./scripts/build-ubuntu22.sh`로만 빌드한다.
+- **의존성 고정**: `rolldown-vite 7.3.1`, Unovis `1.6.7` 유지 (`docs/DEPENDENCY_UPDATES.md`).
 
 ## Open findings
 
-- 기존 ESLint 경고 49개(대부분 `components/ui`의 `vue/require-default-prop` 및 레거시 `v-html` 3건)가
-  남아 있으며 신규 오류 0을 유지 중이다.
+- 기존 ESLint 경고 41개(모두 `components/ui`의 `vue/require-default-prop`)가 남아 있으며 신규 오류 0을 유지 중이다.
 - MapLibre/Zod audit 취약점 및 주요 major 의존성 이행은 후속 과제로 남아 있다 (`docs/DEPENDENCY_UPDATES.md`).
-- Market 제작자 device-code token 발급·폐기와 제출 심사 API 최종 계약은 인증 CLI 작업 전에
-  `nubohub-market` 저장소와 함께 재확정이 필요하다.
 
 ## Verification
 
-- GOAPI (`~/github/goapi.git`): `go vet ./...`, `TestEnsureUserLocaleSchema`, `TestNormalizeLocale`, `TestChangeUserLocaleNormalizesAndRejectsInvalidTag`, `TestUpdateMyLocaleHandlerUpdatesAndValidatesLocale`, `bash -n scripts/deploy-goapi.sh` 통과 (2026-12-12)
-- NUBO `npm run lint`: 오류 0, 기존 경고 49개 유지 (2026-12-12)
-- NUBO `npm run typecheck`: 통과 (2026-12-12)
-- NUBO 테스트: `i18n`(4), `i18n-reactive`(1), `support-page`(2), `legal-documents`(9), `admin-access`(3), `admin-navigation`(6), `editor-*`/`comment-node`/`reaction-picker` 포함 전체 관련 테스트 통과 (2026-12-12)
-- NUBO 프로덕션 빌드 및 프론트엔드 운영 배포: `npm run build` (25.5s) 후 `nubohub.org`, `sensta.me` 양쪽 `HTTP 200` 헬스체크 통과 (2026-12-12)
+- GOAPI (`~/github/goapi.git`): `go vet ./...`, `configs`·`utils`·`handlers`·`routers`·`ai_service`·`reward_service`·`policy_service` 테스트 전부 통과 (2026-12-13)
+- NUBO CLI (`tools/nubo`): `go vet ./...`, `go test -v ./...` 27개 테스트 전부 통과 (2026-12-13)
+- NUBO Web: `npm run lint`(오류 0, 경고 41), `npm run typecheck`, `npx vitest run`(전체 통과), `npm run build` 통과 (2026-12-13)
 
 ## Next action
 
-1. `docker` 그룹이 적용된 새 셸에서 `~/github/goapi.git/scripts/deploy-goapi.sh --env-file .env.deploy --install` 및 `--env-file .env.deploy.sensta --install --skip-build`로 양쪽 서버에 GOAPI 백엔드와 `user.locale` DB 마이그레이션을 반영한다.
-2. `nubohub.org`·`sensta.me`에서 한국어/영어 즉시 전환, 로그인 사용자 `locale` 서버 동기화, 정책/관리자 콘솔 영어 표시를 브라우저 QA한다.
+1. `docker` 그룹이 적용된 셸에서 `~/github/goapi.git/scripts/deploy-goapi.sh --env-file .env.deploy --install` 및 `--env-file .env.deploy.sensta --install --skip-build`로 GOAPI v2.0.0 바이너리와 DB 스키마(`user.locale`, `site_setting`, `ai_usage_log`, `comment_helpful`, `point_history.created`, 신규 업적 5종)를 반영한다.
+2. `./scripts/deploy-frontend.sh --env-file .env.deploy` 및 `--env-file .env.deploy.sensta`로 NUBO v2.0.0 프론트엔드를 운영 서버에 반영한다.
+3. 운영 브라우저에서 관리자 `/admin/ai`·`/admin/system` 설정, 에디터 AI 백지 깨기·초안 검토·문장 다듬기, 프로필 포인트 성장 바, 댓글 '도움됐어요'·`@멘션` 알림을 최종 QA한다.
