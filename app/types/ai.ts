@@ -1,5 +1,12 @@
 export type AiAssistAction = "outline" | "review" | "polish"
 export type AiPolishTone = "warm" | "essay" | "informative" | "concise"
+export type AiProviderKey = "openai" | "openrouter" | "gemini" | "ollama" | "custom"
+export type AiReasoningEffort = "" | "auto" | "none" | "minimal" | "low" | "medium" | "high"
+
+export type AiCustomHeader = {
+  key: string
+  value: string
+}
 
 export type AiPointCosts = {
   outline: number
@@ -94,8 +101,12 @@ export type AiMonthlyUsageSummary = {
 export type AdminAiSettingsConfig = {
   enabled: boolean
   apiKeyConfigured: boolean
+  provider: AiProviderKey | string
   baseUrl: string
   model: string
+  reasoningEffort: AiReasoningEffort | string
+  customHeaders: AiCustomHeader[]
+  insecureSkipVerify: boolean
   monthlyBudgetUsd: number
   inputCostPer1mUsd: number
   outputCostPer1mUsd: number
@@ -112,8 +123,12 @@ export type AdminAiSettingsResult = {
 
 export type AdminAiSettingsUpdateParam = {
   enabled: boolean
+  provider: AiProviderKey | string
   baseUrl: string
   model: string
+  reasoningEffort: AiReasoningEffort | string
+  customHeaders: AiCustomHeader[]
+  insecureSkipVerify: boolean
   monthlyBudgetUsd: number
   inputCostPer1mUsd: number
   outputCostPer1mUsd: number
@@ -121,4 +136,12 @@ export type AdminAiSettingsUpdateParam = {
   pointCosts: AiPointCosts
   reactionRewardPoint: number
   reactionDailyLimit: number
+}
+
+export type AdminAiTestResult = {
+  ok: boolean
+  model: string
+  latencyMs: number
+  reply: string
+  error: string
 }

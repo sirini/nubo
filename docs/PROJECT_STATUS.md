@@ -7,9 +7,9 @@
 ## Recent completion
 
 - **NUBO v2.0.0 — AI 글쓰기 어시스턴트·포인트 순환 경제·Pi 스타일 TUI·미니멀 단일화·보상 루프·운영 정책 (2026-12-13, GOAPI `84071b0`~`9ef81ab`, NUBO `ac57c8e`~HEAD)**:
-  - **Phase 1 — AI 글쓰기 어시스턴트 & 예산/포인트 통제**:
-    - GOAPI: OpenAI 공식 API(`gpt-6-luna`) 및 사내 OpenAI 호환 엔드포인트(`OPENAI_BASE_URL`) 지원, `{prefix}site_setting`·`{prefix}ai_usage_log`·`point_history.created` 재실행 가능 마이그레이션, 월별 USD 예산 하드 캡(`0` = 사내 무제한), 일일 사용자 한도, 기능별 포인트 차감(백지 깨기·초안 검토·문장 다듬기), 타인 글 첫 리액션 포인트 보상(일일 한도·자가/반복 어뷰징 차단).
-    - NUBO: `NuboEditorAiDrawer.vue`(아웃라인·초안 검토·원클릭 맞춤법 반영·제목/태그 추천·선택 문장 톤 다듬기), `NuboTiptapEditor`/`NuboEditorBubbleBar` 통합, 관리자 콘솔 `/admin/ai` 월별 비용·토큰·예산·포인트 순환 정책 관리 화면.
+  - **Phase 1 — AI 글쓰기 어시스턴트 & 예산/포인트 통제 + 멀티 프로바이더·사내망 게이트웨이**:
+    - GOAPI: OpenAI 공식 API(`gpt-6-luna` / `gpt-6-luna-pro` / `gpt-6.2-sol`), OpenRouter, Google Gemini, Ollama, 사내 OpenAI 호환 엔드포인트(`OPENAI_BASE_URL`), 추론 강도(`AI_REASONING_EFFORT`), 커스텀 HTTP 헤더(`OPENAI_CUSTOM_HEADERS`, CRLF 인젝션 차단), 사내 사설 SSL 인증서 검증 건너뛰기(`OPENAI_INSECURE_SKIP_VERIFY` / `verify=False` 대응), 실시간 연결 테스트(`POST /admin/ai/test`), 월별 USD 예산 하드 캡(`0` = 사내 무제한), 기능별 포인트 차감·타인 글 첫 리액션 포인트 보상.
+    - NUBO: `NuboEditorAiDrawer.vue`(아웃라인·초안 검토·원클릭 맞춤법 반영·제목/태그 추천·선택 문장 톤 다듬기), `/admin/ai` 프로바이더·추천 모델 프리셋·추론 강도·커스텀 헤더 행 편집·사설 SSL 토글·연결 테스트·월별 비용/예산/포인트 정책 관리 화면.
   - **Phase 2 — 미니멀 스킨 단일화 & Pi 스타일 `nubo` TUI**:
     - 구형 `nubo-basic-*`/`nubo-advance-*` 16종 및 실패한 Market API·CLI 코드 전면 정리(-14,000여 줄, 번들 -24%, 빌드 18.4s, ESLint 경고 49→41), 기존 DB 스킨 키의 미니멀 자동 폴백 유지, `nubo-minimal-admin` 단독 구성 및 `nubo-minimal-trade` 전환.
     - `tools/nubo`: Charm `bubbletea/v2` 기반 Pi 스타일 테트리스 블록 조립 `NUBO` 로고 애니메이션, 대화형/비대화형 `nubo setup` 최초 설치 마법사(`0600` 권한 `.env`/`.env.goapi` 안전 생성·난수 시크릿 자동 발급·AI 모드 선택), `nubo doctor` 상태 진단 명령 구축.

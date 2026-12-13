@@ -1,6 +1,7 @@
 import type {
   AdminAiSettingsResult,
   AdminAiSettingsUpdateParam,
+  AdminAiTestResult,
   AiAssistRequest,
   AiAssistResponse,
   AiEditorStatus,
@@ -26,10 +27,15 @@ export const useAiAssist = () => {
     return await reqPut<Resp<AdminAiSettingsResult>>("/admin/ai/settings", payload)
   }
 
+  const testAdminAiConnection = async (payload: AdminAiSettingsUpdateParam) => {
+    return await reqPost<Resp<AdminAiTestResult>>("/admin/ai/test", payload)
+  }
+
   return {
     getEditorAiStatus,
     requestAiAssist,
     getAdminAiSettings,
     updateAdminAiSettings,
+    testAdminAiConnection,
   }
 }

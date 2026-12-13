@@ -4,6 +4,7 @@ import {
   mergeSuggestedTag,
   replaceFirstPhraseInHtml,
 } from "../../app/utils/aiAssist"
+import { AI_PROVIDER_PRESETS, findAiProviderPreset } from "../../app/utils/aiProviders"
 import { CODE } from "../../app/types/common"
 
 describe("AI writing assistant helpers", () => {
@@ -41,5 +42,17 @@ describe("AI writing assistant helpers", () => {
     expect(CODE.AI_DISABLED).toBe(14)
     expect(CODE.AI_BUDGET_EXHAUSTED).toBe(15)
     expect(CODE.INSUFFICIENT_POINT).toBe(16)
+  })
+
+  it("provides OpenAI, OpenRouter, Gemini, Ollama, and Custom presets", () => {
+    expect(AI_PROVIDER_PRESETS.map((p) => p.key)).toEqual([
+      "openai",
+      "openrouter",
+      "gemini",
+      "ollama",
+      "custom",
+    ])
+    expect(findAiProviderPreset("openrouter").baseUrl).toBe("https://openrouter.ai/api/v1")
+    expect(findAiProviderPreset("openai").defaultModel).toBe("gpt-6-luna")
   })
 })
