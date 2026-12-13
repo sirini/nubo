@@ -128,10 +128,12 @@ import {
   MessageCircleWarningIcon,
   PaletteIcon,
   ShieldCheckIcon,
+  SparklesIcon,
   UsersIcon,
 } from "lucide-vue-next"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
 import {
+  ADMIN_AI,
   ADMIN_BADGE,
   ADMIN_BOARD,
   ADMIN_DASHBOARD,
@@ -166,6 +168,7 @@ const menuGroups = computed(() => [
   {
     title: "System",
     items: [
+      { label: t("admin.menuAi"), value: ADMIN_AI, icon: SparklesIcon },
       { label: t("admin.menuLogs"), value: "Logs" as const, icon: ShieldCheckIcon },
       { label: t("admin.menuSkin"), value: ADMIN_SKIN, icon: PaletteIcon },
     ],

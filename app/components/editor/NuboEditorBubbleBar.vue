@@ -102,6 +102,22 @@
       >
         <RemoveFormattingIcon class="size-3.5" />
       </Button>
+
+      <template v-if="profile === 'post'">
+        <div class="mx-0.5 h-4 w-px bg-border/80" ></div>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          class="h-7 cursor-pointer gap-1 px-2 text-xs font-medium text-primary hover:bg-accent hover:text-primary"
+          :title="t('editor.aiPolishQuick')"
+          :aria-label="t('editor.aiPolishQuick')"
+          @click="emit('open-ai-polish')"
+        >
+          <SparklesIcon class="size-3.5" />
+          <span>{{ t("editor.aiTabPolish") }}</span>
+        </Button>
+      </template>
     </div>
   </Transition>
 </template>
@@ -115,6 +131,7 @@ import {
   ItalicIcon,
   LinkIcon,
   RemoveFormattingIcon,
+  SparklesIcon,
   StrikethroughIcon,
 } from "lucide-vue-next"
 import type { EditorProfile } from "~/types/editor"
@@ -125,7 +142,9 @@ const props = defineProps<{
   profile: EditorProfile
 }>()
 
-const emit = defineEmits<{ (e: "open-link"): void }>()
+const emit = defineEmits<{
+  (e: "open-link" | "open-ai-polish"): void
+}>()
 const { t } = useI18n()
 
 const barRef = ref<HTMLElement | null>(null)

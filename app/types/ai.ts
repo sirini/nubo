@@ -1,0 +1,124 @@
+export type AiAssistAction = "outline" | "review" | "polish"
+export type AiPolishTone = "warm" | "essay" | "informative" | "concise"
+
+export type AiPointCosts = {
+  outline: number
+  review: number
+  polish: number
+}
+
+export type AiEditorStatus = {
+  enabled: boolean
+  providerConfigured: boolean
+  available: boolean
+  unavailableReason: "" | "disabled" | "budget_exhausted" | "daily_limit"
+  model: string
+  userPoint: number
+  pointCosts: AiPointCosts
+  dailyLimit: number
+  dailyUsed: number
+  dailyRemaining: number
+  monthlyBudgetUsd: number
+  monthlySpentUsd: number
+  budgetUnlimited: boolean
+  reactionRewardPoint: number
+  reactionDailyLimit: number
+}
+
+export type AiAssistRequest = {
+  boardUid: number
+  action: AiAssistAction
+  locale?: string
+  boardType?: string
+  topic?: string
+  memo?: string
+  title?: string
+  content?: string
+  tags?: string[]
+  selectedText?: string
+  tone?: AiPolishTone
+}
+
+export type AiOutlineSection = {
+  heading: string
+  hint: string
+}
+
+export type AiOutlineResult = {
+  titles: string[]
+  outline: AiOutlineSection[]
+  openingIdeas: string[]
+}
+
+export type AiSpellingFix = {
+  original: string
+  suggestion: string
+  reason: string
+}
+
+export type AiReviewResult = {
+  summary: string
+  encouragement: string
+  spellingFixes: AiSpellingFix[]
+  structureTips: string[]
+  titleSuggestions: string[]
+  tagSuggestions: string[]
+}
+
+export type AiPolishResult = {
+  polished: string
+  note: string
+}
+
+export type AiAssistResponse = {
+  action: AiAssistAction
+  model: string
+  outline?: AiOutlineResult
+  review?: AiReviewResult
+  polish?: AiPolishResult
+  pointsCharged: number
+  remainingPoint: number
+  dailyRemaining: number
+}
+
+export type AiMonthlyUsageSummary = {
+  monthStartMs: number
+  totalCalls: number
+  totalInputTokens: number
+  totalOutputTokens: number
+  totalCostMicroUsd: number
+  totalCostUsd: number
+  totalPointsSpent: number
+}
+
+export type AdminAiSettingsConfig = {
+  enabled: boolean
+  apiKeyConfigured: boolean
+  baseUrl: string
+  model: string
+  monthlyBudgetUsd: number
+  inputCostPer1mUsd: number
+  outputCostPer1mUsd: number
+  dailyLimitPerUser: number
+  pointCosts: AiPointCosts
+  reactionRewardPoint: number
+  reactionDailyLimit: number
+}
+
+export type AdminAiSettingsResult = {
+  config: AdminAiSettingsConfig
+  monthlyUsage: AiMonthlyUsageSummary
+}
+
+export type AdminAiSettingsUpdateParam = {
+  enabled: boolean
+  baseUrl: string
+  model: string
+  monthlyBudgetUsd: number
+  inputCostPer1mUsd: number
+  outputCostPer1mUsd: number
+  dailyLimitPerUser: number
+  pointCosts: AiPointCosts
+  reactionRewardPoint: number
+  reactionDailyLimit: number
+}

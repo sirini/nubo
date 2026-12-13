@@ -362,6 +362,23 @@
               :active="isTable"
             />
           </div>
+
+          <template v-if="profile === 'post'">
+            <div class="mx-1 h-5 w-px bg-border/80" ></div>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              class="h-8 cursor-pointer gap-1.5 px-2.5 text-xs font-medium text-primary hover:bg-accent hover:text-primary"
+              :title="t('editor.aiDrawerTitle')"
+              :aria-label="t('editor.aiButton')"
+              @mousedown.prevent
+              @click="openAiDrawer('outline')"
+            >
+              <SparklesIcon class="size-3.5" />
+              <span class="hidden sm:inline">{{ t("editor.aiButton") }}</span>
+            </Button>
+          </template>
         </div>
 
         <NuboEditorTableBar v-if="profile === 'post' && isTable" :editor="ed" />
@@ -385,6 +402,7 @@
         :container="editorShellRef"
         :profile="profile"
         @open-link="isAddLinkDialog = true"
+        @open-ai-polish="openAiPolishFromSelection"
       />
 
       <EditorContent
@@ -411,12 +429,30 @@
             {{ t("editor.codeSnippetMode", { lang: getCodeLanguageLabel(activeCodeLanguage) }) }}
           </span>
           <span class="hidden sm:inline">{{ t("editor.supportHint") }}</span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            class="h-6 cursor-pointer gap-1 px-2 text-[11px] font-medium text-foreground"
+            @click="openAiDrawer('review')"
+          >
+            <SparklesIcon class="size-3 text-primary" />
+            <span>{{ t("editor.aiReviewButton") }}</span>
+          </Button>
         </div>
       </div>
 
       <NuboEditorLinkDialog />
       <NuboEditorImageDialog v-if="profile === 'post'" />
       <NuboEditorYoutubeDialog v-if="profile === 'post'" v-model:open="isYoutubeDialog" :editor="ed" />
+      <NuboEditorAiDrawer
+        v-if="profile === 'post'"
+        v-model:open="isAiDrawerOpen"
+        :editor="ed"
+        :initial-tab="aiInitialTab"
+        :initial-selection="aiInitialSelection"
+        :selection-range="aiSelectionRange"
+      />
     </div>
     <Toaster />
   </ClientOnly>
@@ -445,16 +481,19 @@ import {
   Quote as QuoteIcon,
   Redo as RedoIcon,
   RemoveFormatting as RemoveFormattingIcon,
+  Sparkles as SparklesIcon,
   SquareCode as SquareCodeIcon,
   Strikethrough as StrikethroughIcon,
   Undo as UndoIcon,
   Youtube as YoutubeIcon,
 } from "lucide-vue-next"
+import type { AiAssistAction } from "~/types/ai"
 import type { BoardConfig } from "~/types/board"
 import type { EditorProfile } from "~/types/editor"
 import { getCodeLanguageLabel } from "~/composables/useShiki"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import type { AcceptableValue } from "reka-ui"
+import NuboEditorAiDrawer from "./NuboEditorAiDrawer.vue"
 import NuboEditorBubbleBar from "./NuboEditorBubbleBar.vue"
 import NuboEditorCodeBar from "./NuboEditorCodeBar.vue"
 import NuboEditorImageBar from "./NuboEditorImageBar.vue"
@@ -501,6 +540,31 @@ const isTable = ref(false)
 const isImage = ref(false)
 const isCodeBlockActive = ref(false)
 const isYoutubeDialog = ref(false)
+const isAiDrawerOpen = ref(false)
+const aiInitialTab = ref<AiAssistAction>("review")
+const aiInitialSelection = ref("")
+const aiSelectionRange = ref<{ from: number; to: number } | null>(null)
+
+const openAiDrawer = (tab: AiAssistAction) => {
+  aiInitialTab.value = tab
+  aiInitialSelection.value = ""
+  aiSelectionRange.value = null
+  isAiDrawerOpen.value = true
+}
+
+const openAiPolishFromSelection = () => {
+  if (!ed.value) return
+  const { from, to, empty } = ed.value.state.selection
+  aiInitialTab.value = "polish"
+  if (!empty && from !== to) {
+    aiInitialSelection.value = ed.value.state.doc.textBetween(from, to, "\n").trim()
+    aiSelectionRange.value = { from, to }
+  } else {
+    aiInitialSelection.value = ""
+    aiSelectionRange.value = null
+  }
+  isAiDrawerOpen.value = true
+}
 const activeImageWidth = ref<string | null>(null)
 const activeImageAlign = ref<string | null>(null)
 const activeImageAlt = ref("")

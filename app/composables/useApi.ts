@@ -20,6 +20,15 @@ export const useApi = () => {
     return await $api<T>(url, { method: "PATCH", body, query })
   }
 
+  // Composables에서 사용할 클라이언트용 PUT
+  const reqPut = async <T>(
+    url: string,
+    body: Record<string, unknown> | BodyInit | FormData,
+    query: Record<string, unknown> = {},
+  ) => {
+    return await $api<T>(url, { method: "PUT", body, query })
+  }
+
   // Composables에서 사용할 클라이언트용 DELETE
   const reqDelete = async <T>(url: string, query: Record<string, unknown>) => {
     return await $api<T>(url, { method: "DELETE", query })
@@ -28,6 +37,7 @@ export const useApi = () => {
   return {
     reqGet,
     reqPost,
+    reqPut,
     reqPatch,
     reqDelete,
   }

@@ -12,7 +12,7 @@ import type { Pair } from "./common"
 import type { UserBadge, UserBasicInfo } from "./user"
 
 // 관리화면 메뉴(컴포넌트명) 타입 정의
-export type AdminMenu = "Dashboard" | "Board" | "User" | "Badge" | "Report" | "Skin" | "Mail" | "System" | "Logs"
+export type AdminMenu = "Dashboard" | "Board" | "User" | "Badge" | "Report" | "Skin" | "Mail" | "System" | "Logs" | "Ai"
 
 // 스킨 타입 정의
 export type AdminSkinType =
@@ -34,6 +34,7 @@ export const ADMIN_REPORT: AdminMenu = "Report"
 export const ADMIN_SKIN: AdminMenu = "Skin"
 export const ADMIN_MAIL: AdminMenu = "Mail"
 export const ADMIN_SYSTEM: AdminMenu = "System"
+export const ADMIN_AI: AdminMenu = "Ai"
 
 // 대시보드 대표 타입 정의
 export type AdminDashboard = {
