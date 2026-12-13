@@ -32,12 +32,14 @@ func (c *cli) run(args []string) int {
 				return c.fail(err)
 			}
 			switch choice {
+			case "setup":
+				return c.runSetup(nil)
+			case "doctor":
+				return c.runDoctor(nil)
 			case "download":
 				return c.runDownload(nil)
 			case "update":
 				return c.runUpdate(nil)
-			case "search":
-				return c.runSearch(nil)
 			case "help":
 				c.printHelp()
 			}
@@ -48,16 +50,10 @@ func (c *cli) run(args []string) int {
 	}
 
 	switch args[0] {
-	case "search":
-		return c.runSearch(args[1:])
-	case "info":
-		return c.runInfo(args[1:])
-	case "install":
-		return c.runInstall(args[1:])
-	case "validate":
-		return c.runValidate(args[1:])
-	case "pack":
-		return c.runPack(args[1:])
+	case "setup", "init":
+		return c.runSetup(args[1:])
+	case "doctor":
+		return c.runDoctor(args[1:])
 	case "download":
 		return c.runDownload(args[1:])
 	case "update":
@@ -73,311 +69,6 @@ func (c *cli) run(args []string) int {
 		c.printHelpTo(c.errOut)
 		return 2
 	}
-}
-
-type validateFlags struct {
-	root string
-	json bool
-}
-
-func (c *cli) runValidate(args []string) int {
-	flags := flag.NewFlagSet("validate", flag.ContinueOnError)
-	flags.SetOutput(c.errOut)
-	options := validateFlags{}
-	flags.StringVar(&options.root, "root", "", "NUBO 프로젝트 루트")
-	flags.BoolVar(&options.json, "json", false, "결과를 JSON으로 출력")
-	coordinate, remaining := leadingCoordinate(args)
-	if err := flags.Parse(remaining); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return 0
-		}
-		return 2
-	}
-	positional := appendCoordinate(coordinate, flags.Args())
-	if len(positional) != 1 {
-		return c.invalid(errors.New("package 좌표 하나가 필요합니다: skins/<key>"))
-	}
-	key, err := parseSkinCoordinate(positional[0])
-	if err != nil {
-		return c.invalid(err)
-	}
-	root, descriptor, err := c.validatedProject(options.root)
-	if err != nil {
-		return c.fail(err)
-	}
-	local, err := validateLocalMarketSkin(root, key, descriptor.Channel.Version)
-	if err != nil {
-		return c.fail(err)
-	}
-	if options.json {
-		payload, _ := json.MarshalIndent(local.result, "", "  ")
-		fmt.Fprintln(c.out, string(payload))
-		return 0
-	}
-	printMarketValidation(c.out, local.result, c.colorEnabled() && c.interactive())
-	return 0
-}
-
-type packFlags struct {
-	root   string
-	output string
-	force  bool
-	json   bool
-}
-
-func (c *cli) runPack(args []string) int {
-	flags := flag.NewFlagSet("pack", flag.ContinueOnError)
-	flags.SetOutput(c.errOut)
-	options := packFlags{}
-	flags.StringVar(&options.root, "root", "", "NUBO 프로젝트 루트")
-	flags.StringVar(&options.output, "output", "", "package 출력 경로")
-	flags.BoolVar(&options.force, "force", false, "기존의 다른 package 파일을 원자적으로 교체")
-	flags.BoolVar(&options.json, "json", false, "결과를 JSON으로 출력")
-	coordinate, remaining := leadingCoordinate(args)
-	if err := flags.Parse(remaining); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return 0
-		}
-		return 2
-	}
-	positional := appendCoordinate(coordinate, flags.Args())
-	if len(positional) != 1 {
-		return c.invalid(errors.New("package 좌표 하나가 필요합니다: skins/<key>"))
-	}
-	key, err := parseSkinCoordinate(positional[0])
-	if err != nil {
-		return c.invalid(err)
-	}
-	root, descriptor, err := c.validatedProject(options.root)
-	if err != nil {
-		return c.fail(err)
-	}
-	result, err := packLocalMarketSkin(root, key, descriptor.Channel.Version, options.output, options.force)
-	if err != nil {
-		return c.fail(err)
-	}
-	if options.json {
-		payload, _ := json.MarshalIndent(result, "", "  ")
-		fmt.Fprintln(c.out, string(payload))
-		return 0
-	}
-	printMarketPack(c.out, result, c.colorEnabled() && c.interactive())
-	return 0
-}
-
-func leadingCoordinate(args []string) (string, []string) {
-	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		return args[0], args[1:]
-	}
-	return "", args
-}
-
-func appendCoordinate(coordinate string, positional []string) []string {
-	if coordinate == "" {
-		return positional
-	}
-	return append([]string{coordinate}, positional...)
-}
-
-type installFlags struct {
-	root   string
-	dryRun bool
-	plain  bool
-	json   bool
-}
-
-func (c *cli) runInstall(args []string) int {
-	flags := flag.NewFlagSet("install", flag.ContinueOnError)
-	flags.SetOutput(c.errOut)
-	options := installFlags{}
-	flags.StringVar(&options.root, "root", "", "NUBO 프로젝트 루트")
-	flags.BoolVar(&options.dryRun, "dry-run", false, "다운로드·검증만 하고 스킨 소스를 변경하지 않음")
-	flags.BoolVar(&options.plain, "plain", false, "애니메이션 없는 평문 출력")
-	flags.BoolVar(&options.json, "json", false, "결과를 JSON으로 출력")
-	coordinate, remaining := leadingCoordinate(args)
-	if err := flags.Parse(remaining); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return 0
-		}
-		return 2
-	}
-	positional := appendCoordinate(coordinate, flags.Args())
-	if len(positional) != 1 {
-		return c.invalid(errors.New("package 좌표 하나가 필요합니다: skins/<key>"))
-	}
-	key, err := parseSkinCoordinate(positional[0])
-	if err != nil {
-		return c.invalid(err)
-	}
-	if options.json {
-		options.plain = true
-	}
-	root, err := c.projectRoot(options.root)
-	if err != nil {
-		return c.fail(err)
-	}
-	descriptor, err := loadReleaseSources(root, c.getenv)
-	if err != nil {
-		return c.fail(err)
-	}
-	client, err := newMarketClient(c.getenv("NUBO_MARKET_BASE_URL"), nil)
-	if err != nil {
-		return c.fail(err)
-	}
-	item, err := client.info(context.Background(), key)
-	if errors.Is(err, errMarketNotFound) {
-		return c.fail(fmt.Errorf("Market에서 package를 찾을 수 없습니다: skins/%s", key))
-	}
-	if err != nil {
-		return c.fail(err)
-	}
-	request := marketInstallRequest{Root: root, Item: item, Client: client, NUBOVersion: descriptor.Channel.Version, DryRun: options.dryRun}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	var result marketInstallResult
-	var runErr error
-	task := func(emit func(taskEvent)) {
-		result, runErr = installMarketSkin(ctx, request, emit)
-	}
-	if options.plain || !c.interactive() {
-		taskOutput := c.out
-		if options.json {
-			taskOutput = c.errOut
-		}
-		runPlainTask(taskOutput, task)
-	} else if err := runTaskUIWithLabel(cancel, c.in, c.out, c.colorEnabled(), "NUBO Market", "기존 스킨은 전환이 끝날 때까지 유지됩니다.", task); err != nil {
-		return c.fail(err)
-	}
-	if runErr != nil {
-		return c.fail(runErr)
-	}
-	if options.json {
-		payload, _ := json.MarshalIndent(result, "", "  ")
-		fmt.Fprintln(c.out, string(payload))
-		return 0
-	}
-	printMarketInstallResult(c.out, result, c.colorEnabled() && c.interactive())
-	return 0
-}
-
-func (c *cli) validatedProject(explicit string) (string, releaseSources, error) {
-	root, err := c.projectRoot(explicit)
-	if err != nil {
-		return "", releaseSources{}, err
-	}
-	descriptor, err := loadReleaseSources(root, c.getenv)
-	if err != nil {
-		return "", releaseSources{}, err
-	}
-	return root, descriptor, nil
-}
-
-type searchFlags struct {
-	root   string
-	limit  int
-	offset int
-	json   bool
-}
-
-func (c *cli) runSearch(args []string) int {
-	flags := flag.NewFlagSet("search", flag.ContinueOnError)
-	flags.SetOutput(c.errOut)
-	options := searchFlags{}
-	flags.StringVar(&options.root, "root", "", "NUBO 프로젝트 루트")
-	flags.IntVar(&options.limit, "limit", 20, "한 번에 표시할 결과 수 (1~100)")
-	flags.IntVar(&options.offset, "offset", 0, "건너뛸 결과 수")
-	flags.BoolVar(&options.json, "json", false, "결과를 JSON으로 출력")
-	if err := flags.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return 0
-		}
-		return 2
-	}
-	if options.limit < 1 || options.limit > 100 || options.offset < 0 {
-		return c.invalid(errors.New("--limit은 1~100, --offset은 0 이상이어야 합니다"))
-	}
-	root, err := c.projectRoot(options.root)
-	if err != nil {
-		return c.fail(err)
-	}
-	descriptor, err := loadReleaseSources(root, c.getenv)
-	if err != nil {
-		return c.fail(err)
-	}
-	client, err := newMarketClient(c.getenv("NUBO_MARKET_BASE_URL"), nil)
-	if err != nil {
-		return c.fail(err)
-	}
-	query := strings.TrimSpace(strings.Join(flags.Args(), " "))
-	response, err := client.search(context.Background(), query, options.limit, options.offset)
-	if err != nil {
-		return c.fail(err)
-	}
-	items := make([]marketSkin, len(response.Items))
-	for index := range response.Items {
-		items[index] = prepareMarketSkin(response.Items[index], descriptor.Channel.Version)
-	}
-	result := marketSearchResult{Status: "ok", Query: query, NUBOVersion: descriptor.Channel.Version, Items: items, Total: response.Total, Limit: response.Limit, Offset: response.Offset}
-	if options.json {
-		payload, _ := json.MarshalIndent(result, "", "  ")
-		fmt.Fprintln(c.out, string(payload))
-		return 0
-	}
-	printMarketSearch(c.out, result, c.colorEnabled() && c.interactive())
-	return 0
-}
-
-type infoFlags struct {
-	root string
-	json bool
-}
-
-func (c *cli) runInfo(args []string) int {
-	flags := flag.NewFlagSet("info", flag.ContinueOnError)
-	flags.SetOutput(c.errOut)
-	options := infoFlags{}
-	flags.StringVar(&options.root, "root", "", "NUBO 프로젝트 루트")
-	flags.BoolVar(&options.json, "json", false, "결과를 JSON으로 출력")
-	if err := flags.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return 0
-		}
-		return 2
-	}
-	if flags.NArg() != 1 {
-		return c.invalid(errors.New("package 좌표 하나가 필요합니다: skins/<key>"))
-	}
-	key, err := parseSkinCoordinate(flags.Arg(0))
-	if err != nil {
-		return c.invalid(err)
-	}
-	root, err := c.projectRoot(options.root)
-	if err != nil {
-		return c.fail(err)
-	}
-	descriptor, err := loadReleaseSources(root, c.getenv)
-	if err != nil {
-		return c.fail(err)
-	}
-	client, err := newMarketClient(c.getenv("NUBO_MARKET_BASE_URL"), nil)
-	if err != nil {
-		return c.fail(err)
-	}
-	item, err := client.info(context.Background(), key)
-	if errors.Is(err, errMarketNotFound) {
-		return c.fail(fmt.Errorf("Market에서 package를 찾을 수 없습니다: skins/%s", key))
-	}
-	if err != nil {
-		return c.fail(err)
-	}
-	result := marketInfoResult{Status: "ok", NUBOVersion: descriptor.Channel.Version, Skin: prepareMarketSkin(item, descriptor.Channel.Version)}
-	if options.json {
-		payload, _ := json.MarshalIndent(result, "", "  ")
-		fmt.Fprintln(c.out, string(payload))
-		return 0
-	}
-	printMarketInfo(c.out, result, c.colorEnabled() && c.interactive())
-	return 0
 }
 
 type updateFlags struct {
@@ -608,43 +299,31 @@ func (c *cli) printHelp() {
 func (c *cli) printHelpTo(writer io.Writer) {
 	fmt.Fprintf(writer, `NUBO %s
 
-검증된 NUBO 구성요소를 현재 작업 공간에 준비합니다.
+AI 시대의 미니멀 커뮤니티 빌더 — 설치·진단·런타임 관리 도구
 
 사용법
-  ./bin/nubo                     대화형 시작 화면
-  ./bin/nubo search [검색어]     Market 스킨 검색
-  ./bin/nubo info skins/<key>    Market 스킨 상세 확인
-  ./bin/nubo install skins/<key> Market 스킨 설치 또는 안전한 업데이트
-  ./bin/nubo validate skins/<key> 로컬 스킨의 Market 계약 검증
-  ./bin/nubo pack skins/<key>    검증된 Market package 생성
-  ./bin/nubo download            GOAPI와 libvips 준비
+  ./bin/nubo                     대화형 미니멀 TUI 시작
+  ./bin/nubo setup               최초 설치 마법사 (.env / .env.goapi 안전 생성)
+  ./bin/nubo doctor              런타임·권한·빌드·헬스 상태 진단
+  ./bin/nubo download            공식 GOAPI와 libvips 준비
   ./bin/nubo update              NUBO CLI 자체 업데이트
   ./bin/nubo version             CLI 버전 확인
 
-Market 옵션
-  --limit                        검색 결과 수 (기본 20, 최대 100)
-  --offset                       검색 시작 위치
+setup 옵션
+  --non-interactive              대화형 화면 없이 플래그 값으로 설정 생성
+  --dry-run                      파일을 쓰지 않고 입력값만 검증
+  --force                        기존 .env / .env.goapi 덮어쓰기
+  --ai-mode                      off | openai | compatible (사내 OpenAI 호환 API)
   --json                         자동화를 위한 JSON 결과
 
-install 옵션
-  --dry-run                      다운로드와 전체 검증만 수행
-  --plain                        애니메이션 없는 출력
+doctor 옵션
+  --live                         로컬 GOAPI(/ready)·Web(/health) 응답 확인
   --json                         자동화를 위한 JSON 결과
 
-pack 옵션
-  --output                       출력 경로 (기본 .nubo/packages/<key>-<version>.tar.gz)
-  --force                        기존의 다른 package 파일 교체
-  --json                         자동화를 위한 JSON 결과
-
-download 옵션
+download / update 옵션
   --dry-run                      다운로드와 검증만 수행
   --yes                          기존 runtime 교체 확인 생략
-  --plain                        애니메이션 없는 출력
-  --json                         자동화를 위한 JSON 결과
-
-update 옵션
-  --dry-run                      새 CLI를 검증만 하고 교체하지 않음
-  --plain                        애니메이션 없는 출력
+  --plain                        애니메이션 없는 평문 출력
   --json                         자동화를 위한 JSON 결과
 
 NUBO는 소스, 데이터베이스와 실행 중인 프로세스를 자동으로 변경하지 않습니다.

@@ -15,10 +15,19 @@ func TestCLIHelpIsUsefulWithoutTTY(t *testing.T) {
 	if code := application.run(nil); code != 0 {
 		t.Fatalf("exit = %d, stderr = %s", code, errors.String())
 	}
-	for _, expected := range []string{"./bin/nubo search", "./bin/nubo info skins/<key>", "./bin/nubo install skins/<key>", "./bin/nubo validate skins/<key>", "./bin/nubo pack skins/<key>", "./bin/nubo download", "./bin/nubo update", "자동으로 변경하지 않습니다"} {
+	for _, expected := range []string{
+		"./bin/nubo setup",
+		"./bin/nubo doctor",
+		"./bin/nubo download",
+		"./bin/nubo update",
+		"자동으로 변경하지 않습니다",
+	} {
 		if !strings.Contains(output.String(), expected) {
 			t.Fatalf("help missing %q:\n%s", expected, output.String())
 		}
+	}
+	if strings.Contains(output.String(), "Market") {
+		t.Fatalf("retired Market commands should not appear in v2 CLI help:\n%s", output.String())
 	}
 }
 

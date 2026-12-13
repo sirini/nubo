@@ -65,25 +65,42 @@ type menuModel struct {
 	cursor  int
 	choice  string
 	width   int
+	frame   int
 }
 
 var menuItems = []struct{ key, title, description string }{
-	{"search", "Market 둘러보기", "공개 스킨을 찾고 현재 NUBO와의 호환성을 확인합니다."},
+	{"setup", "최초 설치 마법사", "도메인·관리자·DB·AI 정책을 1분 안에 안전하게 구성합니다."},
+	{"doctor", "상태 진단", "런타임·설정 파일 권한·빌드 상태를 한눈에 점검합니다."},
 	{"download", "Runtime 준비", "공식 GOAPI와 libvips를 검증해 내려받습니다."},
 	{"update", "CLI 업데이트", "NUBO CLI 자체만 검증해 안전하게 교체합니다."},
-	{"help", "명령 안내", "지원하는 작업과 안전 경계를 확인합니다."},
+	{"help", "명령 안내", "지원하는 명령과 비대화형 옵션을 확인합니다."},
 	{"exit", "나가기", "아무것도 변경하지 않습니다."},
 }
 
-func (m menuModel) Init() tea.Cmd { return nil }
+func (m menuModel) Init() tea.Cmd {
+	if !m.palette.color {
+		return nil
+	}
+	return scheduleLogoTick()
+}
 
 func (m menuModel) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 	switch message := message.(type) {
+	case logoTickMsg:
+		if m.frame < logoAnimTotalFrames {
+			m.frame++
+			return m, scheduleLogoTick()
+		}
+		return m, nil
 	case tea.BackgroundColorMsg:
 		m.palette = m.palette.adapt(message.IsDark())
 	case tea.WindowSizeMsg:
 		m.width = message.Width
 	case tea.KeyPressMsg:
+		// 키 입력 시 로고 애니메이션을 즉시 완성하고 메뉴 조작에 반응한다.
+		if m.frame < logoAnimTotalFrames {
+			m.frame = logoAnimTotalFrames
+		}
 		switch message.String() {
 		case "ctrl+c", "q", "esc":
 			m.choice = "exit"
@@ -106,11 +123,17 @@ func (m menuModel) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m menuModel) View() tea.View {
 	var body strings.Builder
+	frame := m.frame
+	if !m.palette.color {
+		frame = logoAnimTotalFrames
+	}
+	body.WriteString(renderLogoFrame(frame, m.palette))
+	body.WriteString("\n\n")
 	body.WriteString(render(m.palette.accent, "● NUBO"))
 	body.WriteString("  ")
-	body.WriteString(render(m.palette.muted, "작고 안전한 커뮤니티 도구 · "+m.version))
+	body.WriteString(render(m.palette.muted, "AI 시대의 미니멀 커뮤니티 빌더 · "+m.version))
 	body.WriteString("\n\n")
-	body.WriteString(render(m.palette.heading, "무엇을 준비할까요?"))
+	body.WriteString(render(m.palette.heading, "무엇을 시작할까요?"))
 	body.WriteString("\n\n")
 	for index, item := range menuItems {
 		pointer := "  "
