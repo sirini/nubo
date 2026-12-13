@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { createBoardEditInitialValues } from "../../app/skins/nubo-basic-admin/components/boardFormValues"
+import { createBoardEditInitialValues } from "../../app/skins/nubo-minimal-admin/components/boardFormValues"
 import { BOARD_CONFIG } from "../../app/types/board"
 
 describe("admin board edit form", () => {

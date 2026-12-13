@@ -32,8 +32,8 @@ describe("achievement badge contract", () => {
 
   it("lets administrators create permanent achievements and grant them from a user profile", () => {
     const api = read("app/composables/useAdmin.ts")
-    const badgeAdmin = read("app/skins/nubo-basic-admin/Badge.vue")
-    const userManager = read("app/skins/nubo-basic-admin/components/UserBadgeManager.vue")
+    const badgeAdmin = read("app/skins/nubo-minimal-admin/Badge.vue")
+    const userManager = read("app/skins/nubo-minimal-admin/components/UserBadgeManager.vue")
 
     expect(api).toContain('"/admin/badge/definition"')
     expect(api).toContain('"/admin/badge/grant"')
@@ -55,9 +55,9 @@ describe("achievement badge contract", () => {
     expect(celebration).toContain("prefers-reduced-motion: reduce")
   })
 
-  it("shows API-selected inline achievements beside advance-gallery comment writers", () => {
+  it("shows API-selected inline achievements beside minimal-gallery comment writers", () => {
     const comments = read(
-      "app/skins/nubo-advance-gallery/components/AdvanceGalleryComments.vue",
+      "app/skins/nubo-minimal-gallery/components/MinimalGalleryComments.vue",
     )
     const node = read("app/components/comment/CommentNode.vue")
 

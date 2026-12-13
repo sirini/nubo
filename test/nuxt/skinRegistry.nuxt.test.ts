@@ -11,7 +11,7 @@ describe("built-in skin registry", () => {
     }
   })
 
-  it("registers board, blog, and gallery as separate board skins", () => {
+  it("registers minimal board, blog, gallery, news, and trade skins", () => {
     const { installed } = useSkins()
     const boardKeys = installed.value
       .filter((skin) => skin.type === "board")
@@ -19,24 +19,14 @@ describe("built-in skin registry", () => {
 
     expect(boardKeys).toEqual(
       expect.arrayContaining([
-        "nubo-basic-board",
-        "nubo-basic-blog",
-        "nubo-advance-blog",
-        "nubo-basic-gallery",
-        "nubo-advance-gallery",
+        "nubo-minimal-board",
+        "nubo-minimal-blog",
+        "nubo-minimal-gallery",
+        "nubo-minimal-news-board",
+        "nubo-minimal-trade",
       ]),
     )
-  })
-
-  it("registers the advance home as an independent home skin", () => {
-    const { installed } = useSkins()
-
-    expect(installed.value).toContainEqual(
-      expect.objectContaining({ type: "home", key: "nubo-advance-home" }),
-    )
-    expect(resolveSkinComponentPath("nubo-advance-home", "Home")).toMatch(
-      /\/skins\/nubo-advance-home\/Home\.vue$/,
-    )
+    expect(boardKeys.every((key) => key.startsWith("nubo-minimal-"))).toBe(true)
   })
 
   it("registers nubo-minimal-sensta-home as a photography community home skin", () => {
@@ -88,49 +78,24 @@ describe("built-in skin registry", () => {
     )
   })
 
-  it("registers nubo-minimal-board, blog, and gallery skins and resolves minimal defaults", () => {
-    const { defaults, installed } = useSkins()
-
-    expect(defaults.board).toBe("nubo-minimal-board")
-    for (const key of ["nubo-minimal-board", "nubo-minimal-blog", "nubo-minimal-gallery"]) {
-      expect(installed.value).toContainEqual(expect.objectContaining({ type: "board", key }))
-    }
-    expect(resolveSkinComponentPath("nubo-minimal-board", "BlogList", "DefaultList")).toMatch(
+  it("gracefully resolves legacy basic/advance DB skin keys onto matching minimal skins", () => {
+    expect(resolveSkinComponentPath("nubo-basic-board", "BlogList", "DefaultList")).toMatch(
       /\/skins\/nubo-minimal-blog\/BlogList\.vue$/,
     )
-    expect(resolveSkinComponentPath("nubo-minimal-board", "GalleryView", "DefaultView")).toMatch(
+    expect(resolveSkinComponentPath("nubo-basic-board", "GalleryView", "DefaultView")).toMatch(
       /\/skins\/nubo-minimal-gallery\/GalleryView\.vue$/,
     )
-    expect(resolveSkinComponentPath("nubo-minimal-board", "DefaultList", "DefaultList")).toMatch(
+    expect(resolveSkinComponentPath("nubo-basic-board", "DefaultList", "DefaultList")).toMatch(
       /\/skins\/nubo-minimal-board\/DefaultList\.vue$/,
     )
-  })
-
-  it("keeps legacy basic-board selections on their matching blog and gallery UI", () => {
-    expect(resolveSkinComponentPath("nubo-basic-board", "BlogList", "DefaultList")).toMatch(
-      /\/skins\/nubo-basic-blog\/BlogList\.vue$/,
+    expect(resolveSkinComponentPath("nubo-advance-gallery", "GalleryList", "DefaultList")).toMatch(
+      /\/skins\/nubo-minimal-gallery\/GalleryList\.vue$/,
     )
-    expect(resolveSkinComponentPath("nubo-basic-board", "GalleryView", "DefaultView")).toMatch(
-      /\/skins\/nubo-basic-gallery\/GalleryView\.vue$/,
+    expect(resolveSkinComponentPath("nubo-advance-blog", "BlogView", "DefaultView")).toMatch(
+      /\/skins\/nubo-minimal-blog\/BlogView\.vue$/,
     )
-    expect(resolveSkinComponentPath("nubo-basic-board", "DefaultList", "DefaultList")).toMatch(
-      /\/skins\/nubo-basic-board\/DefaultList\.vue$/,
+    expect(resolveSkinComponentPath("nubo-basic-trade", "TradeList", "DefaultList")).toMatch(
+      /\/skins\/nubo-minimal-trade\/TradeList\.vue$/,
     )
-  })
-
-  it("keeps the advance gallery independent for every gallery route", () => {
-    for (const entry of ["GalleryList", "GalleryView", "GalleryWrite", "GalleryModify"]) {
-      expect(resolveSkinComponentPath("nubo-advance-gallery", entry, "DefaultList")).toMatch(
-        new RegExp(`/skins/nubo-advance-gallery/${entry}\\.vue$`),
-      )
-    }
-  })
-
-  it("keeps the advance blog independent for every blog route", () => {
-    for (const entry of ["BlogList", "BlogView", "BlogWrite", "BlogModify"]) {
-      expect(resolveSkinComponentPath("nubo-advance-blog", entry, "DefaultList")).toMatch(
-        new RegExp(`/skins/nubo-advance-blog/${entry}\\.vue$`),
-      )
-    }
   })
 })

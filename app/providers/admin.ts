@@ -11,9 +11,9 @@ import type { NuboAdminContext } from "./contexts/admin"
 import type { AsyncComponentLoader, Component } from "vue"
 
 const adminViewModules = import.meta.glob("~/skins/*/*.vue")
-const defaultAdminSkin = "nubo-basic-admin"
+const defaultAdminSkin = "nubo-minimal-admin"
 const fallbackAdminView = defineAsyncComponent(
-  () => import("~/skins/nubo-basic-admin/Dashboard.vue"),
+  () => import("~/skins/nubo-minimal-admin/Dashboard.vue"),
 )
 
 const resolveAdminView = (skinKey: string, menu: AdminMenu): Component => {

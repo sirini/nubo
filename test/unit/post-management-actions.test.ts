@@ -14,34 +14,24 @@ describe("built-in post management actions", () => {
     expect(action).toContain('variant="destructive"')
   })
 
-  it("provides the shared delete action in every skin that previously omitted it", () => {
+  it("provides the shared delete action across minimal board, blog, and gallery views", () => {
     for (const path of [
-      "app/skins/nubo-advance-gallery/components/AdvanceGalleryDetails.vue",
-      "app/skins/nubo-advance-blog/BlogView.vue",
-      "app/skins/nubo-basic-blog/BlogView.vue",
+      "app/skins/nubo-minimal-board/DefaultView.vue",
+      "app/skins/nubo-minimal-blog/BlogView.vue",
+      "app/skins/nubo-minimal-gallery/components/MinimalGalleryDetails.vue",
     ]) {
       const view = source(path)
-      expect(view, path).toContain("<BoardPostDeleteButton />")
-      expect(view, path).toContain('~/components/board/view/BoardPostDeleteButton.vue')
+      expect(view, path).toContain("<BoardPostDeleteButton")
     }
   })
 
-  it("keeps writer and administrator deletion in the existing basic action menus", () => {
-    for (const skin of ["nubo-basic-board", "nubo-basic-gallery", "nubo-basic-trade"]) {
-      const path = `app/skins/${skin}/components/view/ViewActionButton.vue`
-      const action = source(path)
+  it("keeps writer and administrator deletion in the minimal trade action menu", () => {
+    const path = "app/skins/nubo-minimal-trade/components/view/ViewActionButton.vue"
+    const action = source(path)
 
-      expect(action, path).toContain(':disabled="!isWriter && !isAdmin"')
-      expect(action, path).toContain('@click="confirmRemovePost(view.post.uid)"')
-      expect(action, path).toContain('@confirm="remove(view.config.uid, view.post.uid)"')
-    }
-  })
-
-  it("allows an administrator to enter the basic blog edit route", () => {
-    const modify = source("app/skins/nubo-basic-blog/components/view/ViewModifyButton.vue")
-
-    expect(modify).toContain('v-if="isWriter || isAdmin"')
-    expect(modify).toContain("/${view.post.uid}/edit`")
+    expect(action, path).toContain(':disabled="!isWriter && !isAdmin"')
+    expect(action, path).toContain('@click="confirmRemovePost(view.post.uid)"')
+    expect(action, path).toContain('@confirm="remove(view.config.uid, view.post.uid)"')
   })
 
   it("uses the protected board deletion endpoint", () => {

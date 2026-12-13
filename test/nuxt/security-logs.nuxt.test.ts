@@ -1,7 +1,7 @@
 import { mountSuspended, registerEndpoint } from "@nuxt/test-utils/runtime"
 import { getQuery, setHeader } from "h3"
 import { describe, expect, it, vi } from "vitest"
-import SecurityLogs from "../../app/skins/nubo-basic-admin/Logs.vue"
+import SecurityLogs from "../../app/skins/nubo-minimal-admin/Logs.vue"
 
 const requests: Record<string, unknown>[] = []
 registerEndpoint("/api/admin/system/visits", () => ({ items: [], next: 0, timezone: "Asia/Seoul", retentionDays: 0, manualDeletionOnly: true, fullIP: true }))
@@ -21,6 +21,7 @@ describe("security log administration", () => {
   it("shows private metadata and exports the selected UTC day as a CSV blob", async () => {
     const create = vi.fn(() => "blob:security-log-test")
     const revoke = vi.fn()
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {})
     const oldCreate = Object.getOwnPropertyDescriptor(URL, "createObjectURL")
     const oldRevoke = Object.getOwnPropertyDescriptor(URL, "revokeObjectURL")
     Object.defineProperty(URL, "createObjectURL", { configurable: true, value: create })
@@ -39,6 +40,7 @@ describe("security log administration", () => {
       expect(requests.some((query) => query.timezone === "Asia/Seoul")).toBe(true)
       await vi.waitFor(() => expect(revoke).toHaveBeenCalledOnce(), { timeout: 2000 })
     } finally {
+      clickSpy.mockRestore()
       wrapper.unmount()
       if (oldCreate) Object.defineProperty(URL, "createObjectURL", oldCreate)
       else Reflect.deleteProperty(URL, "createObjectURL")

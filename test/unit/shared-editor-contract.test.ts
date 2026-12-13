@@ -26,15 +26,10 @@ describe("shared NUBO editor contract", () => {
 
   it("uses the platform editor in every built-in post editor", () => {
     const editors = [
-      "app/skins/nubo-basic-board/DefaultWrite.vue",
-      "app/skins/nubo-basic-board/DefaultModify.vue",
-      "app/skins/nubo-basic-blog/BlogWrite.vue",
-      "app/skins/nubo-basic-blog/BlogModify.vue",
-      "app/skins/nubo-basic-gallery/GalleryWrite.vue",
-      "app/skins/nubo-basic-gallery/GalleryModify.vue",
-      "app/skins/nubo-basic-trade/components/TradeEditor.vue",
-      "app/skins/nubo-advance-blog/components/AdvanceBlogEditor.vue",
-      "app/skins/nubo-advance-gallery/components/AdvanceGalleryEditor.vue",
+      "app/skins/nubo-minimal-board/components/MinimalBoardEditor.vue",
+      "app/skins/nubo-minimal-blog/components/MinimalBlogEditor.vue",
+      "app/skins/nubo-minimal-gallery/components/MinimalGalleryEditor.vue",
+      "app/skins/nubo-minimal-trade/components/TradeEditor.vue",
     ]
 
     for (const file of editors) {
@@ -45,12 +40,10 @@ describe("shared NUBO editor contract", () => {
 
   it("uses the platform comment editor in every built-in comment form", () => {
     const forms = [
-      "app/skins/nubo-basic-board/components/view/ViewWriteComment.vue",
-      "app/skins/nubo-basic-blog/components/view/ViewWriteComment.vue",
-      "app/skins/nubo-basic-gallery/components/view/ViewWriteComment.vue",
-      "app/skins/nubo-basic-trade/components/view/ViewWriteComment.vue",
-      "app/skins/nubo-advance-blog/components/AdvanceBlogComments.vue",
-      "app/skins/nubo-advance-gallery/components/AdvanceGalleryComments.vue",
+      "app/skins/nubo-minimal-board/components/MinimalBoardComments.vue",
+      "app/skins/nubo-minimal-blog/components/MinimalBlogComments.vue",
+      "app/skins/nubo-minimal-gallery/components/MinimalGalleryComments.vue",
+      "app/skins/nubo-minimal-trade/components/view/ViewWriteComment.vue",
     ]
 
     for (const file of forms) {

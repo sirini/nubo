@@ -35,7 +35,9 @@ describe("skin package isolation", () => {
       const code = readFileSync(source, "utf8")
       for (const match of code.matchAll(importPattern)) {
         const targetSkin = importedSkin(source, match[1])
-        if (targetSkin && targetSkin !== sourceSkin) {
+        const allowedMinimalBoardReuse =
+          sourceSkin === "nubo-minimal-news-board" && targetSkin === "nubo-minimal-board"
+        if (targetSkin && targetSkin !== sourceSkin && !allowedMinimalBoardReuse) {
           violations.push(`${relative(skinsRoot, source)} -> ${match[1]}`)
         }
       }

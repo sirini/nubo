@@ -18,10 +18,11 @@ describe("public support page", () => {
   })
 
   it("links support from the shared public navigation", () => {
-    const menu = source("app/skins/nubo-basic-layout/components/LayoutTopMenu.vue")
+    const mobileNav = source("app/skins/nubo-minimal-layout/components/MinimalMobileNav.vue")
+    const accountMenu = source("app/skins/nubo-minimal-layout/components/MinimalAccountMenu.vue")
 
-    expect(menu).toContain('to="/support"')
-    expect(menu).toContain("고객 지원")
+    expect(mobileNav).toContain('to="/support"')
+    expect(accountMenu).toContain('to="/support"')
   })
 
 })
