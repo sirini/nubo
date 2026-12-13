@@ -1,0 +1,124 @@
+# NUBO v2 스킨 구조 & 내 사이트 맞춤 개조 가이드
+
+그누보드나 라이믹스에서 `skin/board/basic` 폴더를 복사해 나만의 게시판을 만들어 보신 분이라면 NUBO v2의 스킨 구조를 금방 이해하실 수 있습니다.
+
+**핵심 원칙**:
+- **백엔드(`goapi`)는 수정할 필요가 없습니다.**
+- NUBO의 코어 로직(`app/stores/`, `app/composables/`, `app/providers/`)도 그대로 두세요.
+- **내 사이트에 맞는 디자인과 화면 개조는 `app/skins/` 안에 나만의 스킨 폴더를 추가하거나 복제해서 작업**하는 것이 가장 안전하며, 향후 NUBO 업데이트 시 충돌도 최소화됩니다.
+
+---
+
+## 1. PHP 스킨과 NUBO 스킨의 대응 관계
+
+| 역할 | 그누보드 / 라이믹스 | **NUBO v2 (`app/skins/`)** |
+| :--- | :--- | :--- |
+| 전체 헤더·푸터·사이드바 | `head.php`, `tail.php`, 레이아웃 | `nubo-minimal-layout` (`Layout.vue`) |
+| 메인 첫 화면 | `index.php` | `nubo-minimal-home` / `nubo-minimal-sensta-home` (`Home.vue`) |
+| 일반 게시판 | `skin/board/basic/` | `nubo-minimal-board` (`DefaultList/View/Write/Modify.vue`) |
+| 블로그형 게시판 | 블로그 스킨 | `nubo-minimal-blog` (`BlogList/View/Write/Modify.vue`) |
+| 사진 갤러리 | 갤러리 스킨 | `nubo-minimal-gallery` (`GalleryList/View/Write/Modify.vue`) |
+| 뉴스·매거진 게시판 | 웹진 스킨 | `nubo-minimal-news-board` |
+| 중고거래 게시판 | 장터 스킨 | `nubo-minimal-trade` (`TradeList/View/Write/Modify.vue`) |
+| 회원 프로필 | 회원 정보 스킨 | `nubo-minimal-profile` (`Profile.vue`) |
+| 로그인 · 회원가입 | `skin/member/` | `nubo-minimal-login` (`Login/Join/Logout/ResetPassword/ChangePassword.vue`) |
+| 약관 · 개인정보 | 내용관리 페이지 | `nubo-minimal-privacy` (`Privacy.vue`) |
+| 404 / 500 오류 | 에러 페이지 | `nubo-minimal-error` (`Error.vue`) |
+| 관리자 콘솔 | `adm/` | `nubo-minimal-admin` (`Admin.vue`, `Dashboard.vue`, `Ai.vue`, `System.vue` 등) |
+
+---
+
+## 2. 스킨 폴더의 필수 구조 (`skin.json` + 엔트리 `.vue`)
+
+NUBO는 `app/skins/*/skin.json`을 자동으로 스캔해 관리자 화면의 스킨 목록에 등록합니다. 별도의 설정 파일에 스킨을 수동 등록할 필요가 없습니다.
+
+```text
+app/skins/my-photo-board/
+├── skin.json                # 스킨 메타데이터 (필수)
+├── preview.png              # 미리보기 이미지 (필수)
+├── DefaultList.vue          # 게시판 목록 엔트리 (또는 GalleryList.vue / BlogList.vue)
+├── DefaultView.vue          # 게시글 상세 엔트리
+├── DefaultWrite.vue         # 글쓰기 엔트리
+├── DefaultModify.vue        # 글수정 엔트리
+└── components/              # 이 스킨 전용 하위 컴포넌트들
+    ├── MyListCard.vue
+    └── MyViewHeader.vue
+```
+
+### `skin.json` 예시
+```json
+{
+  "key": "my-photo-board",
+  "name": "우리 동호회 사진 스킨",
+  "version": "1.0.0",
+  "author": "my-team",
+  "website": "https://example.com",
+  "description": "동호회 출사 후기에 맞춘 커스텀 스킨입니다.",
+  "preview": "preview.png",
+  "features": ["반응형 그리드", "라이트/다크"],
+  "min_nubo_version": "2.0.0"
+}
+```
+> **중요**: `skin.json`의 `"key"` 값은 반드시 **폴더 이름(`my-photo-board`)과 정확히 일치**해야 하며, 영문 소문자·숫자·`-`·`_`만 사용할 수 있습니다.
+
+---
+
+## 3. 스킨 안에서 데이터는 어떻게 가져오나요? (Provider / Context 계약)
+
+그누보드에서는 `$list`, `$view` 같은 전역 PHP 변수를 바로 썼다면, NUBO에서는 **타입 안전한 Context 컴포저블**을 호출해서 데이터와 액션을 꺼내 씁니다. 덕분에 API 경로를 직접 호출할 필요가 없고, 백엔드 구조가 바뀌어도 스킨이 깨지지 않습니다.
+
+| 영역 | 스킨에서 호출하는 컴포저블 | 주요 제공 데이터 / 함수 |
+| :--- | :--- | :--- |
+| **레이아웃** | `useNuboLayoutContext()` | `menus`, `isLoggedIn`, `user`, `notifications`, 검색·로그아웃 |
+| **홈 화면** | `useNuboHomeContext()` | `posts`, `menus`, `search`, 최신글 무한 스크롤, 리액션 |
+| **게시판 목록** | `useNuboListContext()` | `posts`, `notices`, `config`, `page`, `totalPostCount`, 카테고리·검색 |
+| **게시글 상세** | `useNuboViewContext()` | `post`, `images`, `files`, `tags`, `comments`, 리액션·댓글·삭제·이동 |
+| **글쓰기 / 수정** | `useNuboWriteContext()` / `useNuboEditorContext()` | `title`, `content`, `tags`, `categories`, 임시저장·업로드·발행 |
+| **프로필** | `useNuboProfileContext()` | `profileUser`, `isMe`, 활동 내역, 작품 스튜디오, 1:1 대화 |
+
+> **공용 에디터와 댓글 컴포넌트 재사용**:
+> - 글쓰기/수정 화면에서는 `<NuboTiptapEditor>`를 그대로 배치하면 Sticky 툴바, 표, Shiki 코드, YouTube 임베드, **AI 글쓰기 코치 드로어**까지 자동으로 따라옵니다.
+> - 댓글 목록에서는 `<CommentNode>`를 쓰면 다층 스레드, 10종 리액션, 업적 배지, **`도움됐어요` 감사 버튼**이 자동으로 유지됩니다.
+
+---
+
+## 4. 나만의 스킨 만들기 5단계 (가장 빠른 방법)
+
+처음부터 빈 파일로 만들지 말고, 가장 비슷한 기본 스킨을 복제해서 시작하세요.
+
+### 1단계: 기본 스킨 복제
+```bash
+cp -r app/skins/nubo-minimal-board app/skins/my-club-board
+```
+
+### 2단계: `skin.json` 수정
+`app/skins/my-club-board/skin.json`에서 `"key"`를 `"my-club-board"`로, `"name"`과 `"description"`을 원하는 이름으로 바꿉니다.
+
+### 3단계: 디자인·레이아웃 수정 (AI 코딩 도구 활용 강력 추천!)
+`app/skins/my-club-board/` 안의 `.vue` 파일들을 원하는 대로 수정합니다.
+NUBO v2의 색상은 `app/assets/css/theme.css`의 OKLCH 디자인 토큰(`bg-background`, `bg-card`, `bg-surface`, `text-foreground`, `text-muted-foreground`, `border-border`, `text-primary`)으로 통일되어 있으므로, Tailwind 유틸리티 클래스를 쓰면 라이트/다크 모드가 자동으로 자연스럽게 맞춰집니다.
+
+> **AI 시대의 스킨 제작 팁**: 외부 마켓에서 마음에 들지 않는 스킨을 찾아 헤매는 대신, Claude/Codex/Pi 같은 AI 코딩 에이전트에게 *"app/skins/nubo-minimal-board를 복제해서 `my-club-board`라는 새 스킨을 만들고, 카드형 2열 그리드와 상단 배너를 추가해 줘"*라고 지시하면 Context 계약을 지키면서 몇 분 만에 완성도 높은 전용 스킨을 만들 수 있습니다.
+
+### 4단계: 로컬에서 검증 및 빌드
+```bash
+npm run dev          # 로컬 개발 서버에서 실시간 확인
+npm run typecheck    # 타입 오류 검사
+npm run build        # 프로덕션 빌드
+```
+
+### 5단계: 서버 반영 및 관리자 콘솔에서 선택
+1. 변경된 소스를 반영하고 프로덕션 빌드(`.output`)를 배포합니다 (`npm run build` 후 웹 프로세스 재시작, 또는 `./scripts/deploy-frontend.sh`).
+2. 관리자 콘솔에 접속해 스킨을 활성화합니다:
+   - **게시판 스킨**: `/admin/boards` → 해당 게시판 선택 → 스킨을 `my-club-board`로 변경 후 저장
+   - **홈/레이아웃/프로필 등 전역 스킨**: `/admin/skins` → 해당 영역에서 새 스킨 선택 후 **[적용하기]** 클릭
+
+---
+
+## 5. 색상·폰트·브랜드만 가볍게 바꾸고 싶다면?
+
+전체 스킨을 새로 만들지 않고 브랜드 색감이나 폰트만 바꾸고 싶을 때는 아래 두 곳만 수정하면 사이트 전체에 일괄 적용됩니다.
+
+- **컬러 토큰(라이트/다크)**: `app/assets/css/theme.css` (`--primary`, `--background`, `--surface`, `--card` 등 OKLCH 값 조정)
+- **사이트명·기본 언어**: `.env`의 `NUXT_PUBLIC_TITLE`, `NUXT_PUBLIC_DEFAULT_LOCALE` 또는 관리자 `/admin/system`
+- **법적 문서(약관·개인정보처리방침·면책고지)**: `app/data/legal/*.json` (운영 주체 정보와 연락처 반영)

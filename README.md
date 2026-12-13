@@ -1,213 +1,122 @@
-# 🐿️ NUBO
+# 🐿️ NUBO v2
 
-NUBO는 사진 커뮤니티, 블로그, 게시판과 사내 커뮤니티를 만드는 오픈소스 커뮤니티 빌더입니다.
-Nuxt 4 웹, [GOAPI](https://github.com/sirini/goapi), MySQL/MariaDB를 함께 사용합니다.
+<p align="center">
+  <strong>Go 백엔드의 압도적인 속도와 Nuxt 4 SSR, AI 글쓰기 코치가 하나로 결합된<br/>현대적인 오픈소스 한국형 커뮤니티 빌더 (Community OS)</strong>
+</p>
 
-> 현재 버전: NUBO/GOAPI 1.4.0 · 지원 runtime: Ubuntu 22.04+ Linux amd64, Node.js 22.22.3+ / 24.15.0+ / 26+
+<p align="center">
+  <a href="https://github.com/sirini/nubo/releases/latest"><img src="https://img.shields.io/github/v/release/sirini/nubo?style=flat-square&color=C86442" alt="Release"></a>
+  <img src="https://img.shields.io/badge/Frontend-Nuxt%204.7%20%2B%20Vite%208-00DC82?style=flat-square" alt="Nuxt 4">
+  <img src="https://img.shields.io/badge/Backend-Go%20%2B%20Fiber%20v3-00ADD8?style=flat-square" alt="Go Fiber v3">
+  <img src="https://img.shields.io/badge/License-MIT-5D6D7E?style=flat-square" alt="License">
+</p>
 
-[v1.4.0 접속 기록·관리자 콘솔 업데이트](docs/releases/v1.4.0.md)
+NUBO는 사진 커뮤니티, 개인·팀 블로그, 자유 게시판, 매거진 뉴스, 사내 인트라넷 커뮤니티를 빠르고 세련되게 구축·운영할 수 있는 오픈소스 커뮤니티 플랫폼입니다.
+
+> **현재 버전**: `v2.0.0` · **지원 환경**: Ubuntu 22.04+ Linux (amd64), Node.js `22.22.3+` / `24.15.0+` / `26+`, MySQL 8 / MariaDB 10.6+
+
+---
+
+## 왜 PHP 게시판(그누보드·라이믹스) 대신 NUBO v2인가요?
+
+그누보드(Gnuboard)나 라이믹스(Rhymix/XE)로 커뮤니티나 SI 프로젝트를 운영해 보신 분이라면, 트래픽이 늘거나 사진·댓글이 쌓일수록 PHP 기반 구조에서 느끼는 한계를 잘 아실 겁니다. NUBO v2는 한국형 커뮤니티 운영 문법은 그대로 계승하면서 **엔진과 사용자 경험을 2026년 기준으로 완전히 다시 설계**했습니다.
+
+| 비교 항목 | 기존 PHP 기반 게시판 (그누보드 · 라이믹스 등) | **NUBO v2 (Go + Nuxt 4 SSR)** |
+| :--- | :--- | :--- |
+| **백엔드 성능 & 동시성** | 요청마다 PHP 프로세스 부트스트랩, 동시 접속 시 FPM 병목·CPU 급증 | **네이티브 Go 바이너리(Fiber v3 + `goccy/go-json`)** · 고루틴 병렬 조회 · N+1 SQL 제거 · MySQL 단일 왕복(`interpolateParams`) · Brotli/Gzip 압축. **저사양 가상서버 1대에서도 체감될 만큼 압도적으로 빠릅니다.** |
+| **사진 · 미디어 처리** | GD/ImageMagick 기반의 무거운 이미지 리사이즈, 갤러리 로딩 지연 | **C 네이티브 `libvips` 내장** — 고해상도 사진 다중 업로드·WebP 변환·EXIF 추출·다크룸 전체화면 뷰어·AI 이미지 검색 색인까지 순식간에 처리 |
+| **프론트엔드 & SEO** | 서버 PHP 템플릿 + jQuery 혼재, 모바일/다크모드 커스터마이징 부담 | **Nuxt 4 SSR + Vite 8 + Vue 3 + Tailwind 4** — 검색엔진 최적화(SSR)와 SPA급 화면 전환, 웜톤 미니멀 라이트/다크, **한국어·영어 즉시 전환(i18n)** 기본 내장 |
+| **글쓰기 에디터 & AI** | 구형 에디터, 글쓰기 장벽을 낮춰주는 AI 보조 없음 | **Sticky Tiptap 에디터**(표·Shiki 코드 하이라이팅·이미지 크기/정렬·YouTube·임시저장) + **내장 AI 글쓰기 코치**(백지 깨기·초안 검토·원클릭 맞춤법 반영·문장 다듬기) |
+| **포인트 · 보상 순환** | 포인트가 쌓여도 쓸 곳이 애매함 | **포인트 ↔ AI 순환 경제**: 글·댓글·첫 리액션·`도움됐어요` 감사로 포인트를 모으고 AI 도우미에 사용 · **자동 등업(Lv.1~8)** · **영구 업적 배지 & 축하 모달** · **`@멘션` 알림** |
+| **운영 & 비용 통제** | 복잡한 설정 파일·코드 수정 필요 | **관리자 콘솔에서 재빌드 없이 즉시 제어**: 금지어 필터, 도배 방지 쿨다운, 자동 등업 기준, **월별 AI USD 예산 하드 캡**, 사내망 커스텀 헤더·사설 SSL 지원 |
+
+> **성능에 민감한 커뮤니티 운영자·SI 개발자라면**: PHP 기반 커뮤니티에서 반응 속도와 사진 처리, 현대적인 모바일 UX 때문에 대안을 찾고 계셨다면 NUBO v2는 후회 없는 선택입니다.
+
+---
+
+## 아키텍처 한눈에 보기 (백엔드는 건드리지 마세요!)
+
+```text
+[ 브라우저 / 모바일 ]
+        │
+     [ Nginx (TLS / 리버스 프록시) ]
+        │
+        ├──▶ [ NUBO Web (Nuxt 4 SSR · 포트 3000) ]  ◀── 사이트 개조·스킨 커스터마이징은 여기만!
+        │            │  (내부 API 프록시)
+        └──▶ [ GOAPI (Go 네이티브 바이너리 · 포트 3006) ] ──▶ [ MySQL / MariaDB ]
+                     │
+                     └── libvips (WebP 썸네일·EXIF) / OpenAI·OpenRouter·사내 LLM
+```
+
+**핵심 원칙**: 일반 운영자와 사이트 제작자는 **[GOAPI](https://github.com/sirini/goapi) 백엔드 소스를 따로 받거나 Go 언어를 배울 필요가 없습니다.** NUBO에 포함된 `./bin/nubo download`가 검증된 공식 `goapi` 바이너리와 `libvips`를 자동으로 준비합니다. 사이트에 맞춘 디자인과 화면 개조는 **NUBO의 `app/skins/` 스킨 폴더**에서만 깔끔하게 작업하시면 됩니다.
+
+---
 
 ## 주요 기능
 
-- 게시판, 사진 갤러리, 블로그, 웹진과 중고거래형 게시판
-- SSR 기반 공개 게시물과 반응형 light/dark UI
-- 회원·권한·댓글·알림·채팅·사진 업로드
-- 한 번 획득하면 유지되는 업적 배지, 관리자 수동 수여, 프로필 진열장과 새 업적 축하 화면
-- 이메일 인증, 초대 가입, 비밀번호 초기화와 소셜 로그인
-- 독립적인 소스 스킨과 [NUBO Market](https://nubohub.org/market/)
-- AI 이미지 설명과 설명·해시태그 통합 검색
+- **통일된 미니멀 스킨 13종 (`nubo-minimal-*`)**: 게시판, 블로그, 사진 갤러리, 뉴스·매거진, 중고거래, 기본 홈, 사진가 전용 홈(`sensta-home`), 프로필, 인증, 정책, 에러, 관리자 콘솔 — 전 스킨 **라이트/다크 + 한국어·영어(i18n)** 완비
+- **AI 글쓰기 코치 & 예산 통제 (`/admin/ai`)**: 백지 깨기(아웃라인), 초안 검토(맞춤법 원클릭 반영·논지 조언·제목/태그 추천), 선택 문장 다듬기 — **OpenAI(`gpt-6-luna`), OpenRouter, Google Gemini, Ollama, 사내 폐쇄망 API(커스텀 헤더 + 사설 SSL `verify=False` + 연결 테스트)** 모두 지원
+- **커뮤니티 성장 & 보상 루프**: 자동 레벨업(Lv.1~8), 프로필 성장 바 & 포인트 내역, 영구 업적 배지 8종 + 관리자 커스텀 배지, 10종 리액션, 다층 댓글 스레드, `@멘션` 알림, 댓글 `도움됐어요` 감사 포인트
+- **Pi 스타일 미니멀 TUI (`./bin/nubo`)**: 대화형 설치 마법사(`setup`), 상태 진단(`doctor`), 공식 런타임 검증 다운로드(`download`), CLI 업데이트(`update`)
+- **실전 보안 & 운영 도구 (`/admin/system`, `/admin/logs`)**: 금지어 필터, 글/댓글 도배 방지 쿨다운, 초대 전용 가입, 보안 감사 로그(CSV 내보내기), Resend 이메일 인증·단체 메일, Apple/Google/Naver/Kakao 소셜 로그인
 
-## 운영 원칙
+---
 
-NUBO는 소스 checkout을 운영자가 직접 빌드하고 tmux 또는 PM2 등 익숙한 방식으로 실행하는 Source Mode를
-기본으로 합니다. 새 `./bin/nubo`는 다음 경계만 책임집니다.
+## 5분 빠른 시작
 
-- 현재 checkout과 맞는 공식 GOAPI·libvips 다운로드 및 검증
-- 현재 checkout과 맞는 NUBO CLI 자체 업데이트
-- `skins/<key>` 단위의 Market 검색·설치와 향후 제작자 게시
-- 실행 전에 변경 대상과 출처를 보여주고, 완료 뒤 운영자가 할 일을 안내
-
-Git 변경, npm 설치, Nuxt 빌드, DB migration과 프로세스 시작·중지·재시작은 자동으로 수행하지 않습니다.
-Nginx와 TLS도 운영자가 관리합니다.
-
-## 시작하기
+가상서버(VPS, Ubuntu 22.04+ 권장)에서 바로 시작하는 흐름입니다. 자세한 단계와 Nginx 설정은 **[설치·운영 가이드](docs/GETTING_STARTED.md)**를 참고하세요.
 
 ```bash
+# 1. NUBO 소스 내려받기
 git clone https://github.com/sirini/nubo.git
 cd nubo
-cp env.sample .env
-```
 
-`.env`에 DB 접속 정보, 사이트 이름, 관리자 계정과 JWT 비밀값을 설정합니다. 비밀값이 들어간 `.env`는
-Git에 커밋하지 마세요.
+# 2. Pi 스타일 미니멀 설치 마법사 실행 (.env 및 .env.goapi 안전 생성)
+./bin/nubo setup
 
-공식 runtime을 먼저 검증합니다.
-
-```bash
-./bin/nubo download --dry-run
+# 3. 검증된 공식 GOAPI 백엔드 & libvips 내려받기 (Go 설치 불필요)
 ./bin/nubo download
-```
 
-첫 실행에는 tracked launcher가 `nubo-linux-amd64`와 SHA-256을 검증해 `.nubo/bin/nubo`에 준비합니다.
-`download`는 checkout의 `deploy/release-sources.json`에 고정된 runtime만 허용하고 다음 파일을 설치합니다.
+# 4. DB 테이블 및 최초 관리자 계정 초기화 (최초 1회 / 멱등 실행)
+NUBO_ENV_FILE=.env.goapi ./bin/goapi install
 
-```text
-bin/goapi
-lib/*
-licenses/sharp-libvips/*
-.nubo/runtime.json
-```
-
-새 DB를 준비하는 최초 설치에서만 다음 명령을 실행합니다. 기존 사이트 migration은 서버 밖의 DB·업로드
-백업과 릴리스 안내를 먼저 확인하세요.
-
-```bash
-./bin/goapi install
-```
-
-Web 의존성을 설치하고 빌드합니다.
-
-```bash
-npm install
-npm run build
-```
-
-두 프로세스를 별도 tmux 창에서 실행하는 예입니다.
-
-```bash
-./bin/goapi
-npm start
-```
-
-`npm start`는 `.env`를 읽고 `NODE_ENV=production`으로 실행합니다. Node를 직접 실행할 때도
-`NODE_ENV=production node --env-file=.env .output/server/index.mjs`로 지정하세요.
-이 값이 없으면 일부 의존성의 개발 도구가 SSR 화면 객체를 보관해 메모리가 계속 증가할 수 있습니다.
-
-PM2를 사용한다면 같은 두 명령을 기존 PM2 설정에 등록합니다. NUBO는 운영자의 프로세스 관리 방식을
-감지하거나 변경하지 않습니다.
-
-## Runtime 갱신
-
-v1.3.2는 DB migration이 필요합니다. [릴리스 노트의 업데이트 순서](docs/releases/v1.3.2.md#v131에서-업데이트)에
-따라 백업과 서비스 중지 후 새 runtime으로 `./bin/goapi install`을 실행하세요.
-
-소스와 runtime의 조합은 descriptor가 고정합니다.
-
-```bash
-git pull --ff-only
-./bin/nubo update --dry-run
-./bin/nubo update
-./bin/nubo download --dry-run
-./bin/nubo download
-NUBO_ENV_FILE="$PWD/.env" ./bin/goapi install
+# 5. 웹 의존성 설치 및 프로덕션 빌드 (Vite 8 · 약 15초)
 npm ci
 npm run build
+
+# 6. 상태 최종 점검
+./bin/nubo doctor
 ```
 
-완료 화면에 DB migration 필요 여부와 운영자가 수행할 재시작 단계가 표시됩니다. `nubo download` 자체는
-DB, Web build와 실행 중인 GOAPI·Node 프로세스를 건드리지 않습니다.
-
-자동화에서는 다음 옵션을 사용할 수 있습니다.
+준비가 끝나면 두 프로세스를 실행합니다 (systemd, tmux, PM2 중 선호하는 방식 사용):
 
 ```bash
-./bin/nubo update --plain --json
-./bin/nubo download --yes --plain
-./bin/nubo download --yes --json
+NUBO_ENV_FILE=.env.goapi ./bin/goapi   # 백엔드 API (127.0.0.1:3006)
+npm start                              # Nuxt 4 SSR 웹 (포트 3000)
 ```
 
-## CLI 디자인과 접근성
+> **저사양 가상서버(1~2GB RAM)를 쓰시나요?** 서버에서 직접 `npm run build`를 돌리지 않고, 내 PC에서 빌드한 `.output`만 `rsync`로 무중단 배포하는 **[로컬 빌드 원격 배포 스크립트(`scripts/deploy-frontend.sh`)](docs/GETTING_STARTED.md#저사양-서버를-위한-로컬-빌드-원격-배포)**도 기본 제공됩니다.
 
-TTY에서는 Bubble Tea 기반의 warm-tone 진행 화면을 사용합니다. 파이프·CI에서는 자동으로 평문 출력으로
-전환하며 `NO_COLOR`, `--plain`, `--json`을 지원합니다. Ctrl+C로 취소하면 검증 중인 임시 파일만 정리하고
-기존 runtime은 유지합니다.
+---
 
-자세한 계약은 [NUBO CLI 문서](./docs/NUBO_CLI.md)를 참고하세요.
+## 📚 문서 가이드
 
-## NUBO Market
+필요한 주제에 맞춰 아래 가이드를 바로 확인하세요.
 
-Market은 완성된 Web bundle이 아니라 검토 가능한 스킨 소스를 배포합니다. v1.3 CLI는 공개 package를
-검색·설치하고, 로컬 스킨을 Market 계약에 맞춰 검증·패키징합니다. 인증·게시 흐름은 v1.4에서 활성화합니다.
+| 문서 | 대상 및 내용 |
+| :--- | :--- |
+| **[설치 · 운영 · 배포 가이드](docs/GETTING_STARTED.md)** | PHP 호스팅에서 VPS로 넘어오는 분들을 위한 서버 준비, `./bin/nubo setup`, Nginx 설정, systemd/tmux 운영, 로컬 빌드 원격 배포 |
+| **[스킨 구조 & 내 사이트 맞춤 개조 가이드](docs/SKIN_CUSTOMIZATION.md)** | 그누보드 `skin/`과 비교해 이해하는 NUBO 스킨 구조, 새 스킨 만들기 5단계, 관리자 적용, AI 코딩 도구로 스킨 만드는 팁 |
+| **[커스터마이징한 사이트에 NUBO 업데이트 반영하기](docs/UPDATING_CUSTOM_SITE.md)** | `git clone` 후 사이트에 맞게 수정해 쓰다가 NUBO 새 버전이 나왔을 때, 내 변경 사항을 잃지 않고 업데이트하는 Git 실전 절차 |
+| **[AI 글쓰기 코치 & 사내망 게이트웨이 설정](docs/AI_GUIDE.md)** | OpenAI·OpenRouter·Gemini·Ollama·사내망(커스텀 헤더/사설 SSL) 연결, 월별 예산 캡과 포인트 순환 경제 운영 팁 |
+| **[NUBO CLI (`./bin/nubo`) 레퍼런스](docs/NUBO_CLI.md)** | `setup`, `doctor`, `download`, `update` 명령어와 비대화형(`--json`) 자동화 옵션 상세 |
+| **[v2.0.0 릴리즈 노트](docs/releases/v2.0.0.md)** | v2.0.0의 전체 변경 사항과 v1.x 업그레이드 안내 |
+| **[운영·보안 심화 문서](docs/)** | [Nginx 실제 IP 전달](docs/NGINX_CLIENT_IP.md) · [보안·방문 로그](docs/SECURITY_LOGS.md) · [법적 고지·개인정보](docs/LEGAL_POLICIES.md) · [의존성 정책](docs/DEPENDENCY_UPDATES.md) |
 
-```text
-./bin/nubo search gallery
-./bin/nubo info skins/nubo-advance-gallery
-./bin/nubo install skins/nubo-advance-gallery
-./bin/nubo install skins/nubo-advance-gallery --dry-run
-./bin/nubo validate skins/my-gallery
-./bin/nubo pack skins/my-gallery
-```
+---
 
-설치는 Market SHA-256, manifest, 압축 경로와 파일별 영수증을 검증합니다. 기존 Market 설치는 로컬 변경이
-없을 때만 새 버전으로 원자적으로 교체하며, 직접 만든 폴더나 수정된 스킨은 덮어쓰지 않습니다. CLI는
-설치 뒤 Nuxt build와 Web 프로세스 재시작을 자동 실행하지 않습니다.
+## 커뮤니티 & 라이선스
 
-설치한 스킨을 사이트에 반영할 때는 같은 checkout에서 Web을 검증·빌드한 뒤 운영자가 사용하는 tmux나
-PM2 방식으로 Web 프로세스를 다시 시작합니다.
-
-```bash
-npm install
-npm run typecheck
-npm run build
-```
-
-현재 CLI는 스킨 삭제, Git 변경, Web 빌드와 프로세스 재시작을 대신하지 않습니다. 사용하지 않는 스킨은
-먼저 관리자 화면에서 다른 스킨으로 전환하고 Git 상태와 백업을 확인한 뒤 소스 폴더를 직접 정리하세요.
-
-`validate`는 `skin.json`, 지원 Vue entry, 이미지와 파일 수·크기·경로 한계를 실제 Market 계약으로
-검사합니다. `pack`은 같은 검증을 통과한 소스만 재현 가능한 tar.gz로 만들며 업로드나 publish는 하지
-않습니다.
-
-현재 스킨은 `app/skins`에서 직접 개발할 수 있습니다. 스킨끼리 다른 스킨 폴더를 import하지 않으며 공유
-경계는 provider, 타입과 `app/components`의 플랫폼 UI입니다.
-
-```bash
-cp -a app/skins/nubo-basic-layout app/skins/my-site-layout
-npm run typecheck
-npm run build
-```
-
-## 개발
-
-Frontend 개발:
-
-```bash
-npm install
-npm run dev
-```
-
-검증:
-
-```bash
-npm test
-npm run lint
-npm run typecheck
-npm run build
-(cd tools/nubo && go test ./... && go vet ./...)
-```
-
-GOAPI를 수정할 때는 형제 경로에 [GOAPI 저장소](https://github.com/sirini/goapi)를 clone합니다. 공식 Linux
-runtime은 반드시 GOAPI의 `./scripts/build-ubuntu22.sh`를 통해 빌드합니다.
-
-## 기본 포트와 상태 확인
-
-| 구성 | 기본 포트 | 역할 |
-| --- | ---: | --- |
-| Nuxt/Nitro | `3000` | SSR, 브라우저 API 중계, 인증 쿠키 |
-| GOAPI | `3006` | DB, 회원·게시물·메일·파일 처리 |
-
-```bash
-curl -fsS http://127.0.0.1:3000/ready
-curl -fsS http://127.0.0.1:3006/health
-```
-
-## 관련 문서와 프로젝트
-
-- [환경 변수 예시](./env.sample)
-- [API contract v1](./docs/API_CONTRACT_V1.md)
-- [NUBO Market](https://nubohub.org/market/)
-- [GOAPI](https://github.com/sirini/goapi)
-- [Sensta Android](https://github.com/sirini/sensta)
-
-## 라이선스
-
-MIT License
+- 공식 사이트 & 쇼케이스: [https://nubohub.org](https://nubohub.org)
+- 백엔드 저장소 (일반 운영자는 직접 clone 불필요): [https://github.com/sirini/goapi](https://github.com/sirini/goapi)
+- 라이선스: [MIT License](LICENSE)

@@ -45,15 +45,14 @@
 ## 새 사이트 준비
 
 ```bash
-cp env.sample .env
-chmod 0600 .env
+./bin/nubo setup --non-interactive --dry-run --json ...
+./bin/nubo setup --non-interactive --json ...
 ```
 
-운영자가 제공한 DB·사이트·관리자·JWT 값을 `.env`에 설정한다. 새 DB의 최초 스키마와 관리자 준비에만
-다음을 실행한다.
+또는 `env.sample`을 복사해 `chmod 0600 .env`로 권한을 제한한 뒤 운영자가 제공한 DB·사이트·관리자·JWT 값을 채운다. 새 DB의 최초 스키마와 관리자 준비에만 다음을 실행한다.
 
 ```bash
-./bin/goapi install
+NUBO_ENV_FILE=.env.goapi ./bin/goapi install
 ```
 
 기존 사이트에서는 릴리스가 migration 필요를 명시하고 외부 백업이 확인된 경우에만 같은 명령을 실행한다.
@@ -83,11 +82,9 @@ npm start
 ## 검증
 
 ```bash
-test -x bin/goapi
-test -f lib/libvips-cpp.so.8.18.3
-test -f .nubo/runtime.json
-curl -fsS http://127.0.0.1:3000/ready
-curl -fsS http://127.0.0.1:3006/health
+./bin/nubo doctor --live --json
+curl -fsS http://127.0.0.1:3006/nuboapi/ready
+curl -fsS http://127.0.0.1:3000/health
 ```
 
 Nginx와 TLS 설정은 운영자 책임이다. AI는 별도 승인이 없으면 `/etc/nginx`를 수정하거나 reload하지 않는다.
