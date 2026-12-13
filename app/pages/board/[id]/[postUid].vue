@@ -18,6 +18,10 @@ const board = useBoardStore()
 const comment = useCommentStore()
 const editor = useEditorStore()
 
+definePageMeta({
+  validate: (route) => /^\d+$/.test(String(route.params.postUid || "")),
+})
+
 editor.resetForm()
 
 const boardId = computed(() => route.params.id as string)

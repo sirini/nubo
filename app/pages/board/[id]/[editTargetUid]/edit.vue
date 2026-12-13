@@ -1,0 +1,72 @@
+<template>
+  <ClientOnly>
+    <component :is="selectedSkin" v-if="ready" />
+    <div v-else class="mx-auto max-w-4xl space-y-4 px-4 py-10 sm:px-6">
+      <div class="h-8 w-48 animate-pulse rounded-md bg-muted"></div>
+      <div class="h-11 w-full animate-pulse rounded-md bg-muted"></div>
+      <div class="h-72 w-full animate-pulse rounded-xl bg-muted"></div>
+    </div>
+    <template #fallback>
+      <div class="mx-auto max-w-4xl space-y-4 px-4 py-10 sm:px-6">
+        <div class="h-8 w-48 animate-pulse rounded-md bg-muted"></div>
+        <div class="h-11 w-full animate-pulse rounded-md bg-muted"></div>
+        <div class="h-72 w-full animate-pulse rounded-xl bg-muted"></div>
+      </div>
+    </template>
+  </ClientOnly>
+</template>
+
+<script setup lang="ts">
+import { nuboEditorKey } from "~/providers/contexts/editor"
+import { nuboWriteKey } from "~/providers/contexts/write"
+import { useEditorProvider } from "~/providers/editor"
+import { useWriteProvider } from "~/providers/write"
+import { BOARD, BOARD_PREFIX } from "~/types/board"
+
+definePageMeta({
+  middleware: "auth" as never,
+  validate: (route) => /^\d+$/.test(String(route.params.editTargetUid || "")),
+})
+
+const route = useRoute()
+const edit = useEditorStore()
+const trade = useTradeStore()
+const auth = useAuthStore()
+const boardId = computed(() => String(route.params.id || ""))
+const targetPostUid = computed(() => parseInt(String(route.params.editTargetUid || "0"), 10))
+const ready = ref(false)
+
+const selectedSkin = computed(() => {
+  const skinName = edit.config.skinKey || "nubo-minimal-board"
+  const boardType = BOARD_PREFIX[edit.config.type]
+  return resolveSkinComponent(skinName, `${boardType}Modify`, "DefaultModify")
+})
+
+onMounted(async () => {
+  edit.resetForm()
+  trade.resetForm()
+  edit.postUid = targetPostUid.value
+
+  await edit.loadBoardConfig(boardId.value)
+
+  if (auth.isLoggedIn) {
+    await edit.loadPost()
+    if (edit.config.type === BOARD.TRADE) {
+      const response = await trade.loadPost(edit.config.uid, edit.postUid)
+      if (response.success && response.result) Object.assign(trade.form, response.result.trade)
+    }
+    await edit.loadInsertedImages()
+  }
+
+  ready.value = true
+})
+
+watch(() => edit.tag, edit.searchTags)
+watch(() => edit.title, edit.searchTitles)
+onBeforeUnmount(() => {
+  if (import.meta.client) edit.resetForm()
+})
+
+provide(nuboWriteKey, useWriteProvider())
+provide(nuboEditorKey, useEditorProvider())
+</script>
