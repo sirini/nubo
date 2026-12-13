@@ -16,8 +16,10 @@
   - **Phase 3 — 살아있는 커뮤니티 보상·소통 루프**:
     - GOAPI: 일반 회원 Lv.1~8 자동 등업 엔진(Lv.9 관리자 승격 원천 차단), 커뮤니티 업적 5종 추가(`first-photo`, `active-writer-10`, `kind-commenter-10`, `beloved-post`, `helpful-neighbor`), `GET /auth/user/points` 포인트 내역·성장 진행도 API, 댓글 `@멘션` 알림, `POST /comment/helpful` '도움됐어요' 감사 보상.
     - NUBO: 프로필 `UserPointProgressCard.vue`(레벨 진행 바 + 포인트 적립/소모 내역), `CommentNode.vue` '도움됐어요' 감사 버튼.
-  - **Phase 4 — 실전 관리자 운영 정책 (`/admin/system`)**:
-    - GOAPI/NUBO: 재빌드 없이 DB 런타임으로 관리하는 커뮤니티 운영 정책(사이트명·소개, 금지어 필터, 글/댓글 도배 방지 쿨다운, 자동 등업 포인트 기준, 감사 보상 포인트) 및 v2.0.0 버전 정리.
+  - **Phase 4 — 실전 관리자 운영 정책 (`/admin/system`) + 프론트/백엔드 의존성 최신화 & GOAPI 성능 최적화**:
+    - GOAPI/NUBO: 재빌드 없이 DB 런타임으로 관리하는 커뮤니티 운영 정책(사이트명·소개, 금지어 필터, 글/댓글 도배 방지 쿨다운, 자동 등업 포인트 기준, 감사 보상 포인트) 및 v2.0.0 릴리즈 발행(`https://github.com/sirini/nubo/releases/tag/v2.0.0`).
+    - NUBO 프론트엔드: `Vite 8.4.2`·`Nuxt 4.7.1`·`Tiptap 3.35.2`·`Reka UI 2.12.0`·`Pinia 4.1`·`VueUse 15.1` 최신화(빌드 15.1s), 글쓰기/글수정 새로고침 404 수정, 관리자 AI 전원 Switch 추가.
+    - GOAPI 백엔드(`01dd847`): Fiber `v3.7.0`·MySQL `v1.11.0`·OpenAI `v3.111.0`·`goccy/go-json` 도입, Brotli/Gzip 압축·Graceful Shutdown, MySQL `interpolateParams=true`, 홈 피드 N+1(141→6 병렬 배치)·첨부 이미지 `LEFT JOIN`(3N+1→1)·태그 `JOIN`(N+1→1), 게시글 보기/목록 병렬 조회, `site_setting` 인메모리 캐시, 정규식/Bluemonday 싱글턴화(`go test -race` 통과).
 
 - **다국어(i18n) 아키텍처·한국어/영어 전면 적용 및 공용 Tiptap 에디터 개편 (2026-12-12)**:
   - `user.locale` DB 마이그레이션·양방향 동기화, 한/영 언어팩 전면 적용, Sticky Tiptap 에디터·버블바·표·이미지·Shiki 코드·YouTube 임베드 구축, 원격 배포 스크립트(`scripts/deploy-frontend.sh`, `goapi/scripts/deploy-goapi.sh`) 완성.
