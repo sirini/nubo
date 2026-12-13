@@ -18,18 +18,21 @@ describe("reaction picker", () => {
       props: { state: structuredClone(REACTION_STATE), disabled: false },
       attachTo: document.body,
     })
+    try {
+      await wrapper.get("button.trigger").trigger("click")
+      await vi.waitFor(() =>
+        expect(document.querySelector('[role="group"][aria-label="리액션 선택"]')).not.toBeNull(),
+      )
+      expect(navigateToMock).not.toHaveBeenCalled()
 
-    await wrapper.get("button.trigger").trigger("click")
-    await nextTick()
-    expect(document.querySelector('[role="group"][aria-label="리액션 선택"]')).not.toBeNull()
-    expect(navigateToMock).not.toHaveBeenCalled()
-
-    const choice = document.querySelector<HTMLButtonElement>('button[aria-label^="최고 선택"]')
-    expect(choice).not.toBeNull()
-    choice?.click()
-    await nextTick()
-    expect(wrapper.emitted("select")?.[0]).toEqual(["best"])
-    wrapper.unmount()
+      const choice = document.querySelector<HTMLButtonElement>('button[aria-label^="최고 선택"]')
+      expect(choice).not.toBeNull()
+      choice?.click()
+      await nextTick()
+      expect(wrapper.emitted("select")?.[0]).toEqual(["best"])
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it("offers the extended reaction kinds", async () => {
