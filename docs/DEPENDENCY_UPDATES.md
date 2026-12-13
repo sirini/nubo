@@ -1,3 +1,16 @@
+# 의존성 검토 — 2026-12-13 (Vite 8 & Nuxt 4.7 최신화)
+
+## 2026-12-13 적용 범위
+
+로컬 PC에서 빌드한 `.output`을 `scripts/deploy-frontend.sh`로 원격 배포하는 체제가 정착되어, 구형 2 CPU/2GB QEMU 실서버 빌드 정지 때문에 유지하던 `rolldown-vite@7.3.1` 우회를 제거하고 주요 프론트엔드 라이브러리를 최신화했다.
+
+- **빌드/코어**: `vite` 공식 **8.4.2** 전환(`rolldown-vite` override 제거), `nuxt` 4.6.4 → **4.7.1**(Nitro 2.14.0), `vue` 3.5.45 → **3.5.47**, `vue-router` 5.4.0 → **5.7.1**, `@unhead/vue` 3.4.3 → **3.5.5**.
+- **Nuxt 모듈**: `@nuxt/fonts` 0.11.4 → **1.2.2**, `@nuxt/icon` 1.15.0 → **2.6.5**, `@nuxt/scripts` 1.3.12 → **1.3.15**, `@nuxtjs/color-mode` 3.5.2 → **4.2.0**, `@pinia/nuxt` 0.11.2 → **1.0.3**, `pinia` 3.0.3 → **4.1.0**, `@vueuse/core`·`@vueuse/nuxt` 14.3.0 → **15.1.0**.
+- **에디터/UI/도구**: `@tiptap/*` 31종 3.33.0 → **3.35.2**, `reka-ui` 2.11.0 → **2.12.0**, `shiki`·`@shikijs/*` 4.6.0 → **4.6.1**, `lucide-vue-next` 0.525.0 → **1.0.0**, `isomorphic-dompurify` 4.7.0 → **4.10.0**, `tailwind-merge` 3.7.0 → **3.7.3**, `vue-sonner` 2.0.9 → **2.1.0**, `sass-embedded` 1.108.1 → **1.109.0**, `eslint` 10.14.0 → **10.17.0**, `@vue/test-utils` 2.5.1 → **2.6.0**, `vue-tsc` 3.3.14 → **3.4.1**.
+- **검증**: `npm run lint`(오류 0), `npm run typecheck`, `npx vitest run`(54개 파일 · 181개 테스트 전부 통과), `npm run build`(Vite 8.4.2 프로덕션 빌드 **15.1s**).
+
+---
+
 # 의존성 검토 — 2026-11-09
 
 ## 적용 범위
