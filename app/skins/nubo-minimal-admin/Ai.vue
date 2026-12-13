@@ -14,6 +14,13 @@
       <span>{{ t("common.loading") }}</span>
     </div>
 
+    <div
+      v-else-if="loadError"
+      class="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-xs text-destructive"
+    >
+      {{ t("admin.aiLoadFailed", { error: loadError }) }}
+    </div>
+
     <template v-else-if="usage">
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-xl border border-border/80 bg-card p-4">
@@ -56,16 +63,60 @@
       </div>
 
       <form class="space-y-6" @submit.prevent="saveSettings">
-        <!-- Provider, Endpoint, Model & Effort -->
-        <div class="space-y-4 rounded-xl border border-border/80 bg-card p-5">
-          <div class="flex items-start justify-between gap-4">
-            <div class="space-y-1">
-              <p class="text-sm font-medium text-foreground">{{ t("admin.aiEnableLabel") }}</p>
-              <p class="text-xs text-muted-foreground">{{ t("admin.aiEnableHint") }}</p>
+        <!-- Master Power ON/OFF Card -->
+        <div
+          class="rounded-xl border-2 p-5 transition-colors"
+          :class="
+            form.enabled
+              ? 'border-emerald-500/45 bg-emerald-500/5'
+              : 'border-border/80 bg-card'
+          "
+        >
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="text-sm font-semibold text-foreground">{{ t("admin.aiEnableLabel") }}</p>
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                  :class="
+                    form.enabled
+                      ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950'
+                      : 'bg-muted text-muted-foreground'
+                  "
+                >
+                  <span
+                    class="size-1.5 rounded-full"
+                    :class="form.enabled ? 'bg-white dark:bg-zinc-950' : 'bg-muted-foreground/60'"
+                  ></span>
+                  {{ form.enabled ? t("admin.aiStatusOnBadge") : t("admin.aiStatusOffBadge") }}
+                </span>
+              </div>
+              <p class="text-xs leading-relaxed text-muted-foreground">
+                {{ form.enabled ? t("admin.aiStatusOnNotice") : t("admin.aiStatusOffNotice") }}
+              </p>
             </div>
-            <Switch :model-value="form.enabled" @update:model-value="form.enabled = Boolean($event)" />
+
+            <div class="flex items-center gap-3">
+              <Switch
+                v-model="form.enabled"
+                :aria-label="t('admin.aiEnableLabel')"
+              />
+            </div>
           </div>
 
+          <div
+            v-if="hasUnsavedChanges"
+            class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2 text-xs text-foreground"
+          >
+            <span>{{ t("admin.aiUnsavedNotice") }}</span>
+            <Button type="submit" size="sm" class="h-7 cursor-pointer px-3 text-xs" :disabled="isSaving">
+              {{ t("admin.aiSaveNow") }}
+            </Button>
+          </div>
+        </div>
+
+        <!-- Provider, Endpoint, Model & Effort -->
+        <div class="space-y-4 rounded-xl border border-border/80 bg-card p-5">
           <div
             class="rounded-lg border px-3.5 py-2.5 text-xs"
             :class="
@@ -201,14 +252,26 @@
 
             <div class="flex items-start justify-between gap-4 rounded-lg border border-amber-500/25 bg-amber-500/5 p-3.5">
               <div class="space-y-0.5">
-                <p class="text-xs font-medium text-foreground">{{ t("admin.aiInsecureTlsLabel") }}</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="text-xs font-medium text-foreground">{{ t("admin.aiInsecureTlsLabel") }}</p>
+                  <span
+                    class="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                    :class="
+                      form.insecureSkipVerify
+                        ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                        : 'bg-muted text-muted-foreground'
+                    "
+                  >
+                    {{ form.insecureSkipVerify ? t("admin.aiTlsStatusAllowed") : t("admin.aiTlsStatusStrict") }}
+                  </span>
+                </div>
                 <p class="text-[11px] leading-relaxed text-muted-foreground">
                   {{ t("admin.aiInsecureTlsHint") }}
                 </p>
               </div>
               <Switch
-                :model-value="form.insecureSkipVerify"
-                @update:model-value="form.insecureSkipVerify = Boolean($event)"
+                v-model="form.insecureSkipVerify"
+                :aria-label="t('admin.aiInsecureTlsLabel')"
               />
             </div>
           </div>
@@ -345,9 +408,11 @@ const { getAdminAiSettings, updateAdminAiSettings, testAdminAiConnection } = use
 const isLoading = ref(true)
 const isSaving = ref(false)
 const isTesting = ref(false)
+const loadError = ref("")
 const apiKeyConfigured = ref(false)
 const usage = ref<AiMonthlyUsageSummary | null>(null)
 const testResult = ref<AdminAiTestResult | null>(null)
+const savedSnapshot = ref("")
 
 const form = reactive<AdminAiSettingsUpdateParam>({
   enabled: false,
@@ -413,6 +478,10 @@ const buildPayload = (): AdminAiSettingsUpdateParam => ({
   pointCosts: { ...form.pointCosts },
 })
 
+const hasUnsavedChanges = computed(
+  () => savedSnapshot.value !== "" && JSON.stringify(buildPayload()) !== savedSnapshot.value,
+)
+
 const applyResult = (
   config: AdminAiSettingsUpdateParam & { apiKeyConfigured: boolean },
   monthly: AiMonthlyUsageSummary,
@@ -435,6 +504,7 @@ const applyResult = (
   form.reactionRewardPoint = config.reactionRewardPoint
   form.reactionDailyLimit = config.reactionDailyLimit
   usage.value = monthly
+  savedSnapshot.value = JSON.stringify(buildPayload())
 }
 
 onMounted(async () => {
@@ -442,7 +512,11 @@ onMounted(async () => {
     const resp = await getAdminAiSettings()
     if (resp.success) {
       applyResult(resp.result.config, resp.result.monthlyUsage)
+    } else {
+      loadError.value = resp.error || "Unknown error"
     }
+  } catch (err) {
+    loadError.value = err instanceof Error ? err.message : String(err)
   } finally {
     isLoading.value = false
   }
