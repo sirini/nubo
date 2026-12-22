@@ -28,10 +28,6 @@ func prepareInstallEnvironment(options installOptions) (map[string]string, []byt
 	if err != nil {
 		return nil, nil, false, err
 	}
-	syncSecret, err := randomSecret()
-	if err != nil {
-		return nil, nil, false, err
-	}
 	replacements := map[string]string{
 		"GOAPI_BASE":             options.goapiPath,
 		"GOAPI_HOST":             "127.0.0.1",
@@ -39,7 +35,6 @@ func prepareInstallEnvironment(options installOptions) (map[string]string, []byt
 		"GOAPI_DOMAIN":           "https://" + options.domain,
 		"NUBO_UPLOAD_DIR":        options.uploadDir,
 		"JWT_SECRET_KEY":         jwtSecret,
-		"SYNC_SECRET_KEY":        syncSecret,
 		"NITRO_HOST":             "127.0.0.1",
 		"NITRO_PORT":             strconv.Itoa(options.webPort),
 		"NUXT_API_BASE_INTERNAL": "http://127.0.0.1:" + strconv.Itoa(options.goapiPort) + "/" + options.goapiPath,

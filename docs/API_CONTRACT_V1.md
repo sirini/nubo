@@ -19,7 +19,7 @@
 - Nitro는 시작할 때 GOAPI `/version`을 2초 제한으로 한 번 확인한다. contract 불일치나 아직 준비되지 않은
   GOAPI는 비밀값 없는 구조화 경고로 남기되 Web 기동을 막지 않으며, 지속 상태는 `/ready`와 `/version`이 판단한다.
 - OAuth request/callback 6개, Android Google OAuth·토큰 갱신, Android 푸시 디바이스 등록·해제, RSS,
-  `/sync`, `/board/tag/recent`, `/home/nubo`는 GOAPI 직접 노출 또는 현재 UI 비사용 경로다.
+  `/board/tag/recent`, `/home/nubo`는 GOAPI 직접 노출 또는 현재 UI 비사용 경로다.
 
 ## 공통 JSON 응답
 
@@ -117,7 +117,6 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 | 알림 | JWT | `GET /home/noti/load`; `PATCH /home/noti/checked`, `/home/noti/checked/:notiUid` |
 | 거래 공개 | Public | `GET /trade/{list,view}` |
 | 거래 보호 | JWT | `GET /trade/load`; `PATCH /trade/{modify,status}`; `POST /trade/write` |
-| 동기화 | Secret · Direct | `GET /sync` (`SYNC_SECRET_KEY`) |
 
 ## 내 작품 스튜디오
 

@@ -18,27 +18,26 @@ import (
 )
 
 type setupConfig struct {
-	SiteTitle    string `json:"siteTitle"`
-	Domain       string `json:"domain"`
-	DefaultLang  string `json:"defaultLang"`
-	AdminEmail   string `json:"adminEmail"`
-	AdminPass    string `json:"-"`
-	DBHost       string `json:"dbHost"`
-	DBPort       string `json:"dbPort"`
-	DBName       string `json:"dbName"`
-	DBUser       string `json:"dbUser"`
-	DBPass       string `json:"-"`
-	DBPrefix     string `json:"dbPrefix"`
-	AIMode       string `json:"aiMode"` // off | openai | compatible
-	AIKey              string `json:"-"`
-	AIBaseURL          string `json:"aiBaseUrl"`
-	AIModel            string `json:"aiModel"`
-	AIBudgetUSD        string `json:"aiBudgetUsd"`
-	AIEffort           string `json:"aiEffort"`
-	AICustomHeaders    string `json:"aiCustomHeaders"`
-	AIInsecureTLS      bool   `json:"aiInsecureTls"`
-	JWTSecret          string `json:"-"`
-	SyncSecret   string `json:"-"`
+	SiteTitle       string `json:"siteTitle"`
+	Domain          string `json:"domain"`
+	DefaultLang     string `json:"defaultLang"`
+	AdminEmail      string `json:"adminEmail"`
+	AdminPass       string `json:"-"`
+	DBHost          string `json:"dbHost"`
+	DBPort          string `json:"dbPort"`
+	DBName          string `json:"dbName"`
+	DBUser          string `json:"dbUser"`
+	DBPass          string `json:"-"`
+	DBPrefix        string `json:"dbPrefix"`
+	AIMode          string `json:"aiMode"` // off | openai | compatible
+	AIKey           string `json:"-"`
+	AIBaseURL       string `json:"aiBaseUrl"`
+	AIModel         string `json:"aiModel"`
+	AIBudgetUSD     string `json:"aiBudgetUsd"`
+	AIEffort        string `json:"aiEffort"`
+	AICustomHeaders string `json:"aiCustomHeaders"`
+	AIInsecureTLS   bool   `json:"aiInsecureTls"`
+	JWTSecret       string `json:"-"`
 }
 
 type setupResult struct {
@@ -167,7 +166,6 @@ ADMIN_ID=%s
 ADMIN_PW=%s
 
 JWT_SECRET_KEY=%s
-SYNC_SECRET_KEY=%s
 JWT_ACCESS_HOURS=2
 JWT_REFRESH_DAYS=30
 
@@ -198,7 +196,7 @@ AI_REACTION_DAILY_LIMIT=10
 OPENAI_IMAGE_DESCRIPTION_ENABLED=false
 OPENAI_IMAGE_DESCRIPTION_MODEL=%s
 `, domain, cfg.SiteTitle, cfg.DBHost, cfg.DBPort, cfg.DBUser, cfg.DBPass, cfg.DBName, cfg.DBPrefix,
-		cfg.AdminEmail, cfg.AdminPass, cfg.JWTSecret, cfg.SyncSecret,
+		cfg.AdminEmail, cfg.AdminPass, cfg.JWTSecret,
 		provider, apiKey, baseURL, strings.TrimSpace(cfg.AICustomHeaders), insecureTLS, aiEnabled, model, strings.TrimSpace(cfg.AIEffort), budget, model)
 }
 
@@ -212,13 +210,6 @@ func applySetupConfig(root string, cfg setupConfig, dryRun, force bool) (setupRe
 			return setupResult{}, err
 		}
 		cfg.JWTSecret = secret
-	}
-	if cfg.SyncSecret == "" {
-		secret, err := generateHexSecret(32)
-		if err != nil {
-			return setupResult{}, err
-		}
-		cfg.SyncSecret = secret
 	}
 
 	webEnvPath := filepath.Join(root, ".env")
@@ -671,20 +662,20 @@ func (c *cli) runSetup(args []string) int {
 		cfg = picked
 	} else {
 		cfg = setupConfig{
-			SiteTitle:   opts.title,
-			Domain:      opts.domain,
-			DefaultLang: opts.lang,
-			AdminEmail:  opts.adminEmail,
-			AdminPass:   opts.adminPass,
-			DBHost:      opts.dbHost,
-			DBPort:      opts.dbPort,
-			DBName:      opts.dbName,
-			DBUser:      opts.dbUser,
-			DBPass:      opts.dbPass,
-			DBPrefix:    opts.dbPrefix,
-			AIMode:      opts.aiMode,
-			AIKey:       opts.aiKey,
-			AIBaseURL:   opts.aiBaseURL,
+			SiteTitle:       opts.title,
+			Domain:          opts.domain,
+			DefaultLang:     opts.lang,
+			AdminEmail:      opts.adminEmail,
+			AdminPass:       opts.adminPass,
+			DBHost:          opts.dbHost,
+			DBPort:          opts.dbPort,
+			DBName:          opts.dbName,
+			DBUser:          opts.dbUser,
+			DBPass:          opts.dbPass,
+			DBPrefix:        opts.dbPrefix,
+			AIMode:          opts.aiMode,
+			AIKey:           opts.aiKey,
+			AIBaseURL:       opts.aiBaseURL,
 			AIModel:         opts.aiModel,
 			AIBudgetUSD:     opts.aiBudgetUSD,
 			AIEffort:        opts.aiEffort,

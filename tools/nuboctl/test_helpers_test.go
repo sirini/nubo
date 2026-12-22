@@ -116,7 +116,7 @@ func createInstallTestReleaseVersion(t *testing.T, releaseDir, version string) {
 		"share/env.sample": strings.Join([]string{
 			"GOAPI_VERSION=" + version, "NUXT_PUBLIC_VERSION=" + version,
 			"GOAPI_BASE=goapi", "GOAPI_HOST=127.0.0.1", "GOAPI_PORT=3006", "GOAPI_DOMAIN=http://localhost", "GOAPI_TITLE=NUBO",
-			"NUBO_UPLOAD_DIR=./upload", "JWT_SECRET_KEY=#jwtsecret#", "SYNC_SECRET_KEY=#syncsecret#",
+			"NUBO_UPLOAD_DIR=./upload", "JWT_SECRET_KEY=#jwtsecret#",
 			"DB_HOST=#dbhost#", "DB_USER=#dbuser#", "DB_PASS=#dbpass#", "DB_NAME=#dbname#",
 			"DB_TABLE_PREFIX=#dbprefix#", "DB_PORT=#dbport#", "DB_UNIX_SOCKET=#dbsock#", "DB_MAX_IDLE=#dbmaxidle#", "DB_MAX_OPEN=#dbmaxopen#",
 			"ADMIN_ID=#adminid#", "ADMIN_PW=#adminpw#",

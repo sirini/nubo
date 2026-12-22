@@ -73,7 +73,7 @@ func checkEnvironment(options options, required bool) ([]checkResult, map[string
 	}
 	requiredKeys := []string{
 		"GOAPI_PORT", "GOAPI_DOMAIN", "DB_HOST", "DB_USER", "DB_PASS", "DB_NAME",
-		"JWT_SECRET_KEY", "SYNC_SECRET_KEY", "NITRO_PORT", "NUXT_API_BASE_INTERNAL",
+		"JWT_SECRET_KEY", "NITRO_PORT", "NUXT_API_BASE_INTERNAL",
 	}
 	missing := make([]string, 0)
 	for _, key := range requiredKeys {

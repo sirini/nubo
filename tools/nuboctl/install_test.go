@@ -29,7 +29,7 @@ func TestInstallCreatesFilesAndIsIdempotent(t *testing.T) {
 			t.Fatalf("환경 파일에 %q가 없습니다", expected)
 		}
 	}
-	if strings.Contains(text, "JWT_SECRET_KEY=#jwtsecret#") || strings.Contains(text, "SYNC_SECRET_KEY=#syncsecret#") {
+	if strings.Contains(text, "JWT_SECRET_KEY=#jwtsecret#") {
 		t.Fatal("새 환경 파일에 비밀값 placeholder가 남았습니다")
 	}
 	if info, err := os.Stat(options.envFile); err != nil || info.Mode().Perm() != 0o640 {
