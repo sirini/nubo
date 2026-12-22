@@ -19,11 +19,12 @@
                 background: `var(--block-${(index % 4) + 1})`,
                 color: `var(--block-${(index % 4) + 1}-on)`,
                 fontFamily: 'var(--font-display)',
+                fontWeight: 600,
               }"
               >{{ letter }}</span
             >
           </template>
-          <span v-else class="truncate text-lg" style="font-family: var(--font-display)">
+          <span v-else class="truncate text-lg" style="font-family: var(--font-display); font-weight: 600">
             {{ siteTitle }}
           </span>
         </NuxtLink>
@@ -44,10 +45,9 @@
             >
               {{ recoverChars(board.name) }}
               <span
+                v-if="isBoardActive(board.id)"
                 aria-hidden="true"
-                class="absolute inset-x-3 bottom-0 origin-left transition-[height]"
-                :class="isBoardActive(board.id) ? 'h-1.5' : 'h-1'"
-                :style="{ background: `var(--board-${board.id})` }"
+                class="absolute inset-x-3 bottom-0 h-1 bg-primary"
               ></span>
             </NuxtLink>
           </template>

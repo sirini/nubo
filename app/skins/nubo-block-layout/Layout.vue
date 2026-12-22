@@ -24,10 +24,10 @@ defineOptions({ name: "NuboBlockLayout" })
 const { baseURL } = useRuntimeConfig().app
 useHead({
   htmlAttrs: { "data-nubo-theme": "block" },
-  link: [{ rel: "stylesheet", href: `${baseURL}fonts/gasoek-one/font.css` }],
+  link: [{ rel: "stylesheet", href: `${baseURL}fonts/ibm-plex-sans-kr/font.css` }],
 })
 
-// 메뉴 순서대로 네 가지 색을 돌아가며 배정한다. 이 레이아웃 안의 모든 스킨은
+// 메뉴 순서대로 네 자리의 색을 돌아가며 배정한다. 이 레이아웃 안의 모든 스킨은
 // 현재 게시판의 색을 --board, 특정 게시판의 색을 --board-<id>로 읽는다.
 const boardColors = computed(() => {
   const colors: Record<string, string> = {}

@@ -1,7 +1,7 @@
 /**
- * NUBO Block — 게시판마다 색을 하나씩 갖는 블록 테마
+ * NUBO Block — 파랑과 노랑 두 색으로 쌓는 블록 테마
  *
- * 색은 NUBO 수채화 글자(N 파랑, U 초록, B 주황, O 보라)에서 가져왔다.
+ * 넓은 자리(1, 4)는 파랑, 좁은 자리(2, 3)는 노랑과 옅은 파랑을 쓴다.
  * 레이아웃이 <html data-nubo-theme="block">을 붙인 동안에만 적용된다.
  *   --block-n       면을 채우는 색
  *   --block-n-on    그 면 위의 글자색
@@ -9,7 +9,7 @@
  */
 :root[data-nubo-theme="block"] {
   --radius: 0.5rem;
-  --font-display: "Gasoek One", "Pretendard Variable", sans-serif;
+  --font-display: "IBM Plex Sans KR", "Pretendard Variable", sans-serif;
 
   --background: #e9edf2;
   --foreground: #1c2430;
@@ -17,7 +17,7 @@
   --card-foreground: #1c2430;
   --popover: #ffffff;
   --popover-foreground: #1c2430;
-  --primary: #24539f;
+  --primary: #2456b8;
   --primary-foreground: #ffffff;
   --secondary: #dfe5ec;
   --secondary-foreground: #1c2430;
@@ -27,24 +27,24 @@
   --accent-foreground: #1c2430;
   --border: #cfd7e0;
   --input: #bcc7d3;
-  --ring: #24539f;
+  --ring: #2456b8;
   --surface: #f5f7f9;
   --surface-subtle: #e6ebf0;
   --media: #c9d2dc;
   --media-foreground: #1c2430;
 
-  --block-1: #24539f;
+  --block-1: #2456b8;
   --block-1-on: #ffffff;
-  --block-1-text: #24539f;
-  --block-2: #17745f;
-  --block-2-on: #ffffff;
-  --block-2-text: #136450;
-  --block-3: #f3a33c;
-  --block-3-on: #2b1a00;
-  --block-3-text: #8a4c00;
-  --block-4: #6e429f;
+  --block-1-text: #2456b8;
+  --block-2: #ffc93c;
+  --block-2-on: #1b2540;
+  --block-2-text: #2456b8;
+  --block-3: #d3e0f7;
+  --block-3-on: #1b2540;
+  --block-3-text: #2456b8;
+  --block-4: #2456b8;
   --block-4-on: #ffffff;
-  --block-4-text: #6e429f;
+  --block-4-text: #2456b8;
 }
 
 .dark[data-nubo-theme="block"] {
@@ -71,9 +71,11 @@
   --media-foreground: #e8ecf2;
 
   --block-1-text: #9dbdf5;
-  --block-2-text: #7bd0b9;
-  --block-3-text: #f6ba6c;
-  --block-4-text: #cbabee;
+  --block-2-text: #ffd76a;
+  --block-3: #33486f;
+  --block-3-on: #e3ecfb;
+  --block-3-text: #9dbdf5;
+  --block-4-text: #9dbdf5;
 }
 
 [data-nubo-theme="block"] .nubo-kicker {
@@ -84,6 +86,6 @@
 }
 [data-nubo-theme="block"] .nubo-page-title {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }

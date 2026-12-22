@@ -30,6 +30,7 @@
         <span class="flex items-center gap-3">
           <BlockCommentCount :count="post.comment" />
           <ReactionPicker
+            :max="3"
             :state="{ reactions: post.reactions, myReaction: post.myReaction }"
             :disabled="!isLoggedIn"
             @select="(reaction) => setPostReaction(post, reaction)"

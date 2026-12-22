@@ -2,8 +2,8 @@
   <div class="min-w-0">
     <h2
       :id="id"
-      class="text-3xl leading-tight sm:text-4xl"
-      style="font-family: var(--font-display, inherit)"
+      class="text-2xl leading-tight tracking-[-0.02em] sm:text-3xl"
+      style="font-family: var(--font-display, inherit); font-weight: 600"
     >
       {{ recoverChars(config.name) }}
     </h2>

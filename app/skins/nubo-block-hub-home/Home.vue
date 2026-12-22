@@ -8,8 +8,8 @@
         <div class="flex min-w-0 flex-col justify-center px-6 py-9 sm:px-10 sm:py-12">
           <h1
             id="hub-intro-title"
-            class="max-w-[14em] text-balance text-4xl leading-[1.18] sm:text-5xl xl:text-6xl"
-            style="font-family: var(--font-display, inherit)"
+            class="max-w-[14em] text-balance text-4xl leading-[1.22] tracking-[-0.03em] sm:text-5xl"
+            style="font-family: var(--font-display, inherit); font-weight: 600"
           >
             {{ t("blockSkin.introTitle") }}
           </h1>
@@ -82,6 +82,7 @@ const copy = async () => {
 <style scoped>
 .hub-blocks > span {
   font-family: var(--font-display, inherit);
+  font-weight: 600;
   font-size: clamp(3.5rem, 11vw, 8.5rem);
   animation: hub-stack 420ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }

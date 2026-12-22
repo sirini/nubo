@@ -7,7 +7,7 @@
           class="flex items-center gap-2 bg-(--board,var(--primary)) px-5 py-3.5 text-(--board-on,var(--primary-foreground)) hover:underline sm:px-8"
         >
           <ArrowLeftIcon class="size-4" aria-hidden="true" />
-          <span class="text-xl leading-none" style="font-family: var(--font-display, inherit)">{{
+          <span class="text-xl leading-none" style="font-family: var(--font-display, inherit); font-weight: 600">{{
             recoverChars(config.name)
           }}</span>
         </NuxtLink>

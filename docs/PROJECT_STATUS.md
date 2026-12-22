@@ -6,7 +6,9 @@
 
 ## Recent completion
 
-- **블록·전시실 스킨 세트 (2026-12-23)**: 미니멀 계열과 별도로 커뮤니티용 `nubo-block-*` 5종(레이아웃, 홈, NUBO 소개 포함 홈, 게시판, 블로그)과 사진용 `nubo-exhibit-*` 3종(레이아웃, 홈, 갤러리)을 추가했다. 제목 글꼴 Gasoek One·Hahmlet(OFL)은 `public/fonts`에서 직접 제공한다. 적용은 관리자가 `/admin/skins`와 `/admin/boards`에서 선택한다.
+- **리액션 개편·블록 스킨 색 정리 (2026-12-23)**: 리액션을 20종으로 늘리고 `ReactionPicker`를 디스코드식으로 바꿨다. 빈 하트와 받은 리액션이 개수와 함께 칩으로 보이고, 칩을 누르면 바로 남기거나 취소하며, `+` 버튼에 마우스를 올리면 전체 목록이 열린다. 한 사람이 한 대상에 하나만 남기는 규칙은 그대로다. 블록 스킨은 파랑·노랑 두 색과 IBM Plex Sans KR SemiBold로 바꿨다.
+
+- **블록·전시실 스킨 세트 (2026-12-23)**: 미니멀 계열과 별도로 커뮤니티용 `nubo-block-*` 5종(레이아웃, 홈, NUBO 소개 포함 홈, 게시판, 블로그)과 사진용 `nubo-exhibit-*` 3종(레이아웃, 홈, 갤러리)을 추가했다. 제목 글꼴 IBM Plex Sans KR·Hahmlet(OFL)은 `public/fonts`에서 직접 제공한다. 적용은 관리자가 `/admin/skins`와 `/admin/boards`에서 선택한다.
 - **옛 썸네일 깨짐 수정 (2026-12-23)**: 작은 파일과 큰 파일의 이름이 다른 예전 업로드(`sensta.me` 6,112장)가 목록·검색에서 404가 되던 `getPreviewImage` 변환을 고쳤다.
 
 - **KVE-2026-4081 및 후속 보안 점검 (2026-12-22, GOAPI `34c9e9a`~HEAD, 2026-12-23 `nubohub.org`·`sensta.me` 배포 완료)**:

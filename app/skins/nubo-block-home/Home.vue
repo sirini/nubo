@@ -48,7 +48,7 @@
           id="block-feed-title"
           class="text-2xl sm:text-3xl"
           :class="isSearching ? 'sr-only' : ''"
-          style="font-family: var(--font-display, inherit)"
+          style="font-family: var(--font-display, inherit); font-weight: 600"
         >
           {{ isSearching ? t("board.postList") : t("blockSkin.latestTitle") }}
         </h2>

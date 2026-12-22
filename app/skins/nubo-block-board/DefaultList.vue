@@ -7,8 +7,8 @@
       >
         <div class="min-w-0">
           <h1
-            class="text-4xl leading-tight sm:text-6xl"
-            style="font-family: var(--font-display, inherit)"
+            class="text-4xl leading-tight tracking-[-0.02em] sm:text-5xl"
+            style="font-family: var(--font-display, inherit); font-weight: 600"
           >
             {{ recoverChars(config.name) }}
           </h1>

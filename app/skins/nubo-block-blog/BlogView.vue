@@ -17,7 +17,7 @@
           class="inline-flex items-center gap-2 hover:underline"
         >
           <ArrowLeftIcon class="size-4" aria-hidden="true" />
-          <span class="text-lg leading-none" style="font-family: var(--font-display, inherit)">{{
+          <span class="text-lg leading-none" style="font-family: var(--font-display, inherit); font-weight: 600">{{
             recoverChars(config.name)
           }}</span>
         </NuxtLink>
