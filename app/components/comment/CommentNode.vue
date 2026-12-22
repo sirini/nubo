@@ -72,7 +72,7 @@
             ></div>
             <!-- eslint-enable vue/no-v-html -->
 
-            <div class="flex items-center gap-2 pt-3">
+            <div class="flex flex-wrap items-center gap-2 pt-3">
               <CommonVTooltip :content="t('comment.replyTooltip')">
                 <Button
                   variant="outline"

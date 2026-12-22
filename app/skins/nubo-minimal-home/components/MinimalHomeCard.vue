@@ -28,6 +28,7 @@
 
         <div class="mt-3.5 flex flex-wrap items-center gap-3">
           <ReactionPicker
+            :max="3"
             :state="{ reactions: post.reactions, myReaction: post.myReaction }"
             :disabled="!isLoggedIn"
             @select="(reaction) => setPostReaction(post, reaction)"

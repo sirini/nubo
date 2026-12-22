@@ -2,7 +2,7 @@
   <span class="reaction-summary">
     <template v-if="visible.length">
       <span v-for="item in visible" :key="item" :title="t(`reaction.${item}`)">
-        <span aria-hidden="true">{{ meta[item].icon }}</span>
+        <span aria-hidden="true">{{ REACTION_ICONS[item] }}</span>
         <span class="sr-only">{{ t(`reaction.${item}`) }}</span>
         {{ state.reactions[item] }}
       </span>
@@ -12,14 +12,20 @@
 </template>
 
 <script setup lang="ts">
-import { REACTIONS, REACTION_META as meta } from "~/types/reaction"
+import { REACTIONS, REACTION_ICONS } from "~/types/reaction"
 import type { ReactionState } from "~/types/reaction"
 
 const props = defineProps<{ state: ReactionState; max?: number }>()
 const { t } = useI18n()
 const visibleCount = computed(() => props.max ?? 3)
-const visible = computed(() => REACTIONS.filter((item) => props.state.reactions[item] > 0).slice(0, visibleCount.value))
-const hidden = computed(() => REACTIONS.filter((item) => props.state.reactions[item] > 0).length - visible.value.length)
+// 자리가 좁으므로 많이 받은 종류부터 보여 준다.
+const present = computed(() =>
+  REACTIONS.filter((item) => props.state.reactions[item] > 0).sort(
+    (a, b) => props.state.reactions[b] - props.state.reactions[a],
+  ),
+)
+const visible = computed(() => present.value.slice(0, visibleCount.value))
+const hidden = computed(() => present.value.length - visible.value.length)
 </script>
 
 <style scoped>
