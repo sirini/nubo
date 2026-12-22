@@ -26,7 +26,26 @@ describe("built-in skin registry", () => {
         "nubo-minimal-trade",
       ]),
     )
-    expect(boardKeys.every((key) => key.startsWith("nubo-minimal-"))).toBe(true)
+    // 정리한 구형 계열(nubo-basic-*, nubo-advance-*)이 다시 들어오지 않게 공식 계열만 허용한다.
+    expect(boardKeys.every((key) => /^nubo-(minimal|block|exhibit)-/.test(key))).toBe(true)
+  })
+
+  it("registers the block and exhibit skin sets with their own entries", () => {
+    const { installed } = useSkins()
+    const expected = [
+      { type: "layout", key: "nubo-block-layout", entry: "Layout" },
+      { type: "home", key: "nubo-block-home", entry: "Home" },
+      { type: "home", key: "nubo-block-hub-home", entry: "Home" },
+      { type: "board", key: "nubo-block-board", entry: "DefaultList" },
+      { type: "board", key: "nubo-block-blog", entry: "BlogList" },
+      { type: "layout", key: "nubo-exhibit-layout", entry: "Layout" },
+      { type: "home", key: "nubo-exhibit-home", entry: "Home" },
+      { type: "board", key: "nubo-exhibit-gallery", entry: "GalleryList" },
+    ]
+    for (const { type, key, entry } of expected) {
+      expect(installed.value).toContainEqual(expect.objectContaining({ type, key }))
+      expect(resolveSkinComponentPath(key, entry)).toMatch(new RegExp(`/skins/${key}/${entry}\\.vue$`))
+    }
   })
 
   it("registers nubo-minimal-sensta-home as a photography community home skin", () => {

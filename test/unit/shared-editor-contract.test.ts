@@ -30,6 +30,9 @@ describe("shared NUBO editor contract", () => {
       "app/skins/nubo-minimal-blog/components/MinimalBlogEditor.vue",
       "app/skins/nubo-minimal-gallery/components/MinimalGalleryEditor.vue",
       "app/skins/nubo-minimal-trade/components/TradeEditor.vue",
+      "app/skins/nubo-block-board/components/BlockBoardEditor.vue",
+      "app/skins/nubo-block-blog/components/BlockBlogEditor.vue",
+      "app/skins/nubo-exhibit-gallery/components/ExhibitGalleryEditor.vue",
     ]
 
     for (const file of editors) {
@@ -44,6 +47,9 @@ describe("shared NUBO editor contract", () => {
       "app/skins/nubo-minimal-blog/components/MinimalBlogComments.vue",
       "app/skins/nubo-minimal-gallery/components/MinimalGalleryComments.vue",
       "app/skins/nubo-minimal-trade/components/view/ViewWriteComment.vue",
+      "app/skins/nubo-block-board/components/BlockBoardComments.vue",
+      "app/skins/nubo-block-blog/components/BlockBlogComments.vue",
+      "app/skins/nubo-exhibit-gallery/components/ExhibitGalleryComments.vue",
     ]
 
     for (const file of forms) {

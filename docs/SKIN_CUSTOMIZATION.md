@@ -26,6 +26,17 @@
 | 404 / 500 오류 | 에러 페이지 | `nubo-minimal-error` (`Error.vue`) |
 | 관리자 콘솔 | `adm/` | `nubo-minimal-admin` (`Admin.vue`, `Dashboard.vue`, `Ai.vue`, `System.vue` 등) |
 
+### 함께 제공하는 스킨 세트
+
+기본 미니멀 계열 외에 성격이 뚜렷한 두 세트가 들어 있습니다. 레이아웃이 색과 글꼴을 정하므로 **레이아웃부터 바꾸고** 나머지를 고르세요. 세트에 없는 화면(로그인, 프로필 등)은 미니멀 스킨이 새 레이아웃의 색으로 표시됩니다.
+
+| 세트 | 어울리는 곳 | 스킨 |
+| :--- | :--- | :--- |
+| **블록** | 여러 종류의 게시판을 함께 쓰는 커뮤니티 | `nubo-block-layout`, `nubo-block-home`, `nubo-block-board`, `nubo-block-blog` |
+| **전시실** | 사진 커뮤니티 | `nubo-exhibit-layout`, `nubo-exhibit-home`, `nubo-exhibit-gallery` |
+
+`nubo-block-hub-home`은 블록 홈에 NUBO 소개를 얹은 nubohub.org용 홈입니다. 블록 레이아웃은 메뉴 순서대로 게시판에 네 가지 색을 배정하고, 스킨은 이를 `--board`(현재 게시판)와 `--board-<게시판 id>` 변수로 읽습니다.
+
 ---
 
 ## 2. 스킨 폴더의 필수 구조 (`skin.json` + 엔트리 `.vue`)

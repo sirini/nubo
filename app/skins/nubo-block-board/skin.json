@@ -1,0 +1,16 @@
+{
+  "key": "nubo-block-board",
+  "name": "블록 게시판 스킨",
+  "version": "1.0.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "표 대신 사람과 대화가 먼저 보이는 일반 게시판 스킨입니다",
+  "preview": "preview.png",
+  "features": [
+    "글쓴이 중심 목록",
+    "댓글 수 강조",
+    "게시판 고유색",
+    "라이트/다크 모드"
+  ],
+  "min_nubo_version": "1.3.1"
+}

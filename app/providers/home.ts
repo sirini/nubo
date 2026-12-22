@@ -1,12 +1,14 @@
 import type { NuboHomeContext } from "./contexts/home"
 import type { HomePostItem } from "~/types/home"
+import { SEARCH, type Search } from "~/types/board"
+import type { TradeListResult } from "~/types/trade"
 import { normalizeReactionState, type Reaction } from "~/types/reaction"
 import { toast } from "vue-sonner"
 
 export const useHomeProvider = (): NuboHomeContext => {
   const home = useHomeStore()
   const auth = useAuthStore()
-  const { reaction } = useBoard()
+  const { loadInitBoardList, loadInitBoardView, reaction } = useBoard()
   const { getBoardConfig } = useEditor()
   const route = useRoute()
   const boardUids = new Map<string, number>()
@@ -80,5 +82,20 @@ export const useHomeProvider = (): NuboHomeContext => {
     },
     setPostReaction,
     getPostsById: async (id: string, limit: number) => home.getInitLatestPostsById(id, limit),
+    getPhotoExif: async (id: string, postUid: number) => {
+      const response = await loadInitBoardView({ id, postUid, latestLimit: 1, needUpdateHit: false })
+      return (response?.success && response.result?.images[0]?.exif) || null
+    },
+    getTradesById: async (id: string) => {
+      const response = await loadInitBoardList({
+        id,
+        option: SEARCH.TITLE as Search,
+        keyword: "",
+        page: 1,
+      })
+      if (!response?.success || !response.result) return {}
+      const { notices, posts } = response.result as TradeListResult
+      return Object.fromEntries([...notices, ...posts].map((item) => [item.post.uid, item.trade]))
+    },
   }
 }

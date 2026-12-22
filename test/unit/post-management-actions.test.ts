@@ -14,11 +14,14 @@ describe("built-in post management actions", () => {
     expect(action).toContain('variant="destructive"')
   })
 
-  it("provides the shared delete action across minimal board, blog, and gallery views", () => {
+  it("provides the shared delete action across board, blog, and gallery views", () => {
     for (const path of [
       "app/skins/nubo-minimal-board/DefaultView.vue",
       "app/skins/nubo-minimal-blog/BlogView.vue",
       "app/skins/nubo-minimal-gallery/components/MinimalGalleryDetails.vue",
+      "app/skins/nubo-block-board/DefaultView.vue",
+      "app/skins/nubo-block-blog/BlogView.vue",
+      "app/skins/nubo-exhibit-gallery/components/ExhibitGalleryDetails.vue",
     ]) {
       const view = source(path)
       expect(view, path).toContain("<BoardPostDeleteButton")

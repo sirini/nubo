@@ -37,7 +37,15 @@ describe("skin package isolation", () => {
         const targetSkin = importedSkin(source, match[1])
         const allowedMinimalBoardReuse =
           sourceSkin === "nubo-minimal-news-board" && targetSkin === "nubo-minimal-board"
-        if (targetSkin && targetSkin !== sourceSkin && !allowedMinimalBoardReuse) {
+        // 소개 영역만 얹는 변형 홈이므로 블록 홈을 그대로 재사용한다.
+        const allowedBlockHomeReuse =
+          sourceSkin === "nubo-block-hub-home" && targetSkin === "nubo-block-home"
+        if (
+          targetSkin &&
+          targetSkin !== sourceSkin &&
+          !allowedMinimalBoardReuse &&
+          !allowedBlockHomeReuse
+        ) {
           violations.push(`${relative(skinsRoot, source)} -> ${match[1]}`)
         }
       }

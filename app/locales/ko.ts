@@ -846,6 +846,36 @@ export const ko = {
     profileUpdateFailed: "내 프로필 정보를 업데이트하지 못했습니다: {error}",
     profileUpdateSuccess: "내 프로필 정보를 성공적으로 수정하였습니다.",
   },
+  blockSkin: {
+    mainTitle: "{title} 커뮤니티",
+    openBoard: "{name} 열기",
+    otherBoards: "다른 게시판",
+    latestTitle: "방금 올라온 이야기",
+    noTrades: "지금 올라온 물건이 없습니다.",
+    tradeFree: "무료나눔",
+    tradePrice: "{price}원",
+    tradeStatus0: "판매중",
+    tradeStatus1: "예약중",
+    tradeStatus2: "판매완료",
+    tradeStatus3: "판매중단",
+    commentCount: "댓글 {count}개",
+    introTitle: "게시판을 쌓으면 커뮤니티가 됩니다",
+    introBody:
+      "NUBO는 내 서버에 직접 설치하는 오픈소스 커뮤니티 빌더입니다. 게시판, 블로그, 사진첩, 장터를 골라 쌓으세요. 아래 화면도 모두 NUBO로 만들었습니다.",
+    introInstall: "설치 방법 보기",
+    introGithub: "GitHub에서 소스 보기",
+    introCopy: "설치 명령 복사",
+    introCopied: "복사했습니다",
+  },
+  exhibitSkin: {
+    mainTitle: "{title} 사진 전시",
+    heroLabel: "지금 걸린 사진",
+    selectedLabel: "함께 걸린 사진",
+    likes: "좋아요 {count}개",
+    camera: "카메라",
+    shooting: "촬영 정보",
+    appTitle: "휴대전화에서 바로 사진을 걸어 보세요",
+  },
 } as const
 
 export type LocaleMessagesSchema = typeof ko

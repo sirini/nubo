@@ -1,0 +1,79 @@
+/**
+ * NUBO Exhibit — 사진 전시실 테마
+ *
+ * 인화물을 비교하는 관람실처럼 색이 전혀 없는 회색 벽을 쓴다. 밝은 사진과
+ * 어두운 사진이 모두 벽에서 떨어져 보이고, 사진의 색을 왜곡하지 않는다.
+ * 유채색은 --dot(좋아요를 뜻하는 빨간 스티커) 하나뿐이다.
+ * 레이아웃이 <html data-nubo-theme="exhibit">을 붙인 동안에만 적용된다.
+ */
+:root[data-nubo-theme="exhibit"] {
+  --radius: 0.25rem;
+  --font-display: "Hahmlet", "Pretendard Variable", serif;
+  --dot: #c8102e;
+  --placard: #f7f7f7;
+  --placard-foreground: #222222;
+  --placard-muted: #595959;
+
+  --background: #cccccc;
+  --foreground: #1f1f1f;
+  --card: #dadada;
+  --card-foreground: #1f1f1f;
+  --popover: #f2f2f2;
+  --popover-foreground: #1f1f1f;
+  --primary: #262626;
+  --primary-foreground: #f5f5f5;
+  --secondary: #bebebe;
+  --secondary-foreground: #1f1f1f;
+  --muted: #c2c2c2;
+  --muted-foreground: #474747;
+  --accent: #bdbdbd;
+  --accent-foreground: #1f1f1f;
+  --border: #adadad;
+  --input: #9a9a9a;
+  --ring: #262626;
+  --surface: #d6d6d6;
+  --surface-subtle: #c2c2c2;
+  --media: #b8b8b8;
+  --media-foreground: #1f1f1f;
+}
+
+.dark[data-nubo-theme="exhibit"] {
+  --dot: #ec4a5f;
+  --placard: #454545;
+  --placard-foreground: #f2f2f2;
+  --placard-muted: #c4c4c4;
+
+  --background: #303030;
+  --foreground: #ededed;
+  --card: #3b3b3b;
+  --card-foreground: #ededed;
+  --popover: #3f3f3f;
+  --popover-foreground: #ededed;
+  --primary: #ededed;
+  --primary-foreground: #262626;
+  --secondary: #484848;
+  --secondary-foreground: #ededed;
+  --muted: #424242;
+  --muted-foreground: #bababa;
+  --accent: #4b4b4b;
+  --accent-foreground: #ededed;
+  --border: #545454;
+  --input: #686868;
+  --ring: #ededed;
+  --surface: #383838;
+  --surface-subtle: #454545;
+  --media: #3f3f3f;
+  --media-foreground: #ededed;
+}
+
+[data-nubo-theme="exhibit"] .nubo-kicker {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-nubo-theme="exhibit"] .nubo-page-title,
+[data-nubo-theme="exhibit"] .nubo-section-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}

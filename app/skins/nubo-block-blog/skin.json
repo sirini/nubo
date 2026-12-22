@@ -1,0 +1,16 @@
+{
+  "key": "nubo-block-blog",
+  "name": "블록 블로그 스킨",
+  "version": "1.0.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "큰 표지와 색면 제목으로 글의 첫인상을 살린 블로그 스킨입니다",
+  "preview": "preview.png",
+  "features": [
+    "큰 표지 글",
+    "색면 제목",
+    "읽기 진행률과 목차",
+    "라이트/다크 모드"
+  ],
+  "min_nubo_version": "1.3.1"
+}

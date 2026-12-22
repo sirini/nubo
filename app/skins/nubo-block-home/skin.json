@@ -1,0 +1,16 @@
+{
+  "key": "nubo-block-home",
+  "name": "블록 홈 스킨",
+  "version": "1.0.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "대화, 글, 사진, 장터를 저마다 다른 모양의 블록으로 쌓아 보여 주는 커뮤니티 홈입니다",
+  "preview": "preview.png",
+  "features": [
+    "게시판 종류별 블록",
+    "장터 가격 표시",
+    "전체 새 글 피드",
+    "라이트/다크 모드"
+  ],
+  "min_nubo_version": "1.3.1"
+}

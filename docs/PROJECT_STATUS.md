@@ -6,6 +6,9 @@
 
 ## Recent completion
 
+- **블록·전시실 스킨 세트 (2026-12-23)**: 미니멀 계열과 별도로 커뮤니티용 `nubo-block-*` 5종(레이아웃, 홈, NUBO 소개 포함 홈, 게시판, 블로그)과 사진용 `nubo-exhibit-*` 3종(레이아웃, 홈, 갤러리)을 추가했다. 제목 글꼴 Gasoek One·Hahmlet(OFL)은 `public/fonts`에서 직접 제공한다. 적용은 관리자가 `/admin/skins`와 `/admin/boards`에서 선택한다.
+- **옛 썸네일 깨짐 수정 (2026-12-23)**: 작은 파일과 큰 파일의 이름이 다른 예전 업로드(`sensta.me` 6,112장)가 목록·검색에서 404가 되던 `getPreviewImage` 변환을 고쳤다.
+
 - **KVE-2026-4081 및 후속 보안 점검 (2026-12-22, GOAPI `34c9e9a`~HEAD, 2026-12-23 `nubohub.org`·`sensta.me` 배포 완료)**:
   - 게시글 목록·검색·최근글·RSS·태그·작성자 최근글에 게시판 레벨과 비밀글 권한을 적용했다. 권한이 없으면 목록 API는 `level restriction`을 반환하고, 보기 레벨·포인트가 필요한 게시판의 목록은 본문을 비운다.
   - 인증 코드·로그인 시도 제한, 리프레시 토큰의 액세스 토큰 대용 차단, OAuth 이메일 확인, 댓글 수정 정제, 댓글·다운로드 열람 권한, 업로드 확장자 제한, Go 1.27.5 적용.
@@ -33,7 +36,7 @@
 ## Current decisions
 
 - **응답 언어**: 제품 소유자가 영어로 입력하더라도 기본적으로 한국어로 응답한다 (`AGENTS.md`).
-- **스킨 표준**: NUBO v2부터 `nubo-minimal-*` 계열(한/영 다국어 완비)을 유일한 공식 스킨 표준으로 유지하며, 외부 스킨 마켓플레이스/다운로드·업로드 기능은 지원하지 않는다.
+- **스킨 표준**: `nubo-minimal-*`(기본값), `nubo-block-*`, `nubo-exhibit-*` 세 계열을 공식 스킨으로 유지하며, 외부 스킨 마켓플레이스/다운로드·업로드 기능은 지원하지 않는다.
 - **원격 배포 전략**: `nubohub.org`, `sensta.me` 모두 구형 QEMU CPU(`cpu64-rhel6`, SSE2)이므로 로컬에서 빌드한 `.output`을 `scripts/deploy-frontend.sh`로 `rsync` 배포하고, GOAPI 공식 바이너리는 항상 형제 저장소의 `./scripts/build-ubuntu22.sh`로만 빌드한다.
 - **의존성 고정**: 로컬 빌드 + `rsync` 배포 체제 전환으로 구형 `rolldown-vite 7.3.1` 우회를 제거하고 공식 **Vite 8.4.2 · Nuxt 4.7.1 · Vue 3.5.47 · Tiptap 3.35.2 · Reka UI 2.12.0 · Pinia 4.1.0 · VueUse 15.1.0**으로 최신화했다. Unovis(`1.6.7`)와 Zod(`3.25.76`)·`@nuxt/test-utils`(`4.1.0`)만 호환성 사유로 유지 중이다 (`docs/DEPENDENCY_UPDATES.md`).
 
