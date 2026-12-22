@@ -6,7 +6,7 @@
 
 ## Recent completion
 
-- **KVE-2026-4081 및 후속 보안 점검 (2026-12-22, GOAPI `34c9e9a`~HEAD, 운영 서버 미배포)**:
+- **KVE-2026-4081 및 후속 보안 점검 (2026-12-22, GOAPI `34c9e9a`~HEAD, 2026-12-23 `nubohub.org`·`sensta.me` 배포 완료)**:
   - 게시글 목록·검색·최근글·RSS·태그·작성자 최근글에 게시판 레벨과 비밀글 권한을 적용했다. 권한이 없으면 목록 API는 `level restriction`을 반환하고, 보기 레벨·포인트가 필요한 게시판의 목록은 본문을 비운다.
   - 인증 코드·로그인 시도 제한, 리프레시 토큰의 액세스 토큰 대용 차단, OAuth 이메일 확인, 댓글 수정 정제, 댓글·다운로드 열람 권한, 업로드 확장자 제한, Go 1.27.5 적용.
   - 사내 SENSTA 폐쇄로 쓰임이 없어진 `/sync` 동기화 API와 `SYNC_SECRET_KEY`를 제거했다. 기존 `.env`에 남은 값은 무시되므로 지워도 된다.
@@ -39,7 +39,7 @@
 
 ## Open findings
 
-- KVE-2026-4081 수정본을 `nubohub.org`, `sensta.me`, 사내 서버에 배포하고 기존 업로드 폴더의 `.html`/`.svg` 파일을 점검해야 한다.
+- KVE-2026-4081 수정본을 사내 서버에도 배포해야 한다. `nubohub.org`·`sensta.me`는 GOAPI·웹·Nginx 업로드 헤더 적용과 업로드 폴더 점검을 마쳤다.
 - 기존 ESLint 경고 41개(모두 `components/ui`의 `vue/require-default-prop`)가 남아 있으며 신규 오류 0을 유지 중이다.
 - MapLibre/Zod audit 취약점 및 주요 major 의존성 이행은 후속 과제로 남아 있다 (`docs/DEPENDENCY_UPDATES.md`).
 
