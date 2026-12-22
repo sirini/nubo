@@ -41,9 +41,18 @@ describe("content display utilities", () => {
   })
 
   it("maps list thumbnails to full preview images without losing query strings", () => {
-    expect(getPreviewImage("/upload/thumbnails/2026/08/tphoto.webp?v=2")).toBe(
-      "/upload/thumbnails/2026/08/fphoto.webp?v=2",
+    expect(getPreviewImage("/upload/thumbnails/2026/08/t6f03ef8b.webp?v=2")).toBe(
+      "/upload/thumbnails/2026/08/f6f03ef8b.webp?v=2",
     )
     expect(getPreviewImage("/upload/original/photo.webp")).toBe("/upload/original/photo.webp")
+  })
+
+  it("keeps older thumbnails whose large file has an unrelated name", () => {
+    for (const path of [
+      "/upload/thumbnails/2024/11/01/tMohqm_00D3UDfYePEe54u.avif",
+      "/upload/thumbnails/2025/01/02/tMohqm_00D3UDfYePEe54u.webp",
+    ]) {
+      expect(getPreviewImage(path)).toBe(path)
+    }
   })
 })

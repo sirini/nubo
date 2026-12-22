@@ -68,9 +68,10 @@ export const getReadingTime = (content: string, charPerMin: number = 500): numbe
   return readingTime > 0 ? readingTime : 1
 }
 
-// 목록용 t*.webp 썸네일 경로를 본문용 f*.webp 미리보기 경로로 변환
+// 목록용 t<8자리 hex> 썸네일 경로를 짝이 되는 본문용 f* 경로로 변환한다.
+// 예전에 올린 파일(이름이 더 길다)은 두 이름이 서로 무관하므로 바꾸지 않고 작은 이미지를 그대로 쓴다.
 export const getPreviewImage = (path: string): string => {
-  return path.replace(/(\/upload\/thumbnails\/(?:[^/]+\/)*)t([^/?]+)(?=$|[?#])/, "$1f$2")
+  return path.replace(/(\/upload\/thumbnails\/(?:[^/]+\/)*)t([0-9a-f]{8}\.(?:webp|avif))(?=$|[?#])/, "$1f$2")
 }
 
 // 주어진 스킨 경로에서 스킨 폴더명들을 맵 형태로 반환
