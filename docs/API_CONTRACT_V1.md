@@ -316,3 +316,15 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 작업 전 503, 결과 기록 실패는 작업 후 503이므로 후자의 경우 이미 처리되었을 수 있다.
 이 경우 변경 요청을 자동으로 반복하지 않는다. 단기 로그 저장 실패로 일반 이용을 차단하지 않는다.
 보관·점검·제출·배포 절차는 `SECURITY_LOGS.md`를 따른다. DB 스키마 변경은 없다.
+
+## 게시글 열람 권한 (KVE-2026-4081)
+
+- `GET /board/list`: 게시판의 list 레벨보다 낮으면 `success:false`, `error:"level restriction"`을 반환한다.
+  다른 회원의 비밀글은 제목·본문·대표 이미지를 가리고, 검색 결과와 검색 건수에서 제외한다.
+  view 레벨이 부족하거나 view 포인트가 필요한 게시판은 목록의 `content`를 빈 문자열로 준다.
+  차단·탈퇴한 계정의 토큰은 비로그인으로 취급한다.
+- 홈 최근글·RSS·작성자 최근글·최근 태그·제목 추천도 같은 기준을 따르고 한 번에 최대 100개를 반환한다.
+- `GET /comment/list`, 댓글 작성·답글·도움됐어요, `GET /board/download`는 해당 글의 차단 관계·view 레벨·비밀글 권한을 요구한다.
+- `POST /auth/signin`: 같은 계정과 접속 주소에서 10분 안에 10회 실패하면 `code: 10`(`RATE_LIMITED`)을 반환한다.
+- `POST /auth/verify`, `POST /auth/user/change-password`: 발급된 코드마다 5회까지만 시도할 수 있다.
+- 리프레시 토큰은 갱신 API에서만 유효하고 `Authorization` 헤더에는 쓸 수 없다.

@@ -6,6 +6,11 @@
 
 ## Recent completion
 
+- **KVE-2026-4081 및 후속 보안 점검 (2026-12-22, GOAPI `34c9e9a`~HEAD, 운영 서버 미배포)**:
+  - 게시글 목록·검색·최근글·RSS·태그·작성자 최근글에 게시판 레벨과 비밀글 권한을 적용했다. 권한이 없으면 목록 API는 `level restriction`을 반환하고, 보기 레벨·포인트가 필요한 게시판의 목록은 본문을 비운다.
+  - 인증 코드·로그인 시도 제한, 리프레시 토큰의 액세스 토큰 대용 차단, OAuth 이메일 확인, 댓글 수정 정제, 댓글·다운로드 열람 권한, 업로드 확장자 제한, Go 1.27.5 적용.
+  - 로그인 제한은 계정과 접속 주소 기준이므로 `NUBO_TRUSTED_PROXY_CIDRS` 설정이 필요하다 (`docs/NGINX_CLIENT_IP.md`). 기존 서버의 Nginx `/upload/` 블록에는 `deploy/nginx/nubo.conf.in`의 보안 헤더를 직접 추가해야 한다.
+
 - **NUBO v2.0.0 — AI 글쓰기 어시스턴트·포인트 순환 경제·Pi 스타일 TUI·미니멀 단일화·보상 루프·운영 정책 (2026-12-13, GOAPI `84071b0`~`9ef81ab`, NUBO `ac57c8e`~HEAD)**:
   - **Phase 1 — AI 글쓰기 어시스턴트 & 예산/포인트 통제 + 멀티 프로바이더·사내망 게이트웨이**:
     - GOAPI: OpenAI 공식 API(`gpt-6-luna` / `gpt-6-luna-pro` / `gpt-6.2-sol`), OpenRouter, Google Gemini, Ollama, 사내 OpenAI 호환 엔드포인트(`OPENAI_BASE_URL`), 추론 강도(`AI_REASONING_EFFORT`), 커스텀 HTTP 헤더(`OPENAI_CUSTOM_HEADERS`, CRLF 인젝션 차단), 사내 사설 SSL 인증서 검증 건너뛰기(`OPENAI_INSECURE_SKIP_VERIFY` / `verify=False` 대응), 실시간 연결 테스트(`POST /admin/ai/test`), 월별 USD 예산 하드 캡(`0` = 사내 무제한), 기능별 포인트 차감·타인 글 첫 리액션 포인트 보상.
@@ -33,6 +38,8 @@
 
 ## Open findings
 
+- KVE-2026-4081 수정본을 `nubohub.org`, `sensta.me`, 사내 서버에 배포하고 기존 업로드 폴더의 `.html`/`.svg` 파일을 점검해야 한다.
+- `SYNC_SECRET_KEY`가 없으면 `/sync`가 `JWT_SECRET_KEY`를 연동 키로 받는다. 연동 상대에게 토큰 서명 키를 알려주는 구조이므로 폴백 제거 여부를 결정해야 한다.
 - 기존 ESLint 경고 41개(모두 `components/ui`의 `vue/require-default-prop`)가 남아 있으며 신규 오류 0을 유지 중이다.
 - MapLibre/Zod audit 취약점 및 주요 major 의존성 이행은 후속 과제로 남아 있다 (`docs/DEPENDENCY_UPDATES.md`).
 

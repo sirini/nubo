@@ -101,6 +101,8 @@ export const useBoardStore = defineStore("board", () => {
     })
 
     if (!response || !response.success || !response.result) {
+      // 권한이 없는 게시판으로 이동했을 때 직전 게시판의 목록이 남지 않게 한다.
+      list.value = BOARD_LIST_RESULT
       toast(`❌ 게시글 목록을 가져오지 못했습니다: ${response?.error}`)
       return
     }

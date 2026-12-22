@@ -122,6 +122,9 @@ server {
         alias /home/ubuntu/nubo/upload/;
         expires 30d;
         add_header Cache-Control "public, immutable";
+        # 업로드 파일이 사이트 권한으로 실행되지 않게 한다.
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox" always;
     }
 
     # NUBO Nuxt 4 웹 + /api 내부 프록시

@@ -117,6 +117,9 @@ the upload directory untouched. For the current single-host layout, the Nginx bo
 location /upload/ {
     alias /var/lib/nubo/upload/;
     autoindex off;
+    # 업로드 파일이 사이트 권한으로 실행되지 않게 한다.
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox" always;
 }
 ```
 
