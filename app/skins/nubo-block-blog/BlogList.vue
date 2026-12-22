@@ -55,7 +55,7 @@
           />
         </NuxtLink>
         <div class="flex min-w-0 flex-col justify-end gap-4 p-6 sm:p-9">
-          <h2 class="text-2xl font-extrabold leading-snug tracking-[-0.03em] sm:text-4xl sm:leading-[1.2]">
+          <h2 class="text-2xl font-bold leading-snug tracking-[-0.03em] sm:text-4xl sm:leading-[1.2]">
             <NuxtLink :to="postUrl(featuredPost.uid)" class="hover:underline">
               {{ recoverChars(featuredPost.title) }}
             </NuxtLink>

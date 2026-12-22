@@ -22,7 +22,7 @@
           }}</span>
         </NuxtLink>
 
-        <h1 class="mt-8 max-w-[18em] text-3xl font-extrabold leading-[1.22] tracking-[-0.035em] sm:mt-12 sm:text-5xl lg:text-6xl">
+        <h1 class="mt-8 max-w-[18em] text-3xl font-bold leading-[1.22] tracking-[-0.035em] sm:mt-12 sm:text-5xl lg:text-6xl">
           {{ recoverChars(view.post.title) }}
         </h1>
 
