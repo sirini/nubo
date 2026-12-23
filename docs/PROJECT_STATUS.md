@@ -2,9 +2,11 @@
 
 ## Active goal
 
-- v2.0.2 운영 안정화.
+- v2.0.3 운영 안정화.
 
 ## Recent completion
+
+- **NUBO v2.0.3 설치 마법사 수정 릴리스 (2026-12-23, GOAPI `d4eeb6f`)**: `nubo setup`이 웹과 GOAPI에 서로 다른 주소를 쓰던 문제와 비밀번호의 `$`·`#`·공백이 잘리던 문제를 고쳤다. `nubohub.org`·`sensta.me`에도 배포했다.
 
 - **NUBO v2.0.2 계정 보안 릴리스 (2026-12-23, NUBO `914145a`, GOAPI `b755ec2`)**: 아래 비밀번호·네이버 로그인 보강을 공식 런타임으로 게시하고 `nubohub.org`·`sensta.me`에 배포했다.
 
@@ -50,13 +52,13 @@
 
 ## Open findings
 
-- **`nubo setup`으로 새로 설치하면 웹이 GOAPI에 연결되지 않는다 (v2.0.2에서 재현):** `.env`에는 `NUXT_API_BASE_INTERNAL=.../nuboapi`를 쓰지만 `.env.goapi`에 `GOAPI_BASE`가 없어 GOAPI는 `/goapi`로 뜬다. `nubo doctor --live`의 GOAPI 점검도 `/goapi` 설치에서 404를 보고한다. 수정한 CLI는 다음 릴리스에 포함해야 한다.
 - 네이버로만 가입한 기존 회원은 고유 ID가 저장되어 있지 않아 비밀번호 찾기로 로그인한 뒤 프로필에서 한 번 연결해야 한다.
 - 기존 ESLint 경고 41개(모두 `components/ui`의 `vue/require-default-prop`)가 남아 있으며 신규 오류 0을 유지 중이다.
 - MapLibre/Zod audit 취약점 및 주요 major 의존성 이행은 후속 과제로 남아 있다 (`docs/DEPENDENCY_UPDATES.md`).
 
 ## Verification
 
+- v2.0.3: 공개 저장소를 새로 받아 `setup` → `download` → `install` → 빌드 → 로그인까지 빈 DB에서 확인, Ubuntu 22.04·24.04 검사 통과 (2026-12-23)
 - v2.0.2: 공개 저장소를 새로 받아 `./bin/nubo download`로 GOAPI `b755ec2` 설치 확인(운영 서버의 바이너리와 동일), Ubuntu 22.04·24.04 검사 통과. 실제 네이버 계정으로 연결·로그인하는 과정은 아직 확인하지 않았다 (2026-12-23)
 - v2.0.1: 공개 저장소를 새로 받아 `./bin/nubo download`로 GOAPI `1886d5d` 설치 확인, Ubuntu 22.04·24.04 검사 통과 (2026-12-23)
 - GOAPI `4b19873`: `go test ./...`, `go vet ./...`, MySQL 리액션 통합 테스트, Ubuntu 22.04 공식 빌드 통과 (2026-12-23)
@@ -66,6 +68,5 @@
 
 ## Next action
 
-1. `nubo setup`의 GOAPI 경로 불일치를 고쳐 릴리스한다.
-2. 실제 네이버 계정으로 연결, 로그아웃, 네이버 로그인을 확인한다.
-3. iOS/Android 앱을 다음에 업데이트할 때 새 리액션 지원을 검토한다.
+1. 실제 네이버 계정으로 연결, 로그아웃, 네이버 로그인을 확인한다.
+2. iOS/Android 앱을 다음에 업데이트할 때 새 리액션 지원을 검토한다.
