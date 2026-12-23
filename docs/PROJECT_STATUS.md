@@ -50,6 +50,7 @@
 
 ## Open findings
 
+- **`nubo setup`으로 새로 설치하면 웹이 GOAPI에 연결되지 않는다 (v2.0.2에서 재현):** `.env`에는 `NUXT_API_BASE_INTERNAL=.../nuboapi`를 쓰지만 `.env.goapi`에 `GOAPI_BASE`가 없어 GOAPI는 `/goapi`로 뜬다. `nubo doctor --live`의 GOAPI 점검도 `/goapi` 설치에서 404를 보고한다. 수정한 CLI는 다음 릴리스에 포함해야 한다.
 - 네이버로만 가입한 기존 회원은 고유 ID가 저장되어 있지 않아 비밀번호 찾기로 로그인한 뒤 프로필에서 한 번 연결해야 한다.
 - 기존 ESLint 경고 41개(모두 `components/ui`의 `vue/require-default-prop`)가 남아 있으며 신규 오류 0을 유지 중이다.
 - MapLibre/Zod audit 취약점 및 주요 major 의존성 이행은 후속 과제로 남아 있다 (`docs/DEPENDENCY_UPDATES.md`).
@@ -65,5 +66,6 @@
 
 ## Next action
 
-1. 실제 네이버 계정으로 연결, 로그아웃, 네이버 로그인을 확인한다.
-2. iOS/Android 앱을 다음에 업데이트할 때 새 리액션 지원을 검토한다.
+1. `nubo setup`의 GOAPI 경로 불일치를 고쳐 릴리스한다.
+2. 실제 네이버 계정으로 연결, 로그아웃, 네이버 로그인을 확인한다.
+3. iOS/Android 앱을 다음에 업데이트할 때 새 리액션 지원을 검토한다.
