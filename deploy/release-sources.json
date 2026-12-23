@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "channel": {
-    "version": "2.0.1",
-    "tag": "v2.0.1",
+    "version": "2.0.2",
+    "tag": "v2.0.2",
     "repository": "sirini/nubo"
   },
   "target": {
@@ -15,12 +15,12 @@
     "checksum": "nubo-linux-amd64.sha256"
   },
   "runtime": {
-    "name": "nubo-runtime-2.0.1-linux-amd64.tar.gz",
-    "checksum": "nubo-runtime-2.0.1-linux-amd64.tar.gz.sha256",
+    "name": "nubo-runtime-2.0.2-linux-amd64.tar.gz",
+    "checksum": "nubo-runtime-2.0.2-linux-amd64.tar.gz.sha256",
     "migrationRequired": true
   },
   "goapi": {
     "repository": "sirini/goapi",
-    "commit": "1886d5ddd90f77f8717a7606e90c62cb6b260c4e"
+    "commit": "b755ec2e3b7c41dc0a1b2e6d966ad11ea5b37f17"
   }
 }
