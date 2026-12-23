@@ -2,7 +2,7 @@
 
 ## Active goal
 
-- NUBO v2.0.0(`goapi` + `nubo`)의 운영 서버 배포(`nubohub.org`, `sensta.me`) 및 브라우저 QA.
+- KVE-2026-4081 수정이 포함된 공식 릴리스를 게시해, 직접 설치한 운영자도 수정본을 받게 한다.
 
 ## Recent completion
 
@@ -44,18 +44,21 @@
 
 ## Open findings
 
-- KVE-2026-4081 수정본을 사내 서버에도 배포해야 한다. `nubohub.org`·`sensta.me`는 GOAPI·웹·Nginx 업로드 헤더 적용과 업로드 폴더 점검을 마쳤다.
+- `deploy/release-sources.json`이 v1.3.2 런타임(GOAPI `367e8fb`)을 가리켜 `./bin/nubo download`가 KVE-2026-4081 수정 전 GOAPI를 설치한다. GOAPI `34c9e9a` 이후 커밋으로 갱신한 릴리스가 필요하다.
+- 로그인한 상태에서는 현재 비밀번호 확인 없이 비밀번호를 바꿀 수 있다.
+- 네이버 로그인은 이메일만으로 기존 계정과 연결된다. 네이버 고유 ID로 연결하는 편이 안전하다.
 - 기존 ESLint 경고 41개(모두 `components/ui`의 `vue/require-default-prop`)가 남아 있으며 신규 오류 0을 유지 중이다.
 - MapLibre/Zod audit 취약점 및 주요 major 의존성 이행은 후속 과제로 남아 있다 (`docs/DEPENDENCY_UPDATES.md`).
 
 ## Verification
 
-- GOAPI (`~/github/goapi.git`): `go vet ./...`, `configs`·`utils`·`handlers`·`routers`·`ai_service`·`reward_service`·`policy_service` 테스트 전부 통과 (2026-12-13)
-- NUBO CLI (`tools/nubo`): `go vet ./...`, `go test -v ./...` 27개 테스트 전부 통과 (2026-12-13)
-- NUBO Web: `npm run lint`(오류 0, 경고 41), `npm run typecheck`, `npx vitest run`(전체 통과), `npm run build` 통과 (2026-12-13)
+- GOAPI `4b19873`: `go test ./...`, `go vet ./...`, MySQL 리액션 통합 테스트, Ubuntu 22.04 공식 빌드 통과 (2026-12-23)
+- NUBO Web `ae9e07c`: typecheck·ESLint 오류 0(기존 경고 41), Vitest 189개 통과 (2026-12-23)
+- `nubohub.org`·`sensta.me`: 배포 후 공개 화면·API·업로드 이미지·리액션 20종 표시 확인. 제품 소유자가 새 스킨과 리액션 화면, 앱 재로그인을 확인했다 (2026-12-23)
+- NUBO CLI (`tools/nubo`): `go vet ./...`, `go test -v ./...` 통과 (2026-12-13)
 
 ## Next action
 
-1. `docker` 그룹이 적용된 셸에서 `~/github/goapi.git/scripts/deploy-goapi.sh --env-file .env.deploy --install` 및 `--env-file .env.deploy.sensta --install --skip-build`로 GOAPI v2.0.0 바이너리와 DB 스키마(`user.locale`, `site_setting`, `ai_usage_log`, `comment_helpful`, `point_history.created`, 신규 업적 5종)를 반영한다.
-2. `./scripts/deploy-frontend.sh --env-file .env.deploy` 및 `--env-file .env.deploy.sensta`로 NUBO v2.0.0 프론트엔드를 운영 서버에 반영한다.
-3. 운영 브라우저에서 관리자 `/admin/ai`·`/admin/system` 설정, 에디터 AI 백지 깨기·초안 검토·문장 다듬기, 프로필 포인트 성장 바, 댓글 '도움됐어요'·`@멘션` 알림을 최종 QA한다.
+1. `release-sources.json`의 버전·런타임 이름·GOAPI 커밋을 갱신하고 릴리스 노트에 KVE-2026-4081 업데이트 권고를 넣어 새 릴리스를 게시한다.
+2. 위 비밀번호 변경·네이버 계정 연결 문제를 처리한다.
+3. iOS/Android 앱을 다음에 업데이트할 때 새 리액션 지원을 검토한다.
