@@ -25,6 +25,21 @@ type doctorReport struct {
 	Checks []doctorCheck `json:"checks"`
 }
 
+// goapiReadyURL은 웹이 실제로 쓰는 GOAPI 주소를 .env에서 읽어 같은 곳을 점검한다.
+func goapiReadyURL(root string) string {
+	base := "http://127.0.0.1:3006/" + goapiBase
+	if content, err := os.ReadFile(filepath.Join(root, ".env")); err == nil {
+		for _, line := range strings.Split(string(content), "\n") {
+			if value, found := strings.CutPrefix(strings.TrimSpace(line), "NUXT_API_BASE_INTERNAL="); found {
+				if value = strings.Trim(strings.TrimSpace(value), "\"'"); value != "" {
+					base = value
+				}
+			}
+		}
+	}
+	return strings.TrimRight(base, "/") + "/ready"
+}
+
 func runDoctorChecks(root string, checkLive bool) doctorReport {
 	checks := make([]doctorCheck, 0, 6)
 	allOK := true
@@ -102,7 +117,7 @@ func runDoctorChecks(root string, checkLive bool) doctorReport {
 	if checkLive {
 		client := &http.Client{Timeout: 2 * time.Second}
 		for _, target := range []struct{ name, url string }{
-			{"GOAPI /ready", "http://127.0.0.1:3006/nuboapi/ready"},
+			{"GOAPI /ready", goapiReadyURL(root)},
 			{"Web /health", "http://127.0.0.1:3000/health"},
 		} {
 			resp, err := client.Get(target.url)

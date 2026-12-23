@@ -127,6 +127,16 @@ server {
         add_header Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox" always;
     }
 
+    # 소셜 로그인 콜백과 모바일 앱이 사용하는 GOAPI 주소
+    location /goapi/ {
+        proxy_pass http://127.0.0.1:3006;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
     # NUBO Nuxt 4 웹 + /api 내부 프록시
     location / {
         proxy_pass http://127.0.0.1:3000;

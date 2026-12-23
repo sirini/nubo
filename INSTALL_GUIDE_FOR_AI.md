@@ -83,7 +83,7 @@ npm start
 
 ```bash
 ./bin/nubo doctor --live --json
-curl -fsS http://127.0.0.1:3006/nuboapi/ready
+curl -fsS http://127.0.0.1:3006/goapi/ready
 curl -fsS http://127.0.0.1:3000/health
 ```
 

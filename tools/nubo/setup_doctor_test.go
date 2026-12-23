@@ -83,6 +83,23 @@ func TestSetupNonInteractiveCreatesSecureEnvFilesAndPreventsSilentOverwrite(t *t
 		}
 	}
 
+	// 웹이 접속하는 주소와 GOAPI가 실제로 여는 주소가 같아야 한다.
+	webBytes, err := os.ReadFile(filepath.Join(root, ".env"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	web, goapi := parseEnv(string(webBytes)), parseEnv(goapiEnv)
+	served := "http://" + goapi["GOAPI_HOST"] + ":" + goapi["GOAPI_PORT"] + "/" + goapi["GOAPI_BASE"]
+	if goapi["GOAPI_BASE"] == "" || web["NUXT_API_BASE_INTERNAL"] != served || web["NUXT_PUBLIC_GOAPI_BASE"] != goapi["GOAPI_BASE"] {
+		t.Fatalf("web calls %q but GOAPI serves %q", web["NUXT_API_BASE_INTERNAL"], served)
+	}
+	if got := goapiReadyURL(root); got != served+"/ready" {
+		t.Fatalf("doctor checks %q, want %q", got, served+"/ready")
+	}
+	if web["NUBO_TRUSTED_PROXY_CIDRS"] == "" || web["NUBO_TRUSTED_PROXY_CIDRS"] != goapi["NUBO_TRUSTED_PROXY_CIDRS"] {
+		t.Fatal("trusted proxy settings must match in both files")
+	}
+
 	// Second run without --force must fail to protect existing secrets
 	out.Reset()
 	errBuf.Reset()
@@ -95,6 +112,50 @@ func TestSetupNonInteractiveCreatesSecureEnvFilesAndPreventsSilentOverwrite(t *t
 	})
 	if code == 0 {
 		t.Fatal("expected non-zero exit when overwriting without --force")
+	}
+}
+
+func parseEnv(content string) map[string]string {
+	values := map[string]string{}
+	for _, line := range strings.Split(content, "\n") {
+		if key, value, found := strings.Cut(line, "="); found && !strings.HasPrefix(line, "#") {
+			values[key] = value
+		}
+	}
+	return values
+}
+
+func TestEnvValuesKeepSpecialCharacters(t *testing.T) {
+	for input, want := range map[string]string{
+		"plain-Pass!1": "plain-Pass!1",
+		"abc #1234":    "'abc #1234'",
+		"pa$5word":     "'pa$5word'",
+		"it's$5":       `"it's\$5"`,
+	} {
+		if got := goapiEnvValue(input); got != want {
+			t.Errorf("goapiEnvValue(%q) = %s, want %s", input, got, want)
+		}
+	}
+	if got := webEnvValue("Bob's #1"); got != `"Bob's #1"` {
+		t.Errorf("webEnvValue = %s", got)
+	}
+	for _, value := range []string{"line\nbreak", `ends\`, `it's "x"`} {
+		if validateEnvValue("값", value) == nil {
+			t.Errorf("validateEnvValue(%q) must fail", value)
+		}
+	}
+}
+
+func TestDoctorChecksTheConfiguredGoapiAddress(t *testing.T) {
+	root := t.TempDir()
+	if got := goapiReadyURL(root); got != "http://127.0.0.1:3006/goapi/ready" {
+		t.Fatalf("default = %q", got)
+	}
+	if err := os.WriteFile(filepath.Join(root, ".env"), []byte("NUXT_API_BASE_INTERNAL=http://127.0.0.1:3003/nuboapi\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if got := goapiReadyURL(root); got != "http://127.0.0.1:3003/nuboapi/ready" {
+		t.Fatalf("configured = %q", got)
 	}
 }
 
