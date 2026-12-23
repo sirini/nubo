@@ -1,5 +1,6 @@
 import { toast } from "vue-sonner"
 import type { BoardWriterLatestComment, BoardWriterLatestPost } from "~/types/board"
+import { CODE } from "~/types/common"
 import {
   EDIT_PROFILE_PARAM,
   type EditProfileParam,
@@ -133,12 +134,23 @@ export const useAuthStore = defineStore("auth", () => {
         name: editProfile.value.nickname,
         signature: editProfile.value.signature,
         password: editProfile.value.password1,
+        currentPassword: editProfile.value.currentPassword,
         profile: editProfile.value.newProfile,
       })
       if (!response.success) {
-        toast(`❌ 내 프로필 정보를 업데이트하지 못했습니다: ${response.error}`)
+        if (editProfile.value.password1 && response.code === CODE.NO_PERMISSION) {
+          toast(`⚠️ 현재 비밀번호가 맞지 않습니다`)
+          editProfile.value.currentPassword = ""
+        } else if (response.code === CODE.RATE_LIMITED) {
+          toast(`⚠️ 비밀번호를 여러 번 잘못 입력했습니다. 10분 뒤에 다시 시도해 주세요`)
+        } else {
+          toast(`❌ 내 프로필 정보를 업데이트하지 못했습니다: ${response.error}`)
+        }
         return
       }
+      editProfile.value.currentPassword = ""
+      editProfile.value.password1 = ""
+      editProfile.value.password2 = ""
       if (user.value.uid === otherUser.value.uid) {
         otherUser.value.name = editProfile.value.nickname
         otherUser.value.signature = editProfile.value.signature

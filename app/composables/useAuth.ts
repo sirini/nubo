@@ -1,4 +1,5 @@
 import type {
+  NaverLinkStatus,
   ResetPasswordParam,
   SignupParam,
   SignupResult,
@@ -71,12 +72,27 @@ export const useAuth = () => {
     })
   }
 
+  // 네이버 계정 연결 상태 확인, 연결 시작, 연결 해제
+  const getNaverLinkStatus = async () => {
+    const { $api } = useNuxtApp()
+    return await $api<Resp<NaverLinkStatus>>("/auth/naver/status")
+  }
+  const startNaverLink = async () => {
+    const { $api } = useNuxtApp()
+    return await $api<Resp<{ url: string }>>("/auth/naver/link", { method: "POST" })
+  }
+  const removeNaverLink = async () => {
+    const { $api } = useNuxtApp()
+    return await $api<Resp<null>>("/auth/naver/link", { method: "DELETE" })
+  }
+
   // 내 프로필 정보 업데이트
   const updateMyInfo = async (param: UpdateMyInfoParam) => {
     const fd = new FormData()
     fd.append("name", param.name)
     fd.append("signature", param.signature)
     fd.append("password", param.password)
+    if (param.password) fd.append("currentPassword", param.currentPassword)
 
     if (param.profile) {
       fd.append("profile", param.profile)
@@ -182,6 +198,9 @@ export const useAuth = () => {
     doLogout,
     deleteMyAccount,
     updateMyInfo,
+    getNaverLinkStatus,
+    startNaverLink,
+    removeNaverLink,
     updateMyLocale,
     checkUsedEmail,
     checkUsedName,

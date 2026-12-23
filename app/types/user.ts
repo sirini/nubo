@@ -80,6 +80,7 @@ export type UserInfoResult = {
 
 // 사용자 정보 수정에 필요한 파라미터 정의
 export type UpdateMyInfoParam = {
+  currentPassword: string
   name: string
   signature: string
   password: string
@@ -114,6 +115,7 @@ export const USER_PERMISSION_MANAGE_PARAM: UserPermissionManageParam = {
 
 // 프로필 수정 시 필요한 입력값들 정의
 export type EditProfileParam = {
+  currentPassword: string
   password1: string
   password2: string
   nickname: string
@@ -125,6 +127,7 @@ export type EditProfileParam = {
 
 // 프로필 수정 시 필요한 타입의 기본값
 export const EDIT_PROFILE_PARAM: EditProfileParam = {
+  currentPassword: "",
   password1: "",
   password2: "",
   nickname: "",

@@ -49,3 +49,9 @@ export type VerifyParam = {
   target: number
   code: string
 }
+
+// 네이버 계정 연결 상태 타입 정의
+export type NaverLinkStatus = {
+  available: boolean
+  linked: boolean
+}

@@ -7,6 +7,14 @@
         <p class="mt-1.5 text-xs text-muted-foreground">{{ t("auth.loginSubtitle") }}</p>
       </header>
 
+      <p
+        v-if="route.query.oauth === 'naver-link'"
+        role="alert"
+        class="mb-5 rounded-md border border-border bg-muted/50 p-3 text-xs leading-5 text-foreground"
+      >
+        {{ t("auth.naverLinkRequired") }}
+      </p>
+
       <form class="space-y-4" @submit="login">
         <FormField v-slot="{ componentField }" name="email">
           <FormItem>
@@ -137,6 +145,7 @@ import { useNuboLoginContext } from "~/providers/contexts/login"
 defineOptions({ name: "NuboMinimalLogin" })
 
 const { t } = useI18n()
+const route = useRoute()
 const { oauthGoogleUrl, oauthNaverUrl, oauthKakaoUrl, login } = useNuboLoginContext()
 const { getSignupStatus } = useAuth()
 const signupStatus = ref<import("~/types/auth").SignupStatus | null>(null)

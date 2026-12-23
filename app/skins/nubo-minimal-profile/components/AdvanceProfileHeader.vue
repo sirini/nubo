@@ -47,9 +47,17 @@
                 <Button type="button" variant="secondary" size="sm" class="cursor-pointer" @click="selectProfileImage">{{ t("profile.changePhoto") }}</Button>
               </div>
               <Label for="advance-password1">{{ t("profile.newPassword") }}</Label>
-              <Input id="advance-password1" v-model="editProfile.password1" type="password" :placeholder="t('profile.newPasswordPlaceholder')" />
+              <Input id="advance-password1" v-model="editProfile.password1" type="password" autocomplete="new-password" :placeholder="t('profile.newPasswordPlaceholder')" />
               <Label for="advance-password2">{{ t("profile.newPasswordConfirm") }}</Label>
-              <Input id="advance-password2" v-model="editProfile.password2" type="password" />
+              <Input id="advance-password2" v-model="editProfile.password2" type="password" autocomplete="new-password" />
+              <template v-if="editProfile.password1 || editProfile.password2">
+                <Label for="advance-current-password">{{ t("profile.currentPassword") }}</Label>
+                <Input id="advance-current-password" v-model="editProfile.currentPassword" type="password" autocomplete="current-password" />
+                <p class="text-xs leading-5 text-muted-foreground">
+                  {{ t("profile.currentPasswordHint") }}
+                  <NuxtLink to="/auth/reset-password" class="font-medium text-foreground underline underline-offset-4">{{ t("auth.forgotPassword") }}</NuxtLink>
+                </p>
+              </template>
               <Label for="advance-nickname">{{ t("profile.nickname") }}</Label>
               <Input id="advance-nickname" v-model="editProfile.nickname" />
               <Label for="advance-signature">{{ t("profile.signature") }}</Label>
@@ -58,6 +66,7 @@
                 <Label>{{ t("locale.label") }}</Label>
                 <LocaleSwitcher variant="inline" />
               </div>
+              <UserNaverLink />
             </div>
             <SheetFooter>
               <Button class="w-full cursor-pointer gap-2" @click="updateMyProfile">

@@ -101,6 +101,10 @@ export const useProfileProvider = (): NuboProfileContext => {
           toast(`⚠️ 입력하신 새 비밀번호가 서로 다릅니다`)
           return
         }
+        if (!auth.editProfile.currentPassword) {
+          toast(`⚠️ 비밀번호를 바꾸려면 현재 비밀번호를 입력해 주세요`)
+          return
+        }
       }
       if (auth.editProfile.nickname.length < 2 || auth.editProfile.nickname.length > 30) {
         toast(`⚠️ 닉네임은 2글자 이상 30글자 미만으로 작성해주세요`)

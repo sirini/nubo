@@ -330,3 +330,15 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - `POST /auth/signin`: 같은 계정과 접속 주소에서 10분 안에 10회 실패하면 `code: 10`(`RATE_LIMITED`)을 반환한다.
 - `POST /auth/verify`, `POST /auth/user/change-password`: 발급된 코드마다 5회까지만 시도할 수 있다.
 - 리프레시 토큰은 갱신 API에서만 유효하고 `Authorization` 헤더에는 쓸 수 없다.
+- `PATCH /auth/update`: `password`를 보내면 `currentPassword`도 필요하다. 틀리면 `code: 6`(`NO_PERMISSION`), 회원별로 10분 안에
+  10회 틀리면 `code: 10`을 반환하고 아무것도 바꾸지 않는다. 성공하면 다른 기기의 리프레시 토큰을 무효로 하고 새 쿠키를 준다.
+  `password`가 비어 있으면 기존처럼 이름·소개·사진만 바꾼다.
+
+## 네이버 계정 연결
+
+- 네이버 로그인은 네이버 고유 ID(`user_oauth_identity`)로만 기존 회원을 찾는다. 이메일만 같은 회원이 있으면 로그인시키지 않고
+  `/auth/login?oauth=naver-link`로 보낸다.
+- `GET /auth/naver/status` (로그인): `{ available, linked }`
+- `POST /auth/naver/link` (로그인): `{ url }`을 반환하고 10분간 유효한 일회용 state 쿠키를 저장한다. 브라우저를 `url`로 이동시키면
+  완료 후 `/user/{uid}?naver=linked|conflict|failed`로 돌아온다.
+- `DELETE /auth/naver/link` (로그인): 연결을 해제한다.
