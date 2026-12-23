@@ -17,7 +17,7 @@
 
    `dist/nubo-runtime/bin/goapi`, `lib/`, `licenses/sharp-libvips/`를 **한 묶음**으로 Ubuntu 서버의 별도 임시 디렉터리에 전송한다. 예를 들어 빌드 호스트에서 `rsync -a dist/nubo-runtime/ USER@HOST:~/nubo-reaction-runtime/`을 사용한다. 실행 중인 파일을 전송 도중 덮어쓰지 않는다.
 
-3. `deploy/release-sources.json`은 기존 v1.3.2 릴리스의 GOAPI `367e8fb`을 고정한다. 이번 개발 커밋을 배포할 때 `./bin/nubo download`를 실행하면 새 GOAPI가 설치되지 않는다. 새 공식 릴리스 자산과 checksum이 게시되기 전에는 위에서 직접 빌드한 묶음을 사용한다.
+3. v2.0.1 이상에서는 `./bin/nubo download`로 리액션을 지원하는 공식 GOAPI를 설치할 수 있다. 직접 빌드한 묶음은 아직 릴리스하지 않은 커밋을 배포할 때만 쓴다.
 
 ## 서버 적용
 

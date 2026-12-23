@@ -89,7 +89,7 @@ jobs:
       - name: Upload release candidate
         uses: actions/upload-artifact@v7
         with:
-          name: nubo-v1.3-assets
+          name: nubo-release-assets
           path: |
             dist/nubo-linux-amd64
             dist/nubo-linux-amd64.sha256
@@ -120,7 +120,7 @@ jobs:
       - name: Download release candidate
         uses: actions/download-artifact@v8
         with:
-          name: nubo-v1.3-assets
+          name: nubo-release-assets
           path: dist
 
       - name: Bootstrap and download runtime without service changes
@@ -139,7 +139,7 @@ jobs:
       - name: Download verified release candidate
         uses: actions/download-artifact@v8
         with:
-          name: nubo-v1.3-assets
+          name: nubo-release-assets
           path: dist
 
       - name: Publish immutable release assets
