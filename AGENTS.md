@@ -22,6 +22,7 @@ NUBO is a reusable community builder and media-oriented publishing platform. It 
 - Run validation proportional to the change. For frontend work, include relevant lint/type/build/tests where available.
 - Treat the frontend and the sibling GOAPI backend repository as one product; check API contract effects across both repositories.
 - Build the official GOAPI binary only through GOAPI's `./scripts/build-ubuntu22.sh`; never publish a binary compiled directly on the host OS.
+- Follow `docs/REMOTE_DEPLOY.md` when deploying to production servers. This repository is public: keep real hosts, accounts, and paths only in the gitignored `.env.deploy*` files.
 
 ## Current design direction
 

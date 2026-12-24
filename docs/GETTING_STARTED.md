@@ -160,17 +160,19 @@ server {
 
 1. 로컬 NUBO 폴더에 `.env.deploy` 파일을 만듭니다 (`.gitignore` 처리됨):
    ```bash
-   DEPLOY_HOST="ubuntu@your-server-ip"
-   DEPLOY_DIR="/home/ubuntu/nubo"
-   TMUX_SESSION="nubo"
-   TMUX_WINDOW="web"
-   HEALTH_URL="https://community.example.com/health"
+   NUBO_DEPLOY_HOST=ubuntu@your-server-ip
+   NUBO_DEPLOY_DIR=/home/ubuntu/nubo
+   NUBO_TMUX_SESSION=nubo
+   NUBO_TMUX_WINDOW=web
+   NUBO_DEPLOY_PORT=3000
    ```
 2. 원격 배포 스크립트 실행:
    ```bash
    ./scripts/deploy-frontend.sh --env-file .env.deploy
    ```
    로컬에서 `npm run build` 실행 → `.output`만 `rsync` 전송 → tmux 웹 프로세스 재시작 → 20초 헬스체크 수행 → 실패 시 `.output-prev`로 자동 롤백합니다.
+
+GOAPI까지 함께 배포하거나 여러 사이트를 운영한다면 [운영 서버 배포 절차](REMOTE_DEPLOY.md)를 따르세요.
 
 ---
 
