@@ -250,6 +250,26 @@ type UserBadge = {
 - 스키마 이행: `goapi install`이 `comment`에 `parent_uid`·`depth`·`idx_comment_parent`를 추가하고
   2단계 시절 데이터를 백필한다(답글 `parent_uid = reply_uid`, `depth = 1`). 재실행 가능하다.
 
+## 알림과 푸시
+
+| type | 받는 사람과 상황 |
+|---:|---|
+| 0 | 글 작성자: 좋아요 |
+| 1 | 댓글 작성자: 좋아요 또는 '도움됐어요' |
+| 2 | 글 작성자: 새 댓글·답글 |
+| 3 | 답글이 달린 댓글의 작성자(GOAPI `448f201`부터), `@닉네임`으로 불린 사람 |
+| 4 | 메시지 받은 사람 |
+
+- 자기 행동과 `(deleted)` 댓글에 단 답글은 알리지 않는다. 글 작성자가 답글을 받은 사람이면 type 3만 보낸다.
+- `GET /home/noti/load` 항목의 `id`와 `boardType`으로 글이 있는 게시판을 구분한다.
+- 푸시 데이터는 모두 문자열이며 `type`, `postUid`, `fromUserUid`, `boardId`다. `boardId`는 GOAPI `448f201`부터
+  들어가고 메시지에서는 빈 문자열이다. 이전 서버도 있으므로 앱은 값이 없을 때를 처리한다.
+
+## 첨부 사진 순서
+
+글쓰기 요청의 첨부 순서가 상세 `images`의 순서이며 첫 사진이 표지다. GOAPI `448f201` 전에는 동시에 저장해
+순서가 섞일 수 있었다. 그때 올린 글의 순서는 바뀌지 않는다.
+
 ## 요청·응답 타입의 현재 source of truth
 
 - GOAPI request/result 구조: `goapi/pkg/models`와 각 handler의 query/form binding
