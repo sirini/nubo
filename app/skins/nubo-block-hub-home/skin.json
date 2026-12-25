@@ -1,14 +1,14 @@
 {
   "key": "nubo-block-hub-home",
   "name": "블록 홈 스킨 (NUBO 소개 포함)",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "author": "sirini",
   "website": "https://nubohub.org",
-  "description": "블록 홈 맨 위에 NUBO 소개와 설치, GitHub 링크를 더한 nubohub.org용 홈입니다",
+  "description": "NUBO 소개와 특장점, 설치 안내 페이지를 먼저 보여 주고 게시판 블록을 잇는 nubohub.org용 홈입니다",
   "preview": "preview.png",
   "features": [
-    "NUBO 소개 영역",
-    "설치 명령 복사",
+    "게시판을 쌓아 보는 첫 화면",
+    "설치 안내 페이지 (/install)",
     "게시판 종류별 블록",
     "라이트/다크 모드"
   ],

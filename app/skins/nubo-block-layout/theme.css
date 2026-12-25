@@ -1,7 +1,7 @@
 /**
- * NUBO Block — 파랑과 노랑 두 색으로 쌓는 블록 테마
+ * NUBO Block — 회색 계열의 면을 쌓고 파랑은 한 자리에만 쓰는 블록 테마
  *
- * 넓은 자리(1, 4)는 파랑, 좁은 자리(2, 3)는 노랑과 옅은 파랑을 쓴다.
+ * 1은 짙은 회색, 2와 3은 중간·옅은 회색, 4만 파랑이다.
  * 레이아웃이 <html data-nubo-theme="block">을 붙인 동안에만 적용된다.
  *   --block-n       면을 채우는 색
  *   --block-n-on    그 면 위의 글자색
@@ -11,70 +11,75 @@
   --radius: 0.5rem;
   --font-display: "IBM Plex Sans KR", "Pretendard Variable", sans-serif;
 
-  --background: #e9edf2;
-  --foreground: #1c2430;
+  --background: #f3f4f6;
+  --foreground: #1a1d23;
   --card: #ffffff;
-  --card-foreground: #1c2430;
+  --card-foreground: #1a1d23;
   --popover: #ffffff;
-  --popover-foreground: #1c2430;
+  --popover-foreground: #1a1d23;
   --primary: #2456b8;
   --primary-foreground: #ffffff;
-  --secondary: #dfe5ec;
-  --secondary-foreground: #1c2430;
-  --muted: #e3e8ee;
-  --muted-foreground: #556172;
-  --accent: #dde4ec;
-  --accent-foreground: #1c2430;
-  --border: #cfd7e0;
-  --input: #bcc7d3;
+  --secondary: #e6e8eb;
+  --secondary-foreground: #1a1d23;
+  --muted: #e9ebee;
+  --muted-foreground: #5c626c;
+  --accent: #e6e8eb;
+  --accent-foreground: #1a1d23;
+  --border: #dadde2;
+  --input: #c4c8cf;
   --ring: #2456b8;
-  --surface: #f5f7f9;
-  --surface-subtle: #e6ebf0;
-  --media: #c9d2dc;
-  --media-foreground: #1c2430;
+  --surface: #f8f9fa;
+  --surface-subtle: #eceef0;
+  --media: #d3d6db;
+  --media-foreground: #1a1d23;
 
-  --block-1: #2456b8;
+  --block-1: #2b2f37;
   --block-1-on: #ffffff;
-  --block-1-text: #2456b8;
-  --block-2: #ffc93c;
-  --block-2-on: #1b2540;
-  --block-2-text: #2456b8;
-  --block-3: #d3e0f7;
-  --block-3-on: #1b2540;
-  --block-3-text: #2456b8;
+  --block-1-text: #2b2f37;
+  --block-2: #c8ccd3;
+  --block-2-on: #1a1d23;
+  --block-2-text: #4a505a;
+  --block-3: #dfe2e6;
+  --block-3-on: #1a1d23;
+  --block-3-text: #4a505a;
   --block-4: #2456b8;
   --block-4-on: #ffffff;
   --block-4-text: #2456b8;
 }
 
 .dark[data-nubo-theme="block"] {
-  --background: #1b212b;
-  --foreground: #e8ecf2;
-  --card: #262e3a;
-  --card-foreground: #e8ecf2;
-  --popover: #2b3441;
-  --popover-foreground: #e8ecf2;
+  --background: #17191d;
+  --foreground: #eceef1;
+  --card: #22252b;
+  --card-foreground: #eceef1;
+  --popover: #282b32;
+  --popover-foreground: #eceef1;
   --primary: #9dbdf5;
   --primary-foreground: #14223a;
-  --secondary: #333d4b;
-  --secondary-foreground: #e8ecf2;
-  --muted: #303a47;
-  --muted-foreground: #a7b2c1;
-  --accent: #364150;
-  --accent-foreground: #e8ecf2;
-  --border: #3b4655;
-  --input: #4a5667;
+  --secondary: #31353d;
+  --secondary-foreground: #eceef1;
+  --muted: #2d3138;
+  --muted-foreground: #a9afb9;
+  --accent: #343841;
+  --accent-foreground: #eceef1;
+  --border: #383d46;
+  --input: #4a505b;
   --ring: #9dbdf5;
-  --surface: #212833;
-  --surface-subtle: #303a47;
-  --media: #333d4b;
-  --media-foreground: #e8ecf2;
+  --surface: #1d2025;
+  --surface-subtle: #2d3138;
+  --media: #31353d;
+  --media-foreground: #eceef1;
 
-  --block-1-text: #9dbdf5;
-  --block-2-text: #ffd76a;
-  --block-3: #33486f;
-  --block-3-on: #e3ecfb;
-  --block-3-text: #9dbdf5;
+  --block-1: #d9dce1;
+  --block-1-on: #1a1d23;
+  --block-1-text: #eceef1;
+  --block-2: #5a606b;
+  --block-2-on: #ffffff;
+  --block-2-text: #c5cad2;
+  --block-3: #3a3f48;
+  --block-3-on: #eceef1;
+  --block-3-text: #c5cad2;
+  --block-4: #2f62c6;
   --block-4-text: #9dbdf5;
 }
 

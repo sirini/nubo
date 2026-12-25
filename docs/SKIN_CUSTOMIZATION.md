@@ -36,7 +36,7 @@
 | **블록** | 여러 종류의 게시판을 함께 쓰는 커뮤니티 | `nubo-block-layout`, `nubo-block-home`, `nubo-block-board`, `nubo-block-blog` |
 | **전시실** | 사진 커뮤니티 | `nubo-exhibit-layout`, `nubo-exhibit-home`, `nubo-exhibit-gallery` |
 
-`nubo-block-hub-home`은 블록 홈에 NUBO 소개를 얹은 nubohub.org용 홈입니다. 블록 레이아웃은 메뉴 순서대로 게시판에 파랑·노랑·옅은 파랑·파랑을 배정하고, 스킨은 이를 `--board`(현재 게시판)와 `--board-<게시판 id>` 변수로 읽습니다.
+`nubo-block-hub-home`은 블록 홈에 NUBO 소개를 얹은 nubohub.org용 홈입니다. 홈 스킨 폴더에 `Install.vue`가 있으면 `/install` 주소와 메뉴가 생기고, 없으면 404입니다. 블록 레이아웃은 메뉴 순서대로 게시판에 짙은 회색·중간 회색·옅은 회색·파랑을 배정하고, 스킨은 이를 `--board`(현재 게시판)와 `--board-<게시판 id>` 변수로 읽습니다.
 
 ---
 

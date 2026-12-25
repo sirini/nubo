@@ -10,15 +10,17 @@ export const useLayoutProvider = (): NuboLayoutContext => {
   const home = useHomeStore()
   const { t } = useI18n()
   const { hasItems } = useItemKinds()
+  const { available: hasInstallGuide } = useInstallGuide()
 
   return {
     isAdmin: computed(() => auth.isAdmin),
     isLoggedIn: computed(() => auth.isLoggedIn),
     user: computed(() => auth.user),
     menus: computed(() => home.menus),
-    siteLinks: computed(() =>
-      hasItems.value ? [{ key: "items", label: t("item.listTitle"), to: "/item" }] : [],
-    ),
+    siteLinks: computed(() => [
+      ...(hasItems.value ? [{ key: "items", label: t("item.listTitle"), to: "/item" }] : []),
+      ...(hasInstallGuide.value ? [{ key: "install", label: t("hub.navInstall"), to: "/install" }] : []),
+    ]),
     accountLinks: computed(() =>
       home.menus.some((group) => group.boards.some((board) => board.type === BOARD.TRADE))
         ? [{ key: "trades", label: t("trade.myTrades"), to: "/trade" }]

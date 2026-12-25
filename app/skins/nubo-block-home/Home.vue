@@ -42,7 +42,7 @@
       </p>
     </header>
 
-    <section :class="isSearching ? '' : 'mt-12'" aria-labelledby="block-feed-title">
+    <section v-if="feed || isSearching" :class="isSearching ? '' : 'mt-12'" aria-labelledby="block-feed-title">
       <div class="mb-4 flex items-end justify-between gap-4">
         <h2
           id="block-feed-title"
@@ -99,6 +99,8 @@ import BlockFeedItem from "./components/BlockFeedItem.vue"
 import BlockPanel from "./components/BlockPanel.vue"
 
 defineOptions({ name: "NuboBlockHome" })
+// 소개가 중심인 홈은 게시판 블록만 남기고 이어지는 글 목록을 끈다.
+withDefaults(defineProps<{ feed?: boolean }>(), { feed: true })
 
 // 홈 요청 수를 제한한다. 넘치는 게시판은 이름으로만 안내한다.
 const MAX_BLOCKS = 6
