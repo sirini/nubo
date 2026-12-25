@@ -34,7 +34,7 @@
               <AvatarFallback class="text-xs">{{ recoverChars(partner.user.name).charAt(0) }}</AvatarFallback>
             </Avatar>
             <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium">{{ recoverChars(partner.user.name) }}</p>
+              <p class="truncate text-sm font-medium">{{ recoverChars(partner.user.name) }} <UserMemo :user="partner.user" /></p>
               <p class="nubo-meta">
                 {{ partner.askedHere ? t("trade.askedHere") : t("trade.lastChat", { date: date(partner.lastChat) }) }}
               </p>

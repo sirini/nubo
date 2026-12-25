@@ -3,7 +3,7 @@
     v-if="deal.previewTitle || deal.previewDescription || deal.officialUrl"
     class="mt-6 rounded-xl border border-border/80 bg-surface/60 p-5"
   >
-    <h2 class="text-sm font-semibold text-foreground">{{ t("deal.introTitle") }}</h2>
+    <h2 class="text-sm font-semibold text-foreground">{{ t(source ? "deal.introTitle" : "deal.introTitlePlain") }}</h2>
     <p v-if="deal.previewTitle" class="mt-2 break-keep text-sm font-medium">{{ recoverChars(deal.previewTitle) }}</p>
     <p v-if="deal.previewDescription" class="mt-1 whitespace-pre-line text-sm leading-6 text-muted-foreground">
       {{ recoverChars(deal.previewDescription) }}

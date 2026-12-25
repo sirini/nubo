@@ -13,7 +13,7 @@
       </span>
       <span class="nubo-meta block">
         <template v-if="post.deal?.ended">{{ t("deal.ended") }} · </template>
-        {{ recoverChars(post.writer.name) }} · {{ date(post.submitted) }} · {{ t("board.comments") }} {{ num(post.comment) }}
+        {{ recoverChars(post.writer.name) }} <UserMemo :user="post.writer" /> · {{ date(post.submitted) }} · {{ t("board.comments") }} {{ num(post.comment) }}
       </span>
     </span>
   </NuxtLink>

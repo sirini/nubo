@@ -40,7 +40,7 @@
                 style="font-family: var(--font-display, inherit)"
                 >{{ recoverChars(post.title) }}</span
               >
-              <span class="block truncate text-sm text-muted-foreground">{{ recoverChars(post.writer.name) }}</span>
+              <span class="block truncate text-sm text-muted-foreground">{{ recoverChars(post.writer.name) }} <UserMemo :user="post.writer" /></span>
             </span>
             <ExhibitLikes :count="post.like" />
           </span>

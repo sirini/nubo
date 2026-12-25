@@ -107,6 +107,7 @@
             <span class="truncate font-medium text-foreground">{{
               recoverChars(featuredPost.writer.name)
             }}</span>
+            <UserMemo :user="featuredPost.writer" />
           </NuxtLink>
           <div class="nubo-meta flex items-center gap-3">
             <ReactionSummary
@@ -161,6 +162,7 @@
                 </AvatarFallback>
               </Avatar>
               <span class="truncate">{{ recoverChars(post.writer.name) }}</span>
+              <UserMemo :user="post.writer" />
             </NuxtLink>
             <div class="nubo-meta flex items-center gap-3">
               <ReactionSummary :state="{ reactions: post.reactions, myReaction: post.myReaction }" />

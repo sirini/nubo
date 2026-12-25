@@ -11,6 +11,7 @@
           <h1 class="truncate text-3xl font-semibold tracking-tight">
             {{ recoverChars(profileUser.name) }}
           </h1>
+          <UserMemo editable :user="profileUser" />
           <Badge v-if="profileUser.admin" variant="outline" class="gap-1.5">
             <ShieldCheckIcon class="size-3.5" /> {{ t("profile.adminBadge") }}
           </Badge>

@@ -4,6 +4,7 @@
       <h1 class="break-keep text-2xl font-semibold leading-snug tracking-[-0.03em] sm:text-3xl">{{ recoverChars(view.post.title) }}</h1>
       <p class="nubo-meta mt-3 flex flex-wrap items-center gap-x-1.5">
         <NuxtLink :to="`/user/${view.post.writer.uid}`" class="font-medium text-foreground hover:underline">{{ recoverChars(view.post.writer.name) }}</NuxtLink>
+        <UserMemo editable :user="view.post.writer" />
         <UserInlineBadges v-if="view.post.writer.badges?.length" :badges="view.post.writer.badges" />
         <span>· {{ dateFull(view.post.submitted) }} · {{ t("board.views") }} {{ num(view.post.hit) }}</span>
       </p>

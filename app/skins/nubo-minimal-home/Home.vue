@@ -106,6 +106,7 @@
               {{ recoverChars(photo.title) }}
             </p>
             <span class="nubo-meta shrink-0">{{ recoverChars(photo.writer.name) }}</span>
+            <UserMemo :user="photo.writer" />
           </div>
         </NuxtLink>
       </div>

@@ -23,6 +23,7 @@
               <div>
                 <div class="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <span>{{ comment.writer.name }}</span>
+                  <UserMemo editable :user="comment.writer" />
                 <UserInlineBadges v-if="comment.writer.badges?.length" :badges="comment.writer.badges" />
                   <span
                     v-if="replyTo"

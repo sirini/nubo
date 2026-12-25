@@ -27,7 +27,7 @@
       >
         <div class="flex min-w-0 flex-col">
           <div class="nubo-meta">
-            {{ recoverChars(post.writer.name) }} · {{ date(post.submitted) }}
+            {{ recoverChars(post.writer.name) }} <UserMemo :user="post.writer" /> · {{ date(post.submitted) }}
           </div>
           <h3
             class="mt-2.5 line-clamp-2 text-base font-semibold leading-snug tracking-[-0.015em] text-foreground transition-colors group-hover:text-muted-foreground"

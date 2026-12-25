@@ -5,6 +5,7 @@
     </component>
     <LegalFooter v-if="!homeHasPolicyLinks" />
     <UserAchievementCelebration />
+    <UserMemoDialog v-if="auth.isLoggedIn" />
   </div>
 </template>
 

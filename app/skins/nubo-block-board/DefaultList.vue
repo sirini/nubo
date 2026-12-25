@@ -71,6 +71,7 @@
                 </span>
                 <span class="nubo-meta mt-1 flex min-w-0 gap-2.5">
                   <span class="truncate font-medium text-foreground/80">{{ recoverChars(post.writer.name) }}</span>
+                  <UserMemo :user="post.writer" />
                   <time class="shrink-0">{{ date(post.submitted) }}</time>
                   <span class="shrink-0">{{ t("board.views") }} {{ num(post.hit) }}</span>
                   <span v-if="config.useCategory && post.category.name" class="hidden truncate sm:inline">

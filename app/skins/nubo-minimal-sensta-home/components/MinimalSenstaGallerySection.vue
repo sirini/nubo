@@ -50,7 +50,7 @@
                   {{ recoverChars(post.title) }}
                 </h3>
                 <p class="nubo-meta mt-1 truncate">
-                  {{ recoverChars(post.writer.name) }} · {{ date(post.submitted) }}
+                  {{ recoverChars(post.writer.name) }} <UserMemo :user="post.writer" /> · {{ date(post.submitted) }}
                 </p>
               </div>
               <div class="nubo-meta flex shrink-0 items-center gap-3 tabular-nums">
@@ -101,6 +101,7 @@
               </h3>
               <div class="nubo-meta mt-1 flex items-center justify-between gap-2 tabular-nums">
                 <span class="truncate">{{ recoverChars(post.writer.name) }}</span>
+                <UserMemo :user="post.writer" />
                 <span class="flex shrink-0 items-center gap-2.5">
                   <span class="inline-flex items-center gap-1">
                     <HeartIcon

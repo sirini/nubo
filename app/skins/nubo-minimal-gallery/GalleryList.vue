@@ -122,6 +122,7 @@
                 </h2>
                 <p class="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                   <span class="truncate">{{ recoverChars(post.writer.name) }}</span>
+                  <UserMemo :user="post.writer" />
                   <UserInlineBadges :badges="post.writer.badges" />
                 </p>
               </div>

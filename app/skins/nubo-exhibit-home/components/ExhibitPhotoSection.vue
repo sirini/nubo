@@ -37,7 +37,7 @@
         <span class="mt-2.5 flex items-baseline justify-between gap-3">
           <span class="min-w-0">
             <span class="block truncate font-medium group-hover:underline">{{ recoverChars(item.title) }}</span>
-            <span class="block truncate text-sm text-muted-foreground">{{ recoverChars(item.writer.name) }}</span>
+            <span class="block truncate text-sm text-muted-foreground">{{ recoverChars(item.writer.name) }} <UserMemo :user="item.writer" /></span>
           </span>
           <ExhibitLikes :count="item.like" />
         </span>

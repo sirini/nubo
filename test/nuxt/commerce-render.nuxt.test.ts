@@ -85,10 +85,11 @@ describe("commerce screens", () => {
     const wrapper = await mountSuspended(DealView, provideView(view((value) => {
       value.post.deal = {
         ...emptyDeal(), url: "https://shop.example/1", shop: "A &amp; B", price: 80, originalPrice: 100, currency: "USD",
-        affiliate: true, checked: 1, closed: false, ended: false, discountRate: 20,
+        affiliate: true, coupon: "SAVE", checked: 1, closed: false, ended: false, discountRate: 20,
       }
     })))
     const text = wrapper.text()
+    expect(text).not.toContain("(선택)")
     for (const part of ["렌즈 & 필터", "20%", "A & B에서 보기", "수수료를 받습니다"]) expect(text).toContain(part)
     expect(wrapper.get('a[href="https://shop.example/1"]').attributes("rel")).toContain("sponsored")
     wrapper.unmount()

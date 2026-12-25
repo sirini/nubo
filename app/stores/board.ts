@@ -70,6 +70,10 @@ export const useBoardStore = defineStore("board", () => {
 
     if (!response || !response.success || !response.result) {
       view.value = BOARD_VIEW_RESULT
+      // 없거나 지운 글은 빈 글 대신 404 화면을 보여 주고, 검색엔진도 없는 주소로 알게 한다.
+      if (response?.error.includes("post does not belong to this board")) {
+        throw createError({ statusCode: 404, statusMessage: "Post not found", fatal: true })
+      }
       toast(`❌ 게시글 내용을 가져오지 못했습니다: ${apiErrorText(response?.error, t)}`)
       return false
     }

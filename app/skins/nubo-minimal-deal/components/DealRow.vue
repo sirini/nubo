@@ -26,7 +26,7 @@
       </span>
       <DealPrice v-if="post.deal" :deal="post.deal" />
       <span class="nubo-meta block">
-        {{ recoverChars(post.writer.name) }} · {{ date(post.submitted) }} · {{ t("board.comments") }} {{ num(post.comment) }}
+        {{ recoverChars(post.writer.name) }} <UserMemo :user="post.writer" /> · {{ date(post.submitted) }} · {{ t("board.comments") }} {{ num(post.comment) }}
         <template v-if="post.like > 0"> · {{ t("board.colRecommend") }} {{ num(post.like) }}</template>
         <template v-if="post.deal?.affiliate"> · {{ t("deal.affiliateShort") }}</template>
       </span>

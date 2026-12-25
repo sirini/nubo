@@ -75,6 +75,7 @@
           <div class="min-w-0 flex-1 space-y-1">
             <p class="text-[13px] leading-snug text-foreground">
               <span class="font-medium">{{ recoverChars(noti.fromUser.name) }}</span>
+              <UserMemo :user="noti.fromUser" />
               <span class="text-muted-foreground">{{ t("noti.actorSuffix") }} {{ presentation(noti).action }}</span>
             </p>
             <div class="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">

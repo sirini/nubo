@@ -149,6 +149,7 @@
               </span>
               <span class="nubo-meta mt-0.5 flex gap-2">
                 <span class="truncate">{{ recoverChars(post.writer.name) }}</span>
+                <UserMemo :user="post.writer" />
                 <time class="shrink-0">{{ date(post.submitted) }}</time>
               </span>
             </span>

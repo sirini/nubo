@@ -4,6 +4,8 @@
 
     <UserPointProgressCard v-if="isMe" />
 
+    <UserMemoCard v-if="isMe" />
+
     <UserAchievementShelf :badges="profileUser.badges ?? []" />
 
     <TradeReputationCard :user-uid="profileUser.uid" />

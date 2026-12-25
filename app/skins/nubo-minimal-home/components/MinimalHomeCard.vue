@@ -10,6 +10,7 @@
             {{ recoverChars(boardName) }}
           </NuxtLink>
           <span>{{ recoverChars(post.writer.name) }}</span>
+          <UserMemo :user="post.writer" />
           <span>·</span>
           <span>{{ date(post.submitted) }}</span>
         </div>

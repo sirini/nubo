@@ -100,7 +100,7 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 | 인증 공개 | Public | `POST /auth/{signin,signup,reset-password,refresh,checkemail,checkname,verify,logout}`; `GET /auth/signup/status` |
 | 인증 계정 | JWT | `GET /auth/load`; `PATCH /auth/update`; `DELETE /auth/account` |
 | 사용자 공개 | Public | `GET /auth/user/info`; `POST /auth/user/change-password` |
-| 사용자 보호 | JWT | `GET /auth/user/{report,permission,restriction}`; `POST /auth/user/{report,report/content,manage}`; `PUT /auth/user/block`; `DELETE /auth/user/block` |
+| 사용자 보호 | JWT | `GET /auth/user/{report,permission,restriction,memos}`; `POST /auth/user/{report,report/content,manage}`; `PUT /auth/user/{block,memo}`; `DELETE /auth/user/block` |
 | 사용자 업적 | JWT | `GET /auth/user/achievements`; `PATCH /auth/user/achievements` |
 | OAuth·네이티브 인증 | Public · Direct | `GET /auth/{google,naver,kakao}/{request,callback}`; `POST /auth/android/{google,refresh}` |
 | 네이티브 푸시 | JWT · Direct | `POST /push/device`; `DELETE /push/device` (Android `token` 필드에는 FCM 설치 ID(FID) 전달) |
@@ -390,6 +390,10 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
   후보값이고, `warnings`는 자료끼리 또는 이미 적은 내용과 다른 점이다. 화면 캡처가 없으면 자료에 실제로 적힌 금액만 돌려준다. 쓸 만한 내용이
   없으면 `no product information could be read` 오류를 주고 포인트를 받지 않는다. 비용은 `pointCosts.deal`(기본 15)이며, 관리자 설정 저장에서
   이 값을 보내지 않으면 기존 값을 유지한다.
+- **회원 메모**: `GET /auth/user/memos`는 내가 남긴 메모 `[{userUid, name, firstName, memo, updated}]`를, `PUT /auth/user/memo` `{targetUserUid, memo}`는
+  저장한 메모를 돌려준다. 빈 `memo`는 메모를 지운다. 100자, 회원 2,000명까지이며 쓴 사람에게만 보이고 상대에게 알리지 않는다. `name`은 지금 이름,
+  `firstName`은 처음 메모할 때의 이름이다. 어느 한쪽이 탈퇴하면 메모도 지운다. 글과 댓글 응답은 바뀌지 않으므로 앱은 `writer.uid`로 찾아 표시한다.
+- **없는 글**: `GET /board/view`는 지운 글에도 `post does not belong to this board`를 돌려주고, 웹은 이때 404로 응답한다.
 - **아이템 등록**: `POST /item/request`는 회원에게는 승인 대기, UID 1에게는 바로 공개로 처리한다. 검색어는 이름, 브랜드, 종류 이름에서 찾는다.
 - **아이템**: 글쓰기와 수정의 `itemUids`(쉼표로 구분)로 글을 연결한다. 빈 값은 연결을 모두 지우고, 필드가 없으면 그대로 둔다. 글 보기에는
   `items`가 추가된다. `GET /item/view?slug=`의 `redirect`가 있으면 합쳐진 아이템이므로 그 주소로 이동한다.

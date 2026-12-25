@@ -32,6 +32,7 @@
             >
               {{ recoverChars(view.post.writer.name) }}
             </NuxtLink>
+            <UserMemo editable :user="view.post.writer" />
             <UserInlineBadges :badges="view.post.writer.badges" />
           </div>
           <p v-if="view.post.writer.signature" class="mt-0.5 truncate text-xs text-muted-foreground">

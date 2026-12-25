@@ -117,6 +117,7 @@
               </AvatarFallback>
             </Avatar>
             <span class="truncate">{{ recoverChars(leadPost.writer.name) }}</span>
+            <UserMemo :user="leadPost.writer" />
           </NuxtLink>
 
           <div class="nubo-meta flex shrink-0 items-center gap-3 tabular-nums">
@@ -206,6 +207,7 @@
               </AvatarFallback>
             </Avatar>
             <span class="truncate">{{ recoverChars(post.writer.name) }}</span>
+            <UserMemo :user="post.writer" />
           </NuxtLink>
 
           <div class="nubo-meta flex shrink-0 items-center gap-2.5 tabular-nums">

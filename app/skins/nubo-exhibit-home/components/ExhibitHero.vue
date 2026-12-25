@@ -32,6 +32,7 @@
         <NuxtLink :to="`/user/${post.writer.uid}`" class="font-semibold hover:underline">
           {{ recoverChars(post.writer.name) }}
         </NuxtLink>
+        <UserMemo :user="post.writer" />
       </p>
       <p
         v-if="note"

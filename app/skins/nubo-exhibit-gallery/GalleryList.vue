@@ -61,6 +61,7 @@
               </span>
               <span class="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
                 <span class="truncate">{{ recoverChars(post.writer.name) }}</span>
+                <UserMemo :user="post.writer" />
                 <UserInlineBadges :badges="post.writer.badges" />
               </span>
             </span>

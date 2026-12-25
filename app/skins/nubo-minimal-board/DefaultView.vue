@@ -47,6 +47,7 @@
                 >
                   {{ recoverChars(view.post.writer.name) }}
                 </NuxtLink>
+                <UserMemo editable :user="view.post.writer" />
                 <p class="nubo-meta">
                   {{ dateFull(view.post.submitted) }} · {{ t("board.views") }} {{ num(view.post.hit) }} · {{ t("board.comments") }}
                   {{ num(view.post.comment) }}

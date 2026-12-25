@@ -48,8 +48,8 @@ const shopName = computed(() => recoverChars(props.deal.shop) || linkHost(props.
 const facts = computed(() =>
   [
     { label: t("deal.shop"), value: shopName.value },
-    { label: t("deal.coupon"), value: recoverChars(props.deal.coupon) },
-    { label: t("deal.ends"), value: props.deal.ends ? dateFull(props.deal.ends) : "" },
+    { label: t("deal.couponLabel"), value: recoverChars(props.deal.coupon) },
+    { label: t("deal.endsLabel"), value: props.deal.ends ? dateFull(props.deal.ends) : "" },
   ].filter((fact) => fact.value),
 )
 

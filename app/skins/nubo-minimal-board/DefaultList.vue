@@ -95,6 +95,7 @@
 
                   <div class="nubo-meta flex items-center gap-2 md:hidden">
                     <span>{{ recoverChars(notice.writer.name) }}</span>
+                    <UserMemo :user="notice.writer" />
                     <span>·</span>
                     <span>{{ date(notice.submitted) }}</span>
                     <span>·</span>
@@ -112,6 +113,7 @@
                   <span class="truncate text-xs text-foreground/90">{{
                     recoverChars(notice.writer.name)
                   }}</span>
+                  <UserMemo :user="notice.writer" />
                 </div>
               </TableCell>
 
@@ -173,6 +175,7 @@
                       {{ recoverChars(post.category.name) }} ·
                     </span>
                     <span>{{ recoverChars(post.writer.name) }}</span>
+                    <UserMemo :user="post.writer" />
                     <span>·</span>
                     <span>{{ date(post.submitted) }}</span>
                     <span>·</span>
@@ -190,6 +193,7 @@
                   <span class="truncate text-xs text-muted-foreground">{{
                     recoverChars(post.writer.name)
                   }}</span>
+                  <UserMemo :user="post.writer" />
                 </div>
               </TableCell>
 

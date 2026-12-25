@@ -19,6 +19,7 @@
           <NuxtLink :to="`/user/${view.post.writer.uid}`" class="truncate font-semibold hover:underline">
             {{ recoverChars(view.post.writer.name) }}
           </NuxtLink>
+          <UserMemo editable :user="view.post.writer" />
           <UserInlineBadges :badges="view.post.writer.badges" />
         </div>
         <dl

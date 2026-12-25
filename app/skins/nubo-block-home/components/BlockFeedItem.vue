@@ -25,6 +25,7 @@
             <AvatarFallback class="text-[10px]">{{ recoverChars(post.writer.name).charAt(0) }}</AvatarFallback>
           </Avatar>
           <span class="truncate">{{ recoverChars(post.writer.name) }}</span>
+          <UserMemo :user="post.writer" />
           <time class="shrink-0">{{ date(post.submitted) }}</time>
         </span>
         <span class="flex items-center gap-3">

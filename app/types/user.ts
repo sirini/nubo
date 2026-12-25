@@ -153,3 +153,12 @@ export type UpdateUserInfoParam = {
   profile: File | null
   oldProfile: string
 }
+
+// 다른 회원에게 붙인 메모. firstName은 처음 메모할 때의 이름이다.
+export type UserMemo = {
+  userUid: number
+  name: string
+  firstName: string
+  memo: string
+  updated: number
+}

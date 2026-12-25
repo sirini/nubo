@@ -25,6 +25,7 @@
             <span class="line-clamp-2 leading-snug group-hover:underline">{{ recoverChars(post.title) }}</span>
             <span class="nubo-meta mt-1 flex gap-3">
               <span class="truncate">{{ recoverChars(post.writer.name) }}</span>
+              <UserMemo :user="post.writer" />
               <time class="shrink-0">{{ date(post.submitted) }}</time>
               <span v-if="post.comment" class="shrink-0">{{ t("blockSkin.commentCount", { count: post.comment }) }}</span>
             </span>

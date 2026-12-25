@@ -33,6 +33,7 @@
           <div class="min-w-0 space-y-1">
             <p class="flex items-center gap-1.5 text-sm">
               <NuxtLink :to="`/user/${view.post.writer.uid}`" class="truncate font-medium hover:underline">{{ recoverChars(view.post.writer.name) }}</NuxtLink>
+              <UserMemo editable :user="view.post.writer" />
               <UserInlineBadges v-if="view.post.writer.badges?.length" :badges="view.post.writer.badges" />
             </p>
             <template v-if="trade.seller">

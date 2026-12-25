@@ -37,6 +37,7 @@
             <NuxtLink :to="`/user/${view.post.writer.uid}`" class="font-bold hover:underline">
               {{ recoverChars(view.post.writer.name) }}
             </NuxtLink>
+            <UserMemo editable :user="view.post.writer" />
             <p class="mt-0.5 flex flex-wrap gap-x-3 tabular-nums">
               <time>{{ date(view.post.submitted) }}</time>
               <span>{{ t("board.readingTime", { min: getReadingTime(view.post.content) }) }}</span>
