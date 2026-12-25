@@ -1,4 +1,4 @@
-export type AiAssistAction = "outline" | "review" | "polish"
+export type AiAssistAction = "outline" | "review" | "polish" | "deal"
 export type AiPolishTone = "warm" | "essay" | "informative" | "concise"
 export type AiProviderKey = "openai" | "openrouter" | "gemini" | "ollama" | "custom"
 export type AiReasoningEffort = "" | "auto" | "none" | "minimal" | "low" | "medium" | "high"
@@ -12,6 +12,8 @@ export type AiPointCosts = {
   outline: number
   review: number
   polish: number
+  // 이 기능을 모르는 예전 서버는 보내지 않는다.
+  deal?: number
 }
 
 export type AiEditorStatus = {
@@ -44,6 +46,41 @@ export type AiAssistRequest = {
   tags?: string[]
   selectedText?: string
   tone?: AiPolishTone
+  deal?: AiDealInput
+}
+
+// 구매 정보를 채울 때 AI에게 보여 줄 자료
+export type AiDealInput = {
+  url: string
+  officialUrl: string
+  note: string
+  image: string
+  current: string
+  now: string
+}
+
+// 작성자가 확인하고 쓰는 후보값
+export type AiDealResult = {
+  title: string
+  shop: string
+  price: number
+  originalPrice: number
+  currency: string
+  coupon: string
+  ends: string
+  productName: string
+  description: string
+  brand: string
+  model: string
+  highlights: string[]
+  tags: string[]
+  warnings: string[]
+  url: string
+  officialUrl: string
+  previewImage: string
+  affiliate: boolean
+  shopRead: boolean
+  officialRead: boolean
 }
 
 export type AiOutlineSection = {
@@ -83,6 +120,7 @@ export type AiAssistResponse = {
   outline?: AiOutlineResult
   review?: AiReviewResult
   polish?: AiPolishResult
+  deal?: AiDealResult
   pointsCharged: number
   remainingPoint: number
   dailyRemaining: number

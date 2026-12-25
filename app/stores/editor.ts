@@ -48,6 +48,8 @@ export const useEditorStore = defineStore("editor", () => {
   const attaches = ref<File[]>([])
   const deal = ref<DealForm>(emptyDeal())
   const linkedItems = ref<ItemLink[]>([])
+  // AI가 찾은 제품 이름. 새 아이템을 등록할 때 미리 채운다.
+  const itemHint = ref({ brand: "", name: "" })
   const categories = ref<Pair[]>([])
   const categoryUid = ref<number>(1)
   const config = ref<BoardConfig>(BOARD_CONFIG)
@@ -500,6 +502,7 @@ export const useEditorStore = defineStore("editor", () => {
     content.value = ""
     deal.value = emptyDeal()
     linkedItems.value = []
+    itemHint.value = { brand: "", name: "" }
     files.value = []
     isNotice.value = false
     isSecret.value = false
@@ -787,6 +790,8 @@ export const useEditorStore = defineStore("editor", () => {
     isWriting,
     lastDraftSavedAt,
     linkedItems,
+    itemHint,
+    hasMeaningfulContent,
     postUid,
     previewEditorSelectedImages,
     previewInsertImages,

@@ -18,7 +18,7 @@ const baseConfig = {
   inputCostPer1mUsd: 0.1,
   outputCostPer1mUsd: 0.5,
   dailyLimitPerUser: 20,
-  pointCosts: { outline: 10, review: 15, polish: 10 },
+  pointCosts: { outline: 10, review: 15, polish: 10, deal: 0 },
   reactionRewardPoint: 2,
   reactionDailyLimit: 10,
 }
@@ -78,6 +78,7 @@ describe("Admin AI policy panel", () => {
 
       await wrapper.find("form").trigger("submit")
       await vi.waitFor(() => expect(savedBodies.length).toBe(1))
+      expect(savedBodies[0]).toMatchObject({ pointCosts: { deal: 0 } })
       expect(savedBodies[0]?.enabled).toBe(true)
       expect(wrapper.text()).not.toContain("변경 사항이 아직 저장되지 않았습니다")
     } finally {

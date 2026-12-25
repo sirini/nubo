@@ -337,6 +337,10 @@
               <Input v-model.number="form.pointCosts.polish" type="number" min="0" max="10000" class="h-9 text-sm" />
             </div>
             <div class="space-y-1.5">
+              <label class="text-xs font-medium text-foreground">{{ t("admin.aiCostDealLabel") }}</label>
+              <Input v-model.number="form.pointCosts.deal" type="number" min="0" max="10000" class="h-9 text-sm" />
+            </div>
+            <div class="space-y-1.5">
               <label class="text-xs font-medium text-foreground">{{ t("admin.aiReactionRewardLabel") }}</label>
               <Input v-model.number="form.reactionRewardPoint" type="number" min="0" max="1000" class="h-9 text-sm" />
             </div>
@@ -430,6 +434,7 @@ const form = reactive<AdminAiSettingsUpdateParam>({
     outline: 10,
     review: 15,
     polish: 10,
+    deal: 15,
   },
   reactionRewardPoint: 2,
   reactionDailyLimit: 10,
@@ -501,6 +506,7 @@ const applyResult = (
   form.pointCosts.outline = config.pointCosts.outline
   form.pointCosts.review = config.pointCosts.review
   form.pointCosts.polish = config.pointCosts.polish
+  form.pointCosts.deal = config.pointCosts.deal ?? 15
   form.reactionRewardPoint = config.reactionRewardPoint
   form.reactionDailyLimit = config.reactionDailyLimit
   usage.value = monthly

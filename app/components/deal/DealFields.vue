@@ -4,7 +4,7 @@
 
     <div class="space-y-1.5">
       <Label for="deal-url" class="text-xs text-muted-foreground">{{ t("deal.url") }}</Label>
-      <Input id="deal-url" v-model.trim="deal.url" type="url" inputmode="url" maxlength="2000" placeholder="https://" required />
+      <Input id="deal-url" v-model.trim="deal.url" type="url" inputmode="url" maxlength="4000" placeholder="https://" required />
       <label class="inline-flex cursor-pointer items-start gap-2 pt-1 text-xs leading-5 text-muted-foreground">
         <Checkbox v-model="deal.affiliate" class="mt-0.5" /> {{ t("deal.affiliateCheck") }}
       </label>
@@ -13,13 +13,15 @@
     <div class="space-y-1.5">
       <Label for="deal-official" class="text-xs text-muted-foreground">{{ t("deal.officialUrl") }}</Label>
       <div class="flex flex-col gap-2 sm:flex-row">
-        <Input id="deal-official" v-model.trim="deal.officialUrl" type="url" inputmode="url" maxlength="2000" placeholder="https://" />
+        <Input id="deal-official" v-model.trim="deal.officialUrl" type="url" inputmode="url" maxlength="4000" placeholder="https://" />
         <Button type="button" variant="outline" class="shrink-0" :disabled="loading || !(deal.officialUrl || deal.url)" @click="fetchPreview">
           <Spinner v-if="loading" /><DownloadIcon v-else class="size-4" /> {{ t("deal.fetch") }}
         </Button>
       </div>
       <p class="text-xs leading-5 text-muted-foreground">{{ t("deal.fetchHint") }}</p>
     </div>
+
+    <DealAiFill />
 
     <div v-if="hasPreview" class="space-y-3 rounded-lg border border-border/70 bg-surface/60 p-3">
       <div class="flex gap-3">
@@ -78,6 +80,8 @@
 import { DownloadIcon } from "lucide-vue-next"
 import { toast } from "vue-sonner"
 import { DEAL_CURRENCIES } from "~/types/deal"
+import { applyCleanLinks, fillFromPages } from "~/utils/dealFill"
+import DealAiFill from "./DealAiFill.vue"
 import { fromLocalInput, linkHost, toLocalInput } from "~/utils/deal"
 
 const { t } = useI18n()
@@ -107,34 +111,29 @@ const hasPreview = computed(
 )
 
 const fetchPreview = async () => {
+  const { url, officialUrl } = deal.value
   loading.value = true
   try {
-    const response = await useDeal().loadPreview(deal.value.officialUrl || deal.value.url)
-    if (!response.success) {
-      toast.error(apiErrorText(response.error, t))
+    const { loadPreview } = useDeal()
+    // 한쪽 페이지가 막혀 있어도 다른 쪽에서 읽은 내용은 쓴다.
+    const [shop, official] = await Promise.all(
+      [url, officialUrl].map((address) => (address ? loadPreview(address).catch(() => null) : null)),
+    )
+    const shopPage = shop?.success ? shop.result : null
+    const officialPage = official?.success ? official.result : null
+    if (!shopPage && !officialPage) {
+      toast.error(apiErrorText((official ?? shop)?.error, t))
       return
     }
-    const found = response.result
-    deal.value.previewTitle = found.title
-    deal.value.previewDescription = found.description
-    deal.value.previewImage = found.image
-    // 작성자가 이미 적은 값은 그대로 두고 빈 칸만 채운다.
-    if (!editor.title.trim()) editor.title = found.title.slice(0, 200)
-    if (!deal.value.shop && !deal.value.officialUrl) deal.value.shop = found.siteName.slice(0, 100)
-    if (found.price > 0) {
-      if (!deal.value.officialUrl) {
-        if (!(deal.value.price > 0)) {
-          deal.value.price = found.price
-          if (found.currency) deal.value.currency = found.currency
-        }
-      } else if (
-        !(deal.value.originalPrice > 0) &&
-        (!found.currency || found.currency === deal.value.currency)
-      ) {
-        // 공식 페이지의 가격은 판매가가 아니라 비교할 정가 후보로 쓴다.
-        deal.value.originalPrice = found.price
-      }
-    }
+    applyCleanLinks(deal.value, { url, officialUrl }, {
+      url: shopPage?.url,
+      officialUrl: officialPage?.url,
+      affiliate: shopPage?.affiliate,
+    })
+    // 주소를 바꿔 다시 불러왔을 때 이전 제품의 소개가 남지 않게 한다.
+    Object.assign(deal.value, { previewTitle: "", previewDescription: "", previewImage: "" })
+    fillFromPages(deal.value, shopPage, officialPage)
+    if (!editor.title.trim()) editor.title = (officialPage ?? shopPage)?.title.slice(0, 200) ?? ""
     opened.value = true
     toast.success(t("deal.fetched"))
   } catch (e) {

@@ -153,10 +153,11 @@ const openRequest = () => {
   // 종류 이름으로 검색했다면 제품 이름이 아니므로 종류만 골라 둔다.
   const typed = keyword.value.trim()
   const named = kinds.value.find((kind) => recoverChars(kind.name) === typed)
+  const hint = typed && !named ? { brand: "", name: typed } : editor.itemHint
   Object.assign(request, {
     kindUid: named?.uid ?? (kinds.value.length === 1 ? kinds.value[0]?.uid : 0),
-    name: named ? "" : typed,
-    brand: "",
+    name: hint.name,
+    brand: hint.brand,
     officialUrl: editor.deal.officialUrl,
   })
   requesting.value = true

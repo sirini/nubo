@@ -382,6 +382,14 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
   `dealCurrency`, `dealShop`, `dealCoupon`, `dealEnds`, `dealAffiliate`, `dealOfficialUrl`, `dealPreviewTitle`, `dealPreviewDescription`,
   `dealPreviewImage`다. type 5를 모르는 앱은 일반 게시판으로 표시한다.
 - **제품 소개 불러오기**: `POST /editor/link/preview` `{url}`은 작성자가 누를 때만 공개 웹페이지 한 장을 읽는다. 내부망 주소는 거부한다.
+  응답의 `url`은 추적용 값을 지운 주소이고, `originalPrice`와 `affiliate`가 추가된다.
+- **추적용 값 제거**: `dealUrl`, `dealOfficialUrl`, 아이템의 `officialUrl`은 저장할 때 광고·유입 추적 값을 지운다. 상품과 옵션을 고르는 값은
+  남긴다. 알려진 제휴 링크이거나 `dealAffiliate`가 참이면 `fbclid`처럼 클릭을 구별하는 값만 지운다.
+- **AI로 구매 정보 채우기**: `POST /editor/ai/assist` `{action:"deal", boardUid, locale, title, content, deal:{url, officialUrl, note, image, current, now}}`.
+  구매 게시판(type 5)에서만 쓴다. `image`는 4 MiB 이하의 JPEG·PNG·WebP data URL이며 저장하지 않는다. 결과 `deal`은 저장 전에 작성자가 확인할
+  후보값이고, `warnings`는 자료끼리 또는 이미 적은 내용과 다른 점이다. 화면 캡처가 없으면 자료에 실제로 적힌 금액만 돌려준다. 쓸 만한 내용이
+  없으면 `no product information could be read` 오류를 주고 포인트를 받지 않는다. 비용은 `pointCosts.deal`(기본 15)이며, 관리자 설정 저장에서
+  이 값을 보내지 않으면 기존 값을 유지한다.
 - **아이템 등록**: `POST /item/request`는 회원에게는 승인 대기, UID 1에게는 바로 공개로 처리한다. 검색어는 이름, 브랜드, 종류 이름에서 찾는다.
 - **아이템**: 글쓰기와 수정의 `itemUids`(쉼표로 구분)로 글을 연결한다. 빈 값은 연결을 모두 지우고, 필드가 없으면 그대로 둔다. 글 보기에는
   `items`가 추가된다. `GET /item/view?slug=`의 `redirect`가 있으면 합쳐진 아이템이므로 그 주소로 이동한다.

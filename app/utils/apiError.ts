@@ -35,6 +35,8 @@ const knownErrors: [string, MessageKey][] = [
   ["the page could not be opened", "apiError.previewFailed"],
   ["too many redirects", "apiError.previewFailed"],
   ["too many page lookups in a short time", "apiError.previewLimited"],
+  ["no product information could be read", "apiError.aiNoProduct"],
+  ["too many ai requests in a short time", "apiError.aiLimited"],
   ["too many item requests today", "apiError.itemLimited"],
   ["the same item already exists", "apiError.itemExists"],
   ["items still use this kind", "apiError.kindInUse"],

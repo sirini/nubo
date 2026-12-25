@@ -30,6 +30,8 @@ export type LinkPreview = {
   siteName: string
   price: number
   currency: string
+  originalPrice?: number
+  affiliate?: boolean
 }
 
 export const DEAL_CURRENCIES = ["KRW", "USD", "EUR", "JPY", "CNY"] as const
