@@ -24,7 +24,7 @@
       "paragraphs": [
         "Posts, photos, files, titles, body text, tags, comments, profiles, reactions, direct messages, reports, blocks, and notification states are processed to deliver features, search, display, safety actions, and inquiry handling. Direct messages are delivered to the recipient and are not presented as end-to-end encrypted secret storage.",
         "Faces, voices, names, emails, affiliations, or locations appearing in public photos or posts may constitute personal data if they identify an individual. Confirm you have a lawful basis before posting others' information and mask unnecessary identifiers. Data subjects may request removal of disclosures.",
-        "Check-in dates, completed daily activities, points, and levels are processed to give rewards and prevent duplicate payment. Keywords you register are used only for new-post alerts and can be removed from your profile at any time."
+        "Check-in dates, completed daily activities, points, and levels are processed to give rewards and prevent duplicate payment. Keywords and reminders you set are used only to send you alerts and can be removed from your profile at any time."
       ]
     },
     {
@@ -54,7 +54,7 @@
     {
       "title": "7. Retention Period and Segregated Storage",
       "paragraphs": [
-        "Account and account-linked data are retained while you use the service. When you delete your account, your profile, posts, photos, comments, reactions, messages, notifications, and login credentials such as your password are removed from the service, and only the records described below are kept separately.",
+        "Account and account-linked data are retained while you use the service. When you delete your account, your profile, posts, photos, comments, reactions, messages, notifications, and login credentials such as your password are removed from the service, and only the records described below are kept separately. Public sticker packs stay available to members who already have them, without your information.",
         "For withdrawn members, the member number, email, name, join and withdrawal times, linked social login identifiers, sign-in times, titles and times of posts, times of comments, trade records and reviews, and sanction and report records are kept apart from member data to respond to lawful requests from investigators, trade disputes, and abuse. Post bodies, photos, direct messages, and passwords are not kept. No retention limit is set. Only the top administrator can view these records, and viewing and deletion are written to the admin audit log. You may ask the contact below for deletion, and records without a legal basis for further retention will be deleted.",
         "Security and operational logs are kept only for the configured number of UTC days (default 7 days) for incident response and abuse investigation, and are automatically expired afterward even if an account is deleted earlier. Any other statutory retention is disclosed separately.",
         "Actual retention periods and deletion schedules for web server logs, security logs, inquiry/report records, and backups are disclosed in the deployment-specific processing details below.",

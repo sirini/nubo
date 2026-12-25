@@ -179,6 +179,10 @@ const activityFields = [
   { key: "dealRewardPoint", label: "admin.policyDealRewardPoint", max: 1000 },
   { key: "dealReportCount", label: "admin.policyDealReportCount", max: 100 },
   { key: "dealReportPoint", label: "admin.policyDealReportPoint", max: 1000 },
+  { key: "stickerMinLevel", label: "admin.policyStickerLevel", max: 9 },
+  { key: "stickerPrice", label: "admin.policyStickerPrice", max: 1000 },
+  { key: "stickerCreatorPoint", label: "admin.policyStickerCreator", max: 1000 },
+  { key: "spotlightMinLevel", label: "admin.policySpotlightLevel", max: 9 },
 ] as const
 type ActivityPolicy = Record<(typeof activityFields)[number]["key"], number>
 // 이 설정을 모르는 이전 GOAPI에서는 보여 주지 않고 저장할 때도 보내지 않는다.

@@ -56,6 +56,7 @@
           <NuxtLink :to="listUrl"><ListIcon class="size-3.5" /> {{ t("board.listView") }}</NuxtLink>
         </Button>
         <div class="flex flex-wrap items-center gap-2">
+          <PostFollowUp />
           <PostReportButton />
           <Button v-if="isWriter || isAdmin" variant="outline" size="sm" class="h-8 text-xs" as-child>
             <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">{{ t("common.edit") }}</NuxtLink>
@@ -75,6 +76,7 @@ import { useNuboViewContext } from "~/providers/contexts/view"
 import BoardComments from "./BoardComments.vue"
 import BoardContent from "./BoardContent.vue"
 import BoardPostDeleteButton from "./BoardPostDeleteButton.vue"
+import PostFollowUp from "./PostFollowUp.vue"
 
 const { t } = useI18n()
 const route = useRoute()

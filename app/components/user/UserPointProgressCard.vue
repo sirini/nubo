@@ -115,6 +115,10 @@ const actionLabel = (action: string) => {
       return t("profile.pointActionDealPopular")
     case "deal_report":
       return t("profile.pointActionDealReport")
+    case "sticker":
+      return t("profile.pointActionSticker")
+    case "sticker_sale":
+      return t("profile.pointActionStickerSale")
     case "download":
       return t("profile.pointActionDownload")
     default:

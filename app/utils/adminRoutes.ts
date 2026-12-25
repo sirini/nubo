@@ -12,6 +12,7 @@ export const adminMenuPaths: Record<AdminMenu, string> = {
   System: "/admin/system",
   Ai: "/admin/ai",
   Item: "/admin/items",
+  Sticker: "/admin/stickers",
 }
 
 export function adminMenuForPath(path: string): AdminMenu | null {

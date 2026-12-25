@@ -8,6 +8,7 @@ export const useViewProvider = (): NuboViewContext => {
   const board = useBoardStore()
   const editor = useEditorStore()
   const comment = useCommentStore()
+  const sticker = useStickerStore()
   const postUid = parseInt(route.params.postUid as string, 10)
 
   return {
@@ -104,9 +105,11 @@ export const useViewProvider = (): NuboViewContext => {
           content: editor.content,
         },
         auth.user,
+        sticker.selected,
       )
       if (written) {
         editor.content = ""
+        sticker.clear()
         board.view.post.comment++
       }
       return written
@@ -121,9 +124,11 @@ export const useViewProvider = (): NuboViewContext => {
           replyTargetUid: comment.target.reply,
         },
         auth.user,
+        sticker.selected,
       )
       if (written) {
         editor.content = ""
+        sticker.clear()
         board.view.post.comment++
       }
       return written

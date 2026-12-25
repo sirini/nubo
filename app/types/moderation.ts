@@ -1,5 +1,5 @@
-export const REPORT_TARGET = { USER: 0, POST: 1, COMMENT: 2, CHAT: 3 } as const
-export type ReportTarget = 0 | 1 | 2 | 3
+export const REPORT_TARGET = { USER: 0, POST: 1, COMMENT: 2, CHAT: 3, STICKER: 4 } as const
+export type ReportTarget = 0 | 1 | 2 | 3 | 4
 
 export const REPORT_REASON = {
   OTHER: 0,

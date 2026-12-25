@@ -9,8 +9,10 @@ import {
   type CommentResult,
   type CommentWriteParam,
 } from "~/types/comment"
+import type { Sticker } from "~/types/sticker"
 import type { UserMyResult } from "~/types/user"
 import { normalizeReactionState } from "~/types/reaction"
+import { withSticker } from "~/utils/sticker"
 
 export const useCommentStore = defineStore("comment", () => {
   const { t } = useI18n()
@@ -148,9 +150,9 @@ export const useCommentStore = defineStore("comment", () => {
   }
 
   // 답글 남기기
-  const replyComment = async (param: CommentReplyParam, user: UserMyResult) => {
+  const replyComment = async (param: CommentReplyParam, user: UserMyResult, sticker: Sticker | null = null) => {
     try {
-      const response = await reply(param)
+      const response = await reply({ ...param, stickerUid: sticker?.uid ?? 0 })
       if (!response.success) {
         toast(`❌ 답글을 남기지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
@@ -163,7 +165,7 @@ export const useCommentStore = defineStore("comment", () => {
       comment.parentUid = param.replyTargetUid
       comment.depth = (targetComment?.depth ?? 0) + 1
       comment.writer = { uid: user.uid, name: recoverChars(user.name), profile: user.profile }
-      comment.content = param.content
+      comment.content = withSticker(param.content, sticker)
       comment.postUid = param.postUid
       comment.submitted = Date.now()
 
@@ -183,16 +185,16 @@ export const useCommentStore = defineStore("comment", () => {
   }
 
   // 댓글 작성하기
-  const writeComment = async (param: CommentWriteParam, user: UserMyResult) => {
+  const writeComment = async (param: CommentWriteParam, user: UserMyResult, sticker: Sticker | null = null) => {
     param.content = param.content.trim()
-    if (param.content.length < 10) {
+    if (param.content.length < 10 && !sticker) {
       toast(`⚠️ 댓글 내용이 너무 짧습니다: ${param}`)
       return false
     }
 
     try {
       isLoading.value = true
-      const response = await write(param)
+      const response = await write({ ...param, stickerUid: sticker?.uid ?? 0 })
       if (!response.success) {
         toast(`❌ 댓글을 작성하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
@@ -201,7 +203,7 @@ export const useCommentStore = defineStore("comment", () => {
       comment.uid = response.result
       comment.replyUid = response.result
       comment.writer = { uid: user.uid, name: recoverChars(user.name), profile: user.profile }
-      comment.content = param.content
+      comment.content = withSticker(param.content, sticker)
       comment.postUid = param.postUid
       comment.submitted = Date.now()
       comments.value.push(comment)

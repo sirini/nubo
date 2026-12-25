@@ -58,6 +58,8 @@
     <MinimalSenstaSearchResults v-if="isSearching" class="mt-8" />
 
     <div v-else class="mt-10 space-y-14 sm:mt-12 sm:space-y-18">
+      <SpotlightSection />
+
       <MinimalSenstaGallerySection
         v-for="section in gallerySections"
         :key="`gallery-${section.config.id}`"
@@ -97,6 +99,7 @@
 </template>
 
 <script setup lang="ts">
+import SpotlightSection from "~/components/board/SpotlightSection.vue"
 import { CameraIcon, PlusIcon, SmartphoneIcon } from "lucide-vue-next"
 import { useNuboHomeContext } from "~/providers/contexts/home"
 import { BOARD, SEARCH } from "~/types/board"

@@ -226,6 +226,13 @@
     border-radius: 0.5rem;
     display: block;
 
+    // 댓글 이모티콘. 수정한 댓글에서는 class가 빠질 수 있어 경로로 알아본다.
+    &[src*="/upload/stickers/"] {
+      max-width: 7.5rem;
+      max-height: 7.5rem;
+      border-radius: 0;
+    }
+
     &[data-align="left"] {
       margin-left: 0;
       margin-right: auto;

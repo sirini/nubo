@@ -130,6 +130,7 @@ import {
   PaletteIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
+  SmilePlusIcon,
   SparklesIcon,
   UsersIcon,
 } from "lucide-vue-next"
@@ -143,6 +144,7 @@ import {
   ADMIN_MAIL,
   ADMIN_REPORT,
   ADMIN_SKIN,
+  ADMIN_STICKER,
   ADMIN_SYSTEM,
   ADMIN_USER,
 } from "~/types/admin"
@@ -167,6 +169,7 @@ const menuGroups = computed(() => [
       { label: t("admin.menuBadge"), value: ADMIN_BADGE, icon: AwardIcon },
       { label: t("admin.menuReport"), value: ADMIN_REPORT, icon: MessageCircleWarningIcon },
       { label: t("adminItem.title"), value: ADMIN_ITEM, icon: PackageIcon },
+      { label: t("adminSticker.title"), value: ADMIN_STICKER, icon: SmilePlusIcon },
       { label: t("admin.menuMail"), value: ADMIN_MAIL, icon: MailIcon },
     ],
   },

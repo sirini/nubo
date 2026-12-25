@@ -9,7 +9,10 @@ import {
   NOTI_LEVEL_UP,
   NOTI_LIKE_COMMENT,
   NOTI_LIKE_POST,
+  NOTI_REMINDER,
   NOTI_REPLY_COMMENT,
+  NOTI_SPOTLIGHT,
+  NOTI_STICKER_REVIEWED,
   NOTI_TRADE_CONFIRMED,
   NOTI_TRADE_PRICE,
   NOTI_TRADE_REQUEST,
@@ -110,6 +113,24 @@ export const getNotificationPresentation = (
         callToAction: tr("noti.ctaLevelUp", "새로 할 수 있는 일 보기"),
         own: true,
       }
+    case NOTI_REMINDER:
+      return {
+        action: tr("noti.actionReminder", "다시 보기로 한 글을 볼 시간입니다"),
+        callToAction: tr("noti.ctaLikePost", "게시글 보기"),
+        own: true,
+      }
+    case NOTI_SPOTLIGHT:
+      return {
+        action: tr("noti.actionSpotlight", "내 글이 첫 화면에 다시 소개됐습니다"),
+        callToAction: tr("noti.ctaLikePost", "게시글 보기"),
+        own: true,
+      }
+    case NOTI_STICKER_REVIEWED:
+      return {
+        action: tr("noti.actionStickerReviewed", "올린 이모티콘의 검토가 끝났습니다"),
+        callToAction: tr("noti.ctaStickerReviewed", "결과 보기"),
+        own: true,
+      }
     default:
       return {
         action: tr("noti.actionDefault", "새로운 활동을 남겼습니다"),
@@ -132,13 +153,14 @@ export const getNotificationTarget = (notification: NotificationItem): string | 
     return "/trade"
   }
 
+  if (notification.type === NOTI_STICKER_REVIEWED) return "/sticker"
   if (notification.type === NOTI_LEVEL_UP) return `/user/${notification.fromUser.uid}`
 
   if (notification.id && notification.postUid > 0) {
     const postPath = `/board/${encodeURIComponent(notification.id)}/${notification.postUid}`
     const showsPost: Noti[] = [
       NOTI_LIKE_POST, NOTI_TRADE_PRICE, NOTI_TRADE_STATUS,
-      NOTI_DEAL_REPORT, NOTI_DEAL_CLOSED, NOTI_DEAL_POPULAR, NOTI_KEYWORD,
+      NOTI_DEAL_REPORT, NOTI_DEAL_CLOSED, NOTI_DEAL_POPULAR, NOTI_KEYWORD, NOTI_REMINDER, NOTI_SPOTLIGHT,
     ]
     return showsPost.includes(notification.type) ? postPath : `${postPath}#comments`
   }

@@ -71,6 +71,8 @@
       </div>
     </header>
 
+    <SpotlightSection v-if="!isSearching" class="mt-8" />
+
     <section
       v-if="!isSearching && viewMode === 'all' && featuredPhotos.length >= 3"
       class="border-b border-border/70 py-8"
@@ -182,6 +184,7 @@
 </template>
 
 <script setup lang="ts">
+import SpotlightSection from "~/components/board/SpotlightSection.vue"
 import {
   ArrowDownToLineIcon,
   CheckCircle2Icon,

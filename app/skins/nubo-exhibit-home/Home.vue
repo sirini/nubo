@@ -15,6 +15,8 @@
 
       <ExhibitHero v-if="hero" :key="hero.uid" :post="hero" :exif="heroExif" />
 
+      <SpotlightSection class="mt-12" />
+
       <!-- 전시장처럼 크기가 달라도 가운데 높이를 맞춰 건다 -->
       <section
         v-if="selected.length"
@@ -91,6 +93,7 @@
 </template>
 
 <script setup lang="ts">
+import SpotlightSection from "~/components/board/SpotlightSection.vue"
 import { useNuboHomeContext } from "~/providers/contexts/home"
 import { BOARD, SEARCH, STATUS, type BoardExif } from "~/types/board"
 import type { HomePostItem, HomePostResult } from "~/types/home"

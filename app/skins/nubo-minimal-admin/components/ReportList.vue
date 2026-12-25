@@ -65,7 +65,7 @@ import { reportReasonKeys } from "~/utils/moderation"
 
 const { t } = useI18n()
 const { latestReports } = useNuboAdminContext()
-const targetKeys = ["moderation.target0", "moderation.target1", "moderation.target2", "moderation.target3"] as const
+const targetKeys = ["moderation.target0", "moderation.target1", "moderation.target2", "moderation.target3", "moderation.target4"] as const
 const summary = (report: AdminReportItem) => {
   const parts = [t(targetKeys[report.target?.type ?? 0]), t(reportReasonKeys[report.reason ?? 0])]
   if ((report.targetCount ?? 0) > 1) parts.push(t("moderation.repeated", { count: report.targetCount ?? 0 }))

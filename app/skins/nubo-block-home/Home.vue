@@ -5,6 +5,8 @@
         <h1 class="sr-only">{{ t("blockSkin.mainTitle", { title: config.public.title }) }}</h1>
       </slot>
 
+      <SpotlightSection class="mb-6" />
+
       <!-- 7:5와 5:7이 번갈아 맞물리는 블록 -->
       <div v-if="sections.length" class="grid grid-cols-1 gap-3 lg:grid-cols-12">
         <div
@@ -90,6 +92,7 @@
 </template>
 
 <script setup lang="ts">
+import SpotlightSection from "~/components/board/SpotlightSection.vue"
 import { LoaderCircleIcon, PenLineIcon } from "lucide-vue-next"
 import { useNuboHomeContext } from "~/providers/contexts/home"
 import { BOARD, SEARCH } from "~/types/board"

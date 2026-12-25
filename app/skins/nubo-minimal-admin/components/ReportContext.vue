@@ -12,6 +12,7 @@
             :to="`/board/${report.target.boardId}/${report.target.postUid}`"
             class="ml-2 underline underline-offset-2"
           >{{ t("moderation.openOriginal") }}</NuxtLink>
+          <NuxtLink v-else-if="report.target?.type === REPORT_TARGET.STICKER && report.target.exists" to="/admin/stickers" class="ml-2 underline underline-offset-2">{{ t("adminSticker.title") }}</NuxtLink>
           <span v-else-if="report.target && report.target.type !== REPORT_TARGET.USER" class="ml-2 text-muted-foreground">{{ t("moderation.originalGone") }}</span>
         </dd>
         <dt class="text-muted-foreground">{{ t("report.reasonLabel") }}</dt>
@@ -92,7 +93,7 @@ import { reportReasonKeys, resolutionKeys, sanctionScopeKeys } from "~/utils/mod
 const props = defineProps<{ report: AdminReportItem }>()
 const { t } = useI18n()
 const { addSanction, loadUserModeration, revokeSanction } = useModeration()
-const targetKeys = ["moderation.target0", "moderation.target1", "moderation.target2", "moderation.target3"] as const satisfies readonly MessageKey[]
+const targetKeys = ["moderation.target0", "moderation.target1", "moderation.target2", "moderation.target3", "moderation.target4"] as const satisfies readonly MessageKey[]
 const history = ref<AdminUserModeration | null>(null)
 const scopes = ref<SanctionScope[]>([])
 const days = ref(7)

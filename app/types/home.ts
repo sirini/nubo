@@ -75,7 +75,7 @@ export const HomeSearchOptions = {
 }
 
 // 알림 타입 고유값들
-export type Noti = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14
+export type Noti = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17
 export const NOTI_LIKE_POST: Noti = 0
 export const NOTI_LIKE_COMMENT: Noti = 1
 export const NOTI_LEAVE_COMMENT: Noti = 2
@@ -91,6 +91,9 @@ export const NOTI_DEAL_CLOSED: Noti = 11
 export const NOTI_DEAL_POPULAR: Noti = 12
 export const NOTI_KEYWORD: Noti = 13
 export const NOTI_LEVEL_UP: Noti = 14
+export const NOTI_REMINDER: Noti = 15
+export const NOTI_SPOTLIGHT: Noti = 16
+export const NOTI_STICKER_REVIEWED: Noti = 17
 
 // 알림내용 조회 항목 정의
 export type NotificationItem = {

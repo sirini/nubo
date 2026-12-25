@@ -272,8 +272,11 @@ type UserBadge = {
 | 12 | 구매 글 작성자: 추천을 받아 포인트를 받음 |
 | 13 | 관심 키워드를 등록한 회원: 키워드가 들어간 새 글 |
 | 14 | 레벨이 오른 회원 |
+| 15 | 다시 알림을 걸어 둔 회원: 정한 시각이 됨 |
+| 16 | 글 작성자: 내 글이 첫 화면에 다시 소개됨 |
+| 17 | 이모티콘을 올린 회원: 검토가 끝남 (연결된 글 없음) |
 
-- type 5~14는 2026-12-25에 추가했다. type 11, 12, 14는 내 활동의 결과라 보낸 사람이 본인이며, 14는 `postUid`가 0이다. 모르는 type을 받은 앱은 일반 알림으로 표시해야 한다.
+- type 5~17은 2026-12-25에 추가했다. type 11, 12, 14~17은 내 활동의 결과라 보낸 사람이 본인이며, 14와 17은 `postUid`가 0이다. 모르는 type을 받은 앱은 일반 알림으로 표시해야 한다.
 - 자기 행동과 `(deleted)` 댓글에 단 답글은 알리지 않는다. 글 작성자가 답글을 받은 사람이면 type 3만 보낸다.
 - `GET /home/noti/load` 항목의 `id`와 `boardType`으로 글이 있는 게시판을 구분한다.
 - 푸시 데이터는 모두 문자열이며 `type`, `postUid`, `fromUserUid`, `boardId`다. `boardId`는 GOAPI `448f201`부터
@@ -414,6 +417,24 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
   `affiliate links require a higher level`로 거부한다. 이미 있던 링크는 수정할 때 그대로 둘 수 있다.
 - **활동 정책**: `GET·PUT /admin/system/policy`에 `affiliateMinLevel`(3), `checkinPoint`(5), `streakBonusPoint`(20), `missionPoint`(5),
   `dealRewardCount`(3), `dealRewardPoint`(30), `dealReportCount`(3, 0이면 자동 종료 안 함), `dealReportPoint`(3)가 추가된다. 보내지 않은 값은 유지한다.
+- **댓글 이모티콘**: 댓글 작성과 답글에 `stickerUid`를 보내면 서버가 본문 끝에
+  `<p><img class="nubo-sticker" src="/upload/stickers/…" alt="[이모티콘]"/></p>`를 붙인다. 이때 `content`는 비어 있어도 된다. 본문에 직접 넣은
+  이모티콘 이미지는 지우고, 댓글을 수정할 때 이미 있던 것은 남긴다. 이 필드를 모르는 앱에서는 댓글 속 이미지로 보인다.
+- **이모티콘 묶음**: `GET /sticker/list?sort=popular|latest&keyword=&page=`(공개, 12개씩)는 `{enabled, minLevel, price, creatorPoint, items, total}`을,
+  `GET /sticker/mine`은 `items` 대신 `owned`와 `made`를 준다. 묶음은 `{uid, name, description, status, reason, created, writer, holders, owned,
+  stickers:[{uid, path}]}`이고 `status`는 0 검토 중, 1 공개, 2 거절, 3 내려감이다. `POST /sticker/acquire` `{uid}`는 포인트를 쓰고 받는다.
+  `POST /sticker/submit`은 multipart `name`(2~20자), `description`(100자), `consent=true`, `images[]`(3~40장, 한 장 2 MiB, PNG·JPG·GIF·WebP)다.
+  `DELETE /sticker/cancel?uid=`는 공개되지 않은 내 묶음을 지운다.
+- **이모티콘 검토**: `GET /admin/sticker/list?status=&page=&keyword=`, `PATCH /admin/sticker/review` `{uid, status, reason}`. 거절과 내리기에는
+  사유가 필요하다. 내리면 파일을 지우고 쓴 포인트를 돌려준다. 신고의 `targetType` 4가 이모티콘 묶음이다.
+- **다시 알림**: `PUT /board/reminder` `{postUid, remindAt}`은 밀리초 시각에 알림을 보낸다. 0이면 지운다. 1년 안, 50개까지다.
+  `GET /board/reminder/list`는 `[{postUid, boardId, title, remindAt}]`이다.
+- **지난 글 다시 소개**: `PUT /board/spotlight` `{postUid, on}`은 글을 이틀 동안 `GET /home/spotlight`(최대 4개, 홈 최근글과 같은 형식)에 올린다.
+  운영자는 모든 일반 글을, `spotlightMinLevel` 이상 회원은 올린 지 3일이 지난 다른 회원의 글을 하루에 하나 올릴 수 있다. 같은 글은 30일에 한 번이다.
+  `GET /board/followup?postUid=`는 `{remindAt, spotlightEnds, canSpotlight, canManage}`를 준다.
+- **이모티콘·소개 정책**: `GET·PUT /admin/system/policy`에 `stickerMinLevel`(2, 0이면 이모티콘 끔), `stickerPrice`(50), `stickerCreatorPoint`(20,
+  가격을 넘지 않음), `spotlightMinLevel`(5, 0이면 관리자만)이 추가된다. 보내지 않은 값은 유지한다. `perks`의 key에 `sticker`와 `spotlight`,
+  포인트 내역의 action에 `sticker`와 `sticker_sale`이 추가된다.
 - **탈퇴 회원 기록**: `GET /admin/user/withdrawn?keyword=&page=`, `GET·DELETE /admin/user/withdrawn/:uid`. UID 1만 쓸 수 있고 감사 기록에 남는다.
 - **없는 글**: `GET /board/view`는 지운 글에도 `post does not belong to this board`를 돌려주고, 웹은 이때 404로 응답한다.
 - **아이템 등록**: `POST /item/request`는 회원에게는 승인 대기, UID 1에게는 바로 공개로 처리한다. 검색어는 이름, 브랜드, 종류 이름에서 찾는다.

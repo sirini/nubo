@@ -83,7 +83,7 @@
             <!-- eslint-disable vue/no-v-html -- 댓글 HTML은 useSanitize()로 정제합니다. -->
             <div
               class="nubo nubo-comment pt-2 text-sm leading-7 text-foreground"
-              v-html="sanitize(comment.content)"
+              v-html="html"
             ></div>
             <!-- eslint-enable vue/no-v-html -->
 
@@ -225,6 +225,11 @@ const {
   setReplyComment,
 } = useNuboViewContext()
 const { sanitize } = useSanitize()
+const stickers = useStickerStore()
+const html = computed(() => {
+  const content = sanitize(comment.value.content)
+  return stickers.hidden ? hideStickers(content) : content
+})
 </script>
 
 <style scoped>

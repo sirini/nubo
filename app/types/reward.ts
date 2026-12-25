@@ -25,7 +25,7 @@ export type UserPointSummary = {
 
 // 레벨이 오르면 열리는 기능
 export type LevelPerk = {
-  key: "affiliate" | "board_write" | string
+  key: "affiliate" | "board_write" | "sticker" | "spotlight" | string
   level: number
   boardId: string
   boardName: string

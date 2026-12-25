@@ -55,11 +55,12 @@
       <p v-else class="rounded-md border border-border/70 bg-background p-3.5 text-xs text-muted-foreground">
         {{ t("comment.loginRequired") }}
       </p>
-      <div class="mt-3 flex justify-end">
+      <div class="mt-3 flex items-center justify-between gap-3">
+        <StickerPicker v-if="!commentTarget.modify" />
         <Button
           type="button"
           size="sm"
-          class="h-8 gap-1.5 text-xs"
+          class="ml-auto h-8 gap-1.5 text-xs"
           :disabled="!isLoggedIn || submitting || !hasEnoughContent"
           @click="submitComment"
         >
@@ -85,6 +86,7 @@
 import { LoaderCircleIcon } from "lucide-vue-next"
 import CommentNode from "~/components/comment/CommentNode.vue"
 import NuboTiptapEditor from "~/components/editor/NuboTiptapEditor.vue"
+import StickerPicker from "~/components/sticker/StickerPicker.vue"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { useNuboViewContext } from "~/providers/contexts/view"
 import { buildCommentTree } from "~/types/comment"
@@ -105,8 +107,11 @@ const {
 } = useNuboViewContext()
 const submitting = ref(false)
 const tree = computed(() => buildCommentTree(comments.value))
+const sticker = useStickerStore()
 const hasEnoughContent = computed(() => {
   if (!import.meta.client) return false
+  // 이모티콘을 골랐으면 글자가 없어도 된다.
+  if (sticker.selected && !commentTarget.value.modify) return true
   const text = new DOMParser().parseFromString(content.value, "text/html").body.textContent || ""
   return text.trim().length >= 10
 })
