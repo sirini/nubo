@@ -3,6 +3,7 @@
 ## Active goal
 
 - v2.0.3 운영 안정화.
+- 다음 확장 준비: 아이템 중심 커뮤니티 (`docs/ITEM_COMMUNITY_PLAN.md`, 계획만 작성, 구현 전). 확장 작업을 재개하면 이 문서의 A1부터 시작한다.
 
 ## Recent completion
 
@@ -47,6 +48,7 @@
 
 ## Current decisions
 
+- **커머스 범위 (2026-12-25)**: 결제·주문·배송은 NUBO에서 처리하지 않고 외부 구매 링크로 연결한다. 사진, 사용기, 매물을 모으는 아이템 페이지를 확장의 중심으로 둔다.
 - **응답 언어**: 제품 소유자가 영어로 입력하더라도 기본적으로 한국어로 응답한다 (`AGENTS.md`).
 - **스킨 표준**: `nubo-minimal-*`(기본값), `nubo-block-*`, `nubo-exhibit-*` 세 계열을 공식 스킨으로 유지하며, 외부 스킨 마켓플레이스/다운로드·업로드 기능은 지원하지 않는다.
 - **원격 배포 전략**: `nubohub.org`, `sensta.me` 모두 구형 QEMU CPU(`cpu64-rhel6`, SSE2)이므로 로컬에서 빌드한 `.output`을 `scripts/deploy-frontend.sh`로 `rsync` 배포하고, GOAPI 공식 바이너리는 항상 형제 저장소의 `./scripts/build-ubuntu22.sh`로만 빌드한다.
@@ -54,6 +56,7 @@
 
 ## Open findings
 
+- 거래글에서 제목·본문만 수정하면 저장이 실패할 것으로 보인다. 코드로 확인했고 재현은 아직 하지 않았다 (`docs/ITEM_COMMUNITY_PLAN.md` A1).
 - 네이버로만 가입한 기존 회원은 고유 ID가 저장되어 있지 않아 비밀번호 찾기로 로그인한 뒤 프로필에서 한 번 연결해야 한다.
 - 기존 ESLint 경고 41개(모두 `components/ui`의 `vue/require-default-prop`)가 남아 있으며 신규 오류 0을 유지 중이다.
 - MapLibre/Zod audit 취약점 및 주요 major 의존성 이행은 후속 과제로 남아 있다 (`docs/DEPENDENCY_UPDATES.md`).
@@ -74,3 +77,4 @@
 1. 실제 네이버 계정으로 연결, 로그아웃, 네이버 로그인을 확인한다.
 2. 운영 사이트에서 다른 계정의 답글 알림과 여러 장 업로드 순서를 확인한다(GOAPI `448f201`).
 3. iOS에 리액션과 소식을 옮긴다(`sensta-ios.git/docs/ANDROID_2_2_PARITY.md`). Android는 2.2.0에서 지원한다.
+4. 확장 작업을 재개하면 `docs/ITEM_COMMUNITY_PLAN.md`의 진행표를 따라 A1부터 시작한다.
