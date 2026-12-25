@@ -1,11 +1,11 @@
 {
   "type": "board",
   "key": "nubo-minimal-deal",
-  "name": "미니멀 특가 스킨",
+  "name": "미니멀 구매 스킨",
   "version": "1.0.0",
   "author": "sirini",
   "website": "https://nubohub.org",
-  "description": "회원이 찾은 판매 링크를 가격·할인율·종료일과 함께 나누는 알뜰구매 기본 스킨입니다",
+  "description": "신제품 판매 링크와 특가를 가격·할인율·종료일과 함께 나누는 구매 게시판 기본 스킨입니다",
   "preview": "preview.png",
   "features": ["다크 모드", "라이트 모드", "할인율 표시", "공식 페이지 정보 불러오기"],
   "min_nubo_version": "1.3.1"

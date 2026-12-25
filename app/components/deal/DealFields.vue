@@ -57,18 +57,18 @@
     </div>
     <p v-if="rate > 0" class="text-sm" role="status">{{ t("deal.rate", { rate }) }}</p>
 
-    <div class="grid gap-4 sm:grid-cols-3">
-      <div class="space-y-1.5">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="min-w-0 space-y-1.5">
         <Label for="deal-shop" class="text-xs text-muted-foreground">{{ t("deal.shop") }}</Label>
         <Input id="deal-shop" v-model="deal.shop" maxlength="100" :placeholder="linkHost(deal.url)" />
       </div>
-      <div class="space-y-1.5">
-        <Label for="deal-coupon" class="text-xs text-muted-foreground">{{ t("deal.coupon") }}</Label>
-        <Input id="deal-coupon" v-model="deal.coupon" maxlength="200" />
-      </div>
-      <div class="space-y-1.5">
+      <div class="min-w-0 space-y-1.5">
         <Label for="deal-ends" class="text-xs text-muted-foreground">{{ t("deal.ends") }}</Label>
         <Input id="deal-ends" v-model="ends" type="datetime-local" />
+      </div>
+      <div class="min-w-0 space-y-1.5 sm:col-span-2">
+        <Label for="deal-coupon" class="text-xs text-muted-foreground">{{ t("deal.coupon") }}</Label>
+        <Input id="deal-coupon" v-model="deal.coupon" maxlength="200" />
       </div>
     </div>
   </fieldset>

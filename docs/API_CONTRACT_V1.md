@@ -363,7 +363,7 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
   10회 틀리면 `code: 10`을 반환하고 아무것도 바꾸지 않는다. 성공하면 다른 기기의 리프레시 토큰을 무효로 하고 새 쿠키를 준다.
   `password`가 비어 있으면 기존처럼 이름·소개·사진만 바꾼다.
 
-## 신고·이용 제한·거래·특가·아이템 (2026-12-25 추가)
+## 신고·이용 제한·거래·구매 정보·아이템 (2026-12-25 추가)
 
 기존 요청과 응답은 그대로이고 필드와 endpoint만 추가했다. DB 변경은 `goapi install`이 처리한다.
 
@@ -378,10 +378,11 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
   `shipping`, `location`, `sort`(`priceAsc`·`priceDesc`)를 받는다. 글 보기에는 `watch`, `seller`, `contract`가 추가된다.
 - **거래 확인과 후기**: 판매자는 자신에게 메시지를 보낸 회원 중에서 구매자를 지정하고(`POST /trade/contract`), 구매자가 확인하면
   (`PATCH /trade/contract`) 거래가 성립한다. 양쪽은 한 번씩 후기를 쓰며, 둘 다 쓰거나 14일이 지나면 공개된다.
-- **특가 게시판**: 게시판 type 5. 글 응답에 `deal`이 붙는다. 작성·수정 form 필드는 `dealUrl`, `dealPrice`, `dealOriginalPrice`,
+- **구매 게시판**(API 이름은 `deal`): 게시판 type 5. 글 응답에 `deal`이 붙는다. 작성·수정 form 필드는 `dealUrl`, `dealPrice`, `dealOriginalPrice`,
   `dealCurrency`, `dealShop`, `dealCoupon`, `dealEnds`, `dealAffiliate`, `dealOfficialUrl`, `dealPreviewTitle`, `dealPreviewDescription`,
   `dealPreviewImage`다. type 5를 모르는 앱은 일반 게시판으로 표시한다.
 - **제품 소개 불러오기**: `POST /editor/link/preview` `{url}`은 작성자가 누를 때만 공개 웹페이지 한 장을 읽는다. 내부망 주소는 거부한다.
+- **아이템 등록**: `POST /item/request`는 회원에게는 승인 대기, UID 1에게는 바로 공개로 처리한다. 검색어는 이름, 브랜드, 종류 이름에서 찾는다.
 - **아이템**: 글쓰기와 수정의 `itemUids`(쉼표로 구분)로 글을 연결한다. 빈 값은 연결을 모두 지우고, 필드가 없으면 그대로 둔다. 글 보기에는
   `items`가 추가된다. `GET /item/view?slug=`의 `redirect`가 있으면 합쳐진 아이템이므로 그 주소로 이동한다.
 

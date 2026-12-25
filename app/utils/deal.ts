@@ -11,7 +11,7 @@ export const linkHost = (url: string): string => {
   }
 }
 
-// 특가는 가격이 자주 바뀌므로 확인한 지 오래된 글에는 다시 확인하라는 안내를 붙인다.
+// 판매 가격은 자주 바뀌므로 확인한 지 오래된 글에는 다시 확인하라는 안내를 붙인다.
 export const needsPriceCheck = (deal: DealInfo, now: number): boolean =>
   !deal.ended && deal.checked > 0 && now - deal.checked > PRICE_CHECK_NOTICE
 

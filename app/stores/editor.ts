@@ -520,7 +520,7 @@ export const useEditorStore = defineStore("editor", () => {
     canRestoreDraft.value = false
   }
 
-  // 화면에 필요한 거래·특가 정보가 빠졌는지 확인하고 이유를 돌려준다.
+  // 화면에 필요한 거래·구매 정보가 빠졌는지 확인하고 이유를 돌려준다.
   const checkPurchaseInfo = () => {
     if (config.value.type === BOARD.TRADE) return trade.validate()
     if (config.value.type !== BOARD.DEAL) return ""

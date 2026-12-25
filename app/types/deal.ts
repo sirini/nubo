@@ -1,4 +1,4 @@
-// 특가 글의 구매 정보
+// 구매 게시판 글의 구매 정보
 export type DealForm = {
   url: string
   shop: string
@@ -49,7 +49,7 @@ export const emptyDeal = (): DealForm => ({
   previewImage: "",
 })
 
-// 저장된 특가에서 고칠 수 있는 값만 꺼낸다. 서버가 저장할 때 바꾼 특수문자는 되돌린다.
+// 저장된 구매 정보에서 고칠 수 있는 값만 꺼낸다. 서버가 저장할 때 바꾼 특수문자는 되돌린다.
 export const editableDeal = (deal?: DealInfo): DealForm => {
   const form = emptyDeal()
   if (!deal) return form

@@ -199,7 +199,7 @@ export type BoardExif = {
 }
 
 // 게시글 목록보기용 리턴 타입 정의
-// deal은 특가 게시판 글에만, 예전 GOAPI에서는 전혀 오지 않는다.
+// deal은 구매 게시판 글에만, 예전 GOAPI에서는 전혀 오지 않는다.
 export type BoardListItem = BoardCommonPostItem & BoardCommonListItem & { deal?: DealInfo }
 
 // 게시글 목록보기용 기본값 정의

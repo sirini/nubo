@@ -8,7 +8,7 @@ import type {
   EditorWriteParam,
 } from "~/types/editor"
 
-// 아이템 연결과 특가 정보를 게시글과 같은 요청에 싣는다.
+// 아이템 연결과 구매 정보를 게시글과 같은 요청에 싣는다.
 const appendExtras = (fd: FormData, param: EditorWriteParam) => {
   if (param.itemUids) fd.append("itemUids", param.itemUids.join(","))
   const deal = param.deal

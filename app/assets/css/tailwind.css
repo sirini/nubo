@@ -54,6 +54,19 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* iPadOS·iOS Safari는 날짜 입력에 자체 크기와 여백을 주어 좁은 칸을 넘친다. 다른 입력 칸과 같게 맞춘다. */
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+  }
+  input::-webkit-date-and-time-value {
+    margin: 0;
+    text-align: left;
+  }
   a[href],
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']),

@@ -3,6 +3,7 @@ import { readBody } from "h3"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { flushPromises } from "@vue/test-utils"
 import ItemPage from "../../app/pages/item/[slug].vue"
+import ItemPicker from "../../app/components/item/ItemPicker.vue"
 import ItemList from "../../app/pages/item/index.vue"
 import MyTrades from "../../app/pages/trade/index.vue"
 import { nuboViewKey, type NuboViewContext } from "../../app/providers/contexts/view"
@@ -31,8 +32,10 @@ const sent: Record<string, unknown>[] = []
 registerEndpoint("/api/item/view", () =>
   ok({ item, counts: { talk: 1, deal: 1 }, used: { currency: "KRW", count: 2, min: 1000, avg: 1500.4, max: 2000 }, deal: null, photos: [], redirect: "" }))
 registerEndpoint("/api/item/posts", () => ok([]))
-registerEndpoint("/api/item/kinds", () => ok([kind]))
-registerEndpoint("/api/item/list", () => ok({ total: 1, items: [item] }))
+registerEndpoint("/api/item/kinds", () => ok(kinds))
+let catalogue = [item]
+let kinds = [kind]
+registerEndpoint("/api/item/list", () => ok({ total: catalogue.length, items: catalogue }))
 registerEndpoint("/api/admin/item/list", () => ok({ total: 1, items: [item] }))
 registerEndpoint("/api/trade/mine", () => ok({ contracts: [contract], watching: [] }))
 registerEndpoint("/api/auth/user/restriction", () => ok({ items: [], contact: "" }))
@@ -139,7 +142,35 @@ describe("commerce screens", () => {
     const wrapper = await mountSuspended(AdminItem)
     await vi.waitFor(() => expect(wrapper.text()).toContain("Acme One"))
     expect(wrapper.text()).toContain("무게")
+    expect(wrapper.get("details").attributes("open")).toBeUndefined()
     wrapper.unmount()
+  })
+
+  it("explains the next step when a category has no items", async () => {
+    kinds = [{ ...kind, itemCount: 0 }]
+    catalogue = []
+    const admin = await mountSuspended(AdminItem)
+    await vi.waitFor(() => expect(admin.text()).toContain("아직 아이템이 없어 검색되지 않습니다"))
+    expect(admin.get("details").attributes("open")).toBeDefined()
+    admin.unmount()
+
+    const picker = await mountSuspended(ItemPicker)
+    expect(picker.text()).toContain("아직 등록된 아이템이 없습니다")
+    expect(picker.text()).toContain("새 아이템 등록 요청")
+    picker.unmount()
+    kinds = [kind]
+    catalogue = [item]
+    await useItemKinds().loadKinds(true)
+  })
+
+  it("suggests recent items before anything is typed", async () => {
+    const picker = await mountSuspended(ItemPicker)
+    await picker.get("#item-picker").trigger("focus")
+    await vi.waitFor(() => expect(picker.text()).toContain("최근 아이템"))
+    await picker.findAll("li button").find((button) => button.text().includes("Acme One"))!.trigger("click")
+    expect(useEditorStore().linkedItems.map((linked) => linked.uid)).toEqual([5])
+    useEditorStore().linkedItems = []
+    picker.unmount()
   })
 
   it("restricts only the chosen features and shows who is affected", async () => {

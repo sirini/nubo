@@ -5,35 +5,51 @@
       <p class="max-w-3xl text-xs leading-relaxed text-muted-foreground">{{ t("adminItem.desc") }}</p>
     </div>
 
+    <ItemGuide v-if="ready" :open="!hasAnyItem" />
+
     <section class="space-y-4 rounded-xl border border-border/80 bg-card p-5">
-      <h3 class="text-sm font-semibold">{{ t("adminItem.kinds") }}</h3>
+      <div class="space-y-1">
+        <h3 class="text-sm font-semibold">{{ t("adminItem.kinds") }}</h3>
+        <p class="text-xs leading-5 text-muted-foreground">{{ t("adminItem.kindsDesc") }}</p>
+      </div>
       <ul v-if="kinds.length" class="divide-y divide-border/70 text-sm">
         <li v-for="kind in kinds" :key="kind.uid" class="flex flex-wrap items-center justify-between gap-2 py-2.5">
-          <span>
+          <span class="min-w-0 flex-1 basis-60">
             <span class="font-medium">{{ recoverChars(kind.name) }}</span>
-            <span class="ml-2 text-xs text-muted-foreground">{{ kind.attributes.map(recoverChars).join(", ") }} · {{ t("adminItem.itemCount", { count: kind.itemCount }) }}</span>
+            <span class="ml-2 text-xs text-muted-foreground">{{ kind.itemCount ? t("adminItem.itemCount", { count: kind.itemCount }) : t("adminItem.noItemsYet") }}</span>
+            <span v-if="kind.attributes.length" class="mt-0.5 block text-xs leading-5 text-muted-foreground">{{ t("adminItem.kindAttributes") }}: {{ kind.attributes.map(recoverChars).join(", ") }}</span>
           </span>
-          <span class="flex gap-1">
+          <span class="flex flex-wrap gap-1">
+            <Button size="sm" :variant="kind.itemCount ? 'outline' : 'default'" @click="edit(null, kind.uid)">{{ t("adminItem.addItemHere") }}</Button>
             <Button size="sm" variant="ghost" @click="editKind(kind)">{{ t("common.edit") }}</Button>
             <Button size="sm" variant="ghost" class="text-destructive" :disabled="busy" @click="dropKind(kind.uid)">{{ t("common.delete") }}</Button>
           </span>
         </li>
       </ul>
       <p v-else class="text-sm text-muted-foreground">{{ t("adminItem.noKinds") }}</p>
-      <form class="grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-[1fr_2fr_auto] sm:items-end" @submit.prevent="submitKind">
+      <form class="grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-[1fr_2fr]" @submit.prevent="submitKind">
+        <h4 class="text-sm font-medium sm:col-span-2">{{ kindForm.uid ? t("adminItem.editKind") : t("adminItem.newKind") }}</h4>
         <div class="space-y-1.5">
           <Label for="kind-name" class="text-xs">{{ t("adminItem.kindName") }}</Label>
-          <Input id="kind-name" v-model="kindForm.name" maxlength="50" />
+          <Input id="kind-name" v-model="kindForm.name" maxlength="50" :placeholder="t('adminItem.kindNameHint')" />
         </div>
         <div class="space-y-1.5">
-          <Label for="kind-attributes" class="text-xs">{{ t("adminItem.kindAttributes") }}</Label>
+          <Label for="kind-attributes" class="text-xs">{{ t("adminItem.kindAttributesLabel") }}</Label>
           <Input id="kind-attributes" v-model="kindForm.attributes" :placeholder="t('adminItem.kindAttributesHint')" />
         </div>
-        <Button type="submit" :disabled="busy || !kindForm.name.trim()">{{ kindForm.uid ? t("adminItem.update") : t("adminItem.add") }}</Button>
+        <p class="text-xs leading-5 text-muted-foreground sm:col-span-2">{{ t("adminItem.kindAttributesHelp") }}</p>
+        <div class="flex justify-end gap-2 sm:col-span-2">
+          <Button v-if="kindForm.uid" type="button" variant="outline" @click="resetKind">{{ t("common.cancel") }}</Button>
+          <Button type="submit" :disabled="busy || !kindForm.name.trim()">{{ kindForm.uid ? t("adminItem.update") : t("adminItem.add") }}</Button>
+        </div>
       </form>
     </section>
 
     <section class="space-y-4 rounded-xl border border-border/80 bg-card p-5">
+      <div class="space-y-1">
+        <h3 class="text-sm font-semibold">{{ t("adminItem.items") }}</h3>
+        <p class="text-xs leading-5 text-muted-foreground">{{ t("adminItem.itemsDesc") }}</p>
+      </div>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex gap-1.5">
           <Button size="sm" :variant="status === ITEM_STATUS.ACTIVE ? 'default' : 'outline'" @click="show(ITEM_STATUS.ACTIVE)">{{ t("adminItem.active") }}</Button>
@@ -58,7 +74,7 @@
           <Button size="sm" variant="ghost" class="text-destructive" @click="removing = item">{{ t("common.delete") }}</Button>
         </li>
       </ul>
-      <p v-else class="py-8 text-center text-sm text-muted-foreground">{{ t("item.empty") }}</p>
+      <p v-else class="py-8 text-center text-sm leading-6 text-muted-foreground">{{ emptyText }}</p>
       <div v-if="pageCount > 1" class="flex items-center justify-center gap-3">
         <Button size="sm" variant="outline" :disabled="page <= 1" @click="move(page - 1)">{{ t("board.prevPage") }}</Button>
         <span class="nubo-meta">{{ page }} / {{ pageCount }}</span>
@@ -70,7 +86,7 @@
       <DialogContent class="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{{ form.uid ? t("adminItem.editItem") : t("adminItem.newItem") }}</DialogTitle>
-          <DialogDescription>{{ t("adminItem.editDesc") }}</DialogDescription>
+          <DialogDescription>{{ requested ? t("adminItem.reviewDesc") : t("adminItem.editDesc") }}</DialogDescription>
         </DialogHeader>
         <form class="grid gap-4" @submit.prevent="submitItem">
           <div class="space-y-1.5">
@@ -78,8 +94,8 @@
             <CommonVSelect v-model="form.kindUid" class="w-full" :options="kindOptions" />
           </div>
           <div class="grid gap-4 sm:grid-cols-2">
-            <div class="space-y-1.5"><Label for="item-brand">{{ t("item.brandOptional") }}</Label><Input id="item-brand" v-model="form.brand" maxlength="100" /></div>
-            <div class="space-y-1.5"><Label for="item-name">{{ t("item.name") }}</Label><Input id="item-name" v-model="form.name" maxlength="200" /></div>
+            <div class="space-y-1.5"><Label for="item-brand">{{ t("item.brandOptional") }}</Label><Input id="item-brand" v-model="form.brand" maxlength="100" :placeholder="t('item.brandHint')" /></div>
+            <div class="space-y-1.5"><Label for="item-name">{{ t("item.name") }}</Label><Input id="item-name" v-model="form.name" maxlength="120" :placeholder="t('item.nameHint')" /></div>
           </div>
           <div class="space-y-1.5">
             <Label for="item-official">{{ t("item.officialUrlOptional") }}</Label>
@@ -87,6 +103,7 @@
               <Input id="item-official" v-model="form.officialUrl" type="url" placeholder="https://" />
               <Button type="button" variant="outline" :disabled="busy || !form.officialUrl" @click="fetchOfficial">{{ t("deal.fetch") }}</Button>
             </div>
+            <p class="text-xs leading-5 text-muted-foreground">{{ t("adminItem.fetchHint") }}</p>
           </div>
           <div class="space-y-1.5"><Label for="item-summary">{{ t("adminItem.summary") }}</Label><Textarea id="item-summary" v-model="form.summary" maxlength="1000" class="min-h-24" /></div>
           <div class="space-y-1.5">
@@ -94,6 +111,7 @@
             <Input id="item-image" v-model="form.image" placeholder="https://" />
             <p class="text-xs leading-5 text-muted-foreground">{{ t("adminItem.imageHint") }}</p>
           </div>
+          <p v-if="form.attributes.length" class="border-t border-border/70 pt-4 text-xs leading-5 text-muted-foreground">{{ t("adminItem.valuesHint") }}</p>
           <div v-for="(attribute, index) in form.attributes" :key="attribute.name" class="space-y-1.5">
             <Label :for="`item-attribute-${index}`">{{ attribute.name }}</Label>
             <Input :id="`item-attribute-${index}`" v-model="attribute.value" maxlength="200" />
@@ -139,6 +157,7 @@ import { toast } from "vue-sonner"
 import ItemThumb from "~/components/item/ItemThumb.vue"
 import { ITEM_STATUS, type Item, type ItemKind, type ItemSaveParam, type ItemStatus } from "~/types/item"
 import { itemTitle } from "~/utils/item"
+import ItemGuide from "./components/ItemGuide.vue"
 
 defineOptions({ name: "NuboMinimalAdminItem" })
 
@@ -154,7 +173,15 @@ const total = ref(0)
 const items = ref<Item[]>([])
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / LIMIT)))
 const kindForm = reactive({ uid: 0, name: "", attributes: "" })
+const ready = ref(false)
+const hasAnyItem = computed(() => kinds.value.some((kind) => kind.itemCount > 0))
+const emptyText = computed(() => {
+  if (status.value === ITEM_STATUS.REQUESTED) return t("adminItem.noRequests")
+  if (keyword.value.trim()) return t("item.empty")
+  return kinds.value.length ? t("adminItem.noItems") : t("adminItem.noKindsFirst")
+})
 const editing = ref(false)
+const requested = ref(false)
 const form = reactive<ItemSaveParam>({ uid: 0, kindUid: 0, name: "", brand: "", summary: "", image: "", officialUrl: "", attributes: [] })
 const kindOptions = computed(() => kinds.value.map((kind) => ({ label: recoverChars(kind.name), value: kind.uid })))
 const mergeFrom = ref<Item | null>(null)
@@ -191,31 +218,39 @@ const load = () =>
     return response
   })
 const reload = () => Promise.all([load(), loadKinds(true)])
-onMounted(reload)
+onMounted(async () => {
+  await reload()
+  ready.value = true
+})
 
 const show = (next: ItemStatus) => { status.value = next; page.value = 1; return load() }
 const search = () => { page.value = 1; return load() }
 const move = (next: number) => { page.value = next; return load() }
 
-const editKind = (kind: ItemKind) => Object.assign(kindForm, { uid: kind.uid, name: recoverChars(kind.name), attributes: kind.attributes.map(recoverChars).join(", ") })
+const editKind = (kind: ItemKind) => {
+  Object.assign(kindForm, { uid: kind.uid, name: recoverChars(kind.name), attributes: kind.attributes.map(recoverChars).join(", ") })
+  document.getElementById("kind-attributes")?.focus()
+}
+const resetKind = () => Object.assign(kindForm, { uid: 0, name: "", attributes: "" })
 const submitKind = async () => {
   const attributes = [...new Set(kindForm.attributes.split(",").map((name) => name.trim()).filter(Boolean))]
   if (!(await run(() => api.saveKind({ uid: kindForm.uid, name: kindForm.name.trim(), attributes }), t("adminItem.saved")))) return
-  Object.assign(kindForm, { uid: 0, name: "", attributes: "" })
+  resetKind()
   await loadKinds(true)
 }
 const dropKind = async (uid: number) => {
   if (await run(() => api.removeKind(uid), t("adminItem.removed"))) await loadKinds(true)
 }
 
-// 종류마다 정해 둔 속성 이름에 저장된 값을 맞춰 입력 칸을 만든다.
+// 종류마다 정해 둔 비교 항목에 저장된 값을 맞춰 입력 칸을 만든다.
 const attributesFor = (kindUid: number, saved: { name: string; value: string }[]) =>
   (kinds.value.find((kind) => kind.uid === kindUid)?.attributes ?? []).map((raw) => {
     const name = recoverChars(raw)
     return { name, value: saved.find((attribute) => attribute.name === name)?.value ?? "" }
   })
-const edit = (item: Item | null) => {
-  const kindUid = item?.kind.uid ?? kinds.value[0]?.uid ?? 0
+const edit = (item: Item | null, newKindUid = kinds.value[0]?.uid ?? 0) => {
+  requested.value = item?.status === ITEM_STATUS.REQUESTED
+  const kindUid = item?.kind.uid ?? newKindUid
   const saved = (item?.attributes ?? []).map(({ name, value }) => ({ name: recoverChars(name), value: recoverChars(value) }))
   Object.assign(form, {
     uid: item?.uid ?? 0,
@@ -234,7 +269,7 @@ const fetchOfficial = () =>
   run(async () => {
     const response = await useDeal().loadPreview(form.officialUrl)
     if (response.success) {
-      if (!form.name.trim()) form.name = response.result.title.slice(0, 200)
+      if (!form.name.trim()) form.name = response.result.title.slice(0, 120)
       if (!form.summary.trim()) form.summary = response.result.description
       if (!form.image) form.image = response.result.image
     }
