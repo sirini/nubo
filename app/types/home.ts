@@ -8,6 +8,7 @@ import {
   SEARCH,
   type Search,
 } from "~/types/board"
+import type { TradeInfo } from "./trade"
 import type { UserBasicInfo } from "./user"
 
 export type HomeLang = 0 | 1 | 2
@@ -18,6 +19,7 @@ export type HomePostItem = BoardListItem & {
   id: string
   type: Board
   useCategory: boolean
+  trade?: TradeInfo
 }
 
 // 최근 게시글들 최종 리턴 타입 및 게시판 정보 정의
@@ -73,12 +75,17 @@ export const HomeSearchOptions = {
 }
 
 // 알림 타입 고유값들
-export type Noti = 0 | 1 | 2 | 3 | 4
+export type Noti = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 export const NOTI_LIKE_POST: Noti = 0
 export const NOTI_LIKE_COMMENT: Noti = 1
 export const NOTI_LEAVE_COMMENT: Noti = 2
 export const NOTI_REPLY_COMMENT: Noti = 3
 export const NOTI_CHAT_MESSAGE: Noti = 4
+export const NOTI_TRADE_PRICE: Noti = 5
+export const NOTI_TRADE_STATUS: Noti = 6
+export const NOTI_TRADE_REQUEST: Noti = 7
+export const NOTI_TRADE_CONFIRMED: Noti = 8
+export const NOTI_TRADE_REVIEW: Noti = 9
 
 // 알림내용 조회 항목 정의
 export type NotificationItem = {

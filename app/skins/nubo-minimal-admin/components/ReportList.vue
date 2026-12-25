@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-3 p-4 md:hidden">
     <Card v-for="report in latestReports" :key="report.uid" class="p-4">
-      <div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="font-semibold">{{ report.from.name }} → {{ report.to.name }}</p><p class="mt-2 line-clamp-3 text-sm text-muted-foreground">{{ report.request }}</p></div><Button size="sm" variant="outline" @click="changeStatus('edit', report)">처리</Button></div>
+      <div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="font-semibold">{{ report.from.name }} → {{ report.to.name }}</p><p class="mt-2 text-sm">{{ summary(report) }}</p><p class="mt-1 line-clamp-3 text-sm text-muted-foreground">{{ recoverChars(report.request) }}</p></div><Button size="sm" variant="outline" @click="changeStatus('edit', report)">처리</Button></div>
       <p class="mt-3 text-xs text-muted-foreground">{{ date(report.date) }}</p>
     </Card>
     <div v-if="latestReports.length === 0" class="flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed px-6 text-center">
@@ -30,6 +30,7 @@
           {{ recoverChars(report.from.name) }}
         </TableCell>
         <TableCell class="text-center max-w-50 whitespace-pre-wrap text-xs">
+          <span class="block font-medium">{{ recoverChars(report.to.name) }} · {{ summary(report) }}</span>
           {{ recoverChars(report.request) }}
         </TableCell>
         <TableCell class="text-center">
@@ -60,8 +61,16 @@
 import { CircleCheckBigIcon, Settings2Icon } from "lucide-vue-next"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
 import type { AdminReportItem } from "~/types/admin"
+import { reportReasonKeys } from "~/utils/moderation"
 
+const { t } = useI18n()
 const { latestReports } = useNuboAdminContext()
+const targetKeys = ["moderation.target0", "moderation.target1", "moderation.target2", "moderation.target3"] as const
+const summary = (report: AdminReportItem) => {
+  const parts = [t(targetKeys[report.target?.type ?? 0]), t(reportReasonKeys[report.reason ?? 0])]
+  if ((report.targetCount ?? 0) > 1) parts.push(t("moderation.repeated", { count: report.targetCount ?? 0 }))
+  return parts.join(" · ")
+}
 defineProps<{
   changeStatus: (status: "solved" | "wait" | "edit", report?: AdminReportItem | null) => Promise<void>
 }>()

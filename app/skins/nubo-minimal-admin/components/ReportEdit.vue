@@ -1,4 +1,6 @@
 <template>
+  <div>
+  <ReportContext :report="selectedReport" />
   <form id="solveReport" class="p-4 sm:p-6" @submit="onSubmit">
     <FieldSet>
       <FieldLegend class="text-xl">신고 대응</FieldLegend>
@@ -10,13 +12,11 @@
 
       <UserPermissionFieldGroup />
       <Separator />
-      <InputTextarea
-        name="request"
-        label="신고내역"
-        :description="`${recoverChars(selectedReport.from.name)}님이 신고하신 내용입니다`"
-        :disabled="true"
-        :placeholder="selectedReport.request"
-      />
+      <div class="space-y-1.5">
+        <Label>{{ t("moderation.resolution") }}</Label>
+        <CommonVSelect v-model="resolution" class="w-full sm:w-72" :options="resolutions" />
+        <p class="text-sm text-muted-foreground">{{ t("moderation.resolutionHint") }}</p>
+      </div>
       <InputTextarea
         name="response"
         label="조치사항"
@@ -46,15 +46,20 @@
       </CommonVTooltip>
     </div>
   </form>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ArrowLeftIcon, SquareCheckBigIcon } from "lucide-vue-next"
 import { useForm } from "vee-validate"
+import { toast } from "vue-sonner"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
 import type { AdminReportItem } from "~/types/admin"
 import type { UserPermissionManageParam } from "~/types/user"
+import { REPORT_RESOLUTION, type ReportResolution } from "~/types/moderation"
+import { resolutionKeys } from "~/utils/moderation"
 import InputTextarea from "./InputTextarea.vue"
+import ReportContext from "./ReportContext.vue"
 import { useReportFormSchema } from "./reportFormSchema"
 import UserPermissionFieldGroup from "./UserPermissionFieldGroup.vue"
 
@@ -64,7 +69,10 @@ const props = defineProps<{
 }>()
 const schema = useReportFormSchema()
 const { changeUserPermission, getUserPermission } = useNuboAdminContext()
-const config = useRuntimeConfig()
+const { t } = useI18n()
+const { resolveReport } = useModeration()
+const resolution = ref<ReportResolution>(props.selectedReport.resolution ?? REPORT_RESOLUTION.NONE)
+const resolutions = computed(() => resolutionKeys.map((key, value) => ({ label: t(key), value })))
 const permission = await getUserPermission(props.selectedReport.to.uid)
 
 // 스키마 지정 및 기존 값들 가져오기
@@ -77,7 +85,16 @@ const { handleSubmit } = useForm({
 const onSubmit = handleSubmit(async (data) => {
   const param = data as UserPermissionManageParam
   await changeUserPermission(param)
-  await $fetch("/admin/report/resolve", { baseURL: config.public.apiBase, method: "PUT", body: { reportUid: props.selectedReport.uid, response: data.response } })
+  try {
+    const resolved = await resolveReport(props.selectedReport.uid, data.response, resolution.value)
+    if (!resolved.success) {
+      toast.error(apiErrorText(resolved.error, t))
+      return
+    }
+  } catch (e) {
+    toast.error(apiErrorText(e, t))
+    return
+  }
   await props.changeStatus("solved")
 })
 </script>

@@ -130,6 +130,8 @@
         </div>
       </div>
 
+      <ItemPicker />
+
       <footer class="flex items-center justify-between border-t border-border/70 pt-6">
         <Button type="button" variant="ghost" @click="cancel">{{ t("common.cancel") }}</Button>
         <Button type="submit" class="min-w-28" :disabled="isWriting">
@@ -154,6 +156,7 @@
 <script setup lang="ts">
 import { LoaderCircleIcon, Trash2Icon, XIcon } from "lucide-vue-next"
 import NuboTiptapEditor from "~/components/editor/NuboTiptapEditor.vue"
+import ItemPicker from "~/components/item/ItemPicker.vue"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { useNuboWriteContext } from "~/providers/contexts/write"
 

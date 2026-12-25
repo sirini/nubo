@@ -141,6 +141,8 @@
       </div>
     </section>
 
+    <ItemLinks />
+
     <MinimalBoardComments
       id="comments"
       class="mt-8 scroll-mt-24 rounded-xl border border-border/80 bg-card px-5 py-6 sm:px-8"
@@ -157,6 +159,7 @@
         <Button v-if="isWriter || isAdmin" variant="outline" size="sm" class="h-8 text-xs" as-child>
           <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">{{ t("common.edit") }}</NuxtLink>
         </Button>
+        <PostReportButton />
         <BoardPostDeleteButton />
         <Button v-if="isLoggedIn" size="sm" class="h-8 text-xs" as-child>
           <NuxtLink :to="`/board/${config.id}/write`">{{ t("board.writeArticle") }}</NuxtLink>
@@ -170,6 +173,8 @@
 import { ArrowLeftIcon, ListIcon, LockIcon, PaperclipIcon } from "lucide-vue-next"
 import BoardImageDescription from "~/components/board/view/BoardImageDescription.vue"
 import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton.vue"
+import ItemLinks from "~/components/item/ItemLinks.vue"
+import PostReportButton from "~/components/moderation/PostReportButton.vue"
 import { useNuboViewContext } from "~/providers/contexts/view"
 import { STATUS } from "~/types/board"
 import MinimalBoardComments from "../nubo-minimal-board/components/MinimalBoardComments.vue"

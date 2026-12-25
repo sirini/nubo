@@ -30,7 +30,7 @@
         </NuxtLink>
 
         <nav
-          v-if="menus.length > 0"
+          v-if="menus.length > 0 || siteLinks.length > 0"
           :aria-label="t('nav.mainMenu')"
           class="hidden items-center gap-1 md:flex"
         >
@@ -98,6 +98,15 @@
               </DropdownMenuContent>
             </DropdownMenu>
           </template>
+          <NuxtLink
+            v-for="link in siteLinks"
+            :key="link.key"
+            :to="link.to"
+            class="inline-flex h-16 items-center px-3 text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            :class="route.path.startsWith(link.to) ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'"
+          >
+            {{ link.label }}
+          </NuxtLink>
         </nav>
       </div>
 
@@ -126,7 +135,7 @@ import BlockThemeToggle from "./BlockThemeToggle.vue"
 const config = useRuntimeConfig()
 const route = useRoute()
 const { t } = useI18n()
-const { isLoggedIn, menus } = useNuboLayoutContext()
+const { isLoggedIn, menus, siteLinks } = useNuboLayoutContext()
 
 const siteTitle = computed(() => String(config.public.title || "NUBO"))
 const flatBoards = computed(() => menus.value.flatMap((group) => group.boards))

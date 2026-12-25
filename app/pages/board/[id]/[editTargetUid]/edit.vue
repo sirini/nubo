@@ -53,7 +53,13 @@ onMounted(async () => {
     await edit.loadPost()
     if (edit.config.type === BOARD.TRADE) {
       const response = await trade.loadPost(edit.config.uid, edit.postUid)
-      if (response.success && response.result) Object.assign(trade.form, response.result.trade)
+      if (response.success && response.result) {
+        const { brand, location } = response.result.trade
+        Object.assign(trade.form, response.result.trade, {
+          brand: recoverChars(brand),
+          location: recoverChars(location),
+        })
+      }
     }
     await edit.loadInsertedImages()
   }

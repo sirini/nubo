@@ -12,7 +12,7 @@
         </NuxtLink>
 
         <nav
-          v-if="menus.length > 0"
+          v-if="menus.length > 0 || siteLinks.length > 0"
           :aria-label="t('nav.mainMenu')"
           class="hidden items-center gap-1 md:flex"
         >
@@ -63,6 +63,15 @@
               </DropdownMenuContent>
             </DropdownMenu>
           </template>
+          <NuxtLink
+            v-for="link in siteLinks"
+            :key="link.key"
+            :to="link.to"
+            class="rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors"
+            :class="route.path.startsWith(link.to) ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'"
+          >
+            {{ link.label }}
+          </NuxtLink>
         </nav>
       </div>
 
@@ -91,7 +100,7 @@ import MinimalThemeToggle from "./MinimalThemeToggle.vue"
 const config = useRuntimeConfig()
 const route = useRoute()
 const { t } = useI18n()
-const { isLoggedIn, menus } = useNuboLayoutContext()
+const { isLoggedIn, menus, siteLinks } = useNuboLayoutContext()
 
 const currentBoardId = computed(() => {
   if (!route.path.startsWith("/board/")) return ""

@@ -9,10 +9,11 @@ import {
   type Status,
 } from "./board"
 import type { Pair } from "./common"
+import type { ReportReason, ReportResolution, ReportTargetInfo, UserSanction } from "./moderation"
 import type { UserBadge, UserBasicInfo } from "./user"
 
 // 관리화면 메뉴(컴포넌트명) 타입 정의
-export type AdminMenu = "Dashboard" | "Board" | "User" | "Badge" | "Report" | "Skin" | "Mail" | "System" | "Logs" | "Ai"
+export type AdminMenu = "Dashboard" | "Board" | "User" | "Badge" | "Report" | "Skin" | "Mail" | "System" | "Logs" | "Ai" | "Item"
 
 // 스킨 타입 정의
 export type AdminSkinType =
@@ -35,6 +36,7 @@ export const ADMIN_SKIN: AdminMenu = "Skin"
 export const ADMIN_MAIL: AdminMenu = "Mail"
 export const ADMIN_SYSTEM: AdminMenu = "System"
 export const ADMIN_AI: AdminMenu = "Ai"
+export const ADMIN_ITEM: AdminMenu = "Item"
 
 // 대시보드 대표 타입 정의
 export type AdminDashboard = {
@@ -168,7 +170,18 @@ export type AdminReportItem = {
   response: string
   date: number
   solved: boolean
+  // 아래 항목은 예전 GOAPI에서 오지 않을 수 있다.
+  target?: ReportTargetInfo
+  reason?: ReportReason
+  snapshot?: string
+  resolution?: ReportResolution
+  resolved?: number
+  targetCount?: number
+  userCount?: number
 }
+
+// 신고 처리 화면에서 보는 대상 회원의 신고·제재 이력
+export type AdminUserModeration = { reports: AdminReportItem[]; sanctions: UserSanction[] }
 
 export type AdminReportListResult = {
   item: AdminReportItem[]

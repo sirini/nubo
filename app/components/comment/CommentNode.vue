@@ -61,8 +61,22 @@
                     <ShredderIcon class="w-4 h-4" />
                     {{ t("common.delete") }}</DropdownMenuItem
                   >
+                  <DropdownMenuItem
+                    v-if="isLoggedIn && !isOwnComment"
+                    class="cursor-pointer flex items-center gap-3"
+                    @click="reporting = true"
+                  >
+                    <FlagIcon class="w-4 h-4" />
+                    {{ t("report.action") }}</DropdownMenuItem
+                  >
                 </DropdownMenuContent>
               </DropdownMenu>
+              <ReportDialog
+                v-if="reporting"
+                v-model:open="reporting"
+                :target-type="REPORT_TARGET.COMMENT"
+                :target-uid="comment.uid"
+              />
             </div>
 
             <!-- eslint-disable vue/no-v-html -- 댓글 HTML은 useSanitize()로 정제합니다. -->
@@ -149,13 +163,16 @@ import {
   ChevronRightIcon,
   EllipsisVerticalIcon,
   EraserIcon,
+  FlagIcon,
   HeartHandshakeIcon,
   MessageSquareIcon,
   ShredderIcon,
 } from "lucide-vue-next"
 import { toast } from "vue-sonner"
+import ReportDialog from "~/components/moderation/ReportDialog.vue"
 import type { CommentNode as CommentNodeType } from "~/types/comment"
 import { useNuboViewContext } from "~/providers/contexts/view"
+import { REPORT_TARGET } from "~/types/moderation"
 
 const { t } = useI18n()
 const auth = useAuthStore()
@@ -169,6 +186,7 @@ const props = withDefaults(
   { isLast: true, isFirst: true },
 )
 const collapsed = ref(false)
+const reporting = ref(false)
 
 const comment = computed(() => props.node.comment)
 const replyTo = computed(() => props.node.replyTo)

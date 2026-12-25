@@ -8,6 +8,25 @@ import type {
   EditorWriteParam,
 } from "~/types/editor"
 
+// 아이템 연결과 특가 정보를 게시글과 같은 요청에 싣는다.
+const appendExtras = (fd: FormData, param: EditorWriteParam) => {
+  if (param.itemUids) fd.append("itemUids", param.itemUids.join(","))
+  const deal = param.deal
+  if (!deal) return
+  fd.append("dealUrl", deal.url)
+  fd.append("dealPrice", String(deal.price || 0))
+  fd.append("dealOriginalPrice", String(deal.originalPrice || 0))
+  fd.append("dealCurrency", deal.currency)
+  fd.append("dealShop", deal.shop)
+  fd.append("dealCoupon", deal.coupon)
+  fd.append("dealEnds", String(deal.ends || 0))
+  fd.append("dealAffiliate", deal.affiliate ? "1" : "0")
+  fd.append("dealOfficialUrl", deal.officialUrl)
+  fd.append("dealPreviewTitle", deal.previewTitle)
+  fd.append("dealPreviewDescription", deal.previewDescription)
+  fd.append("dealPreviewImage", deal.previewImage)
+}
+
 export const useEditor = () => {
   const { reqPost, reqGet, reqPatch, reqDelete } = useApi()
 
@@ -66,6 +85,7 @@ export const useEditor = () => {
     fd.append("postUid", param.postUid.toString())
     fd.append("title", param.title)
     fd.append("tags", param.tags.join(","))
+    appendExtras(fd, param)
     for (const file of param.files) {
       fd.append("attachments[]", file)
     }
@@ -93,6 +113,7 @@ export const useEditor = () => {
     fd.append("isSecret", param.isSecret ? "1" : "0")
     fd.append("title", param.title)
     fd.append("tags", param.tags.join(","))
+    appendExtras(fd, param)
     for (const file of param.files) {
       fd.append("attachments[]", file)
     }

@@ -70,6 +70,8 @@ watch(
     () => edit.isNotice,
     () => edit.categoryUid,
     () => (edit.config.type === BOARD.TRADE ? { ...trade.form } : null),
+    () => (edit.config.type === BOARD.DEAL ? { ...edit.deal } : null),
+    () => edit.linkedItems,
   ],
   () => {
     if (ready.value) edit.saveDraft()

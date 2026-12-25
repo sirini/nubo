@@ -2,11 +2,16 @@
   "type": "board",
   "key": "nubo-minimal-trade",
   "name": "미니멀 중고거래 스킨",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "author": "sirini",
   "website": "https://nubohub.org",
-  "description": "회원 간 중고물품 거래를 위한 반응형 기본 스킨입니다",
+  "description": "조건 필터, 찜, 거래 확인과 후기를 갖춘 회원 간 중고거래 기본 스킨입니다",
   "preview": "preview.png",
-  "features": ["다크 모드", "라이트 모드", "반응형 그리드"],
+  "features": [
+    "다크 모드",
+    "라이트 모드",
+    "조건 필터",
+    "거래 확인·후기"
+  ],
   "min_nubo_version": "1.2.27"
 }

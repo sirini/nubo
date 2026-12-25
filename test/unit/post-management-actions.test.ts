@@ -25,16 +25,22 @@ describe("built-in post management actions", () => {
     ]) {
       const view = source(path)
       expect(view, path).toContain("<BoardPostDeleteButton")
+      expect(view, path).toContain("<PostReportButton")
+      expect(view, path).toContain("<ItemLinks")
     }
   })
 
-  it("keeps writer and administrator deletion in the minimal trade action menu", () => {
-    const path = "app/skins/nubo-minimal-trade/components/view/ViewActionButton.vue"
-    const action = source(path)
-
-    expect(action, path).toContain(':disabled="!isWriter && !isAdmin"')
-    expect(action, path).toContain('@click="confirmRemovePost(view.post.uid)"')
-    expect(action, path).toContain('@confirm="remove(view.config.uid, view.post.uid)"')
+  it("shares deletion, reporting, and item links with trade and deal views", () => {
+    const shell = source("app/components/board/view/BoardViewShell.vue")
+    for (const part of ["<BoardPostDeleteButton", "<PostReportButton", "<ItemLinks"]) {
+      expect(shell).toContain(part)
+    }
+    for (const path of [
+      "app/skins/nubo-minimal-trade/TradeView.vue",
+      "app/skins/nubo-minimal-deal/DealView.vue",
+    ]) {
+      expect(source(path), path).toContain("<BoardViewShell>")
+    }
   })
 
   it("uses the protected board deletion endpoint", () => {

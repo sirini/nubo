@@ -1,7 +1,8 @@
 import { toast } from "vue-sonner"
-import type { ChatHistory, ChatItem } from "~/types/chat"
+import type { ChatHistory, ChatItem, ChatPost } from "~/types/chat"
 
 export const useChatStore = defineStore("chat", () => {
+  const { t } = useI18n()
   const auth = useAuthStore()
   const isLoading = ref<boolean>(false)
   const list = ref<ChatItem[]>([])
@@ -9,6 +10,8 @@ export const useChatStore = defineStore("chat", () => {
   const limit = ref<number>(20)
   const targetUserUid = ref<number>(0)
   const message = ref<string>("")
+  // 거래 글에서 시작한 대화라면 다음 메시지에 그 글을 함께 남긴다.
+  const post = ref<ChatPost | null>(null)
   const { loadChatList, loadChatHistory, markChatRead, sendChatMessage } = useChat()
   let conversationVisible = false
   let markedIncomingThroughUid = 0
@@ -40,6 +43,7 @@ export const useChatStore = defineStore("chat", () => {
     if (targetUserUid.value !== target) {
       targetUserUid.value = target
       history.value = []
+      post.value = null
       markedIncomingThroughUid = 0
       historyMutationRevision++
     }
@@ -78,6 +82,17 @@ export const useChatStore = defineStore("chat", () => {
     }
   }
 
+  // 거래 글에서 판매자에게 말을 걸 때 대화 상대와 그 글을 미리 정해 둔다.
+  const startAbout = (target: number, about: ChatPost) => {
+    if (targetUserUid.value !== target) {
+      targetUserUid.value = target
+      history.value = []
+      markedIncomingThroughUid = 0
+      historyMutationRevision++
+    }
+    post.value = about
+  }
+
   const markLatestIncomingRead = async (messages: ChatHistory[], target: number) => {
     if (!conversationVisible || targetUserUid.value !== target) return
     const throughUid = messages.findLast((item) => item.userUid === target)?.uid ?? 0
@@ -109,9 +124,13 @@ export const useChatStore = defineStore("chat", () => {
     if (!outgoingMessage) return
     try {
       isLoading.value = true
-      const response = await sendChatMessage(targetUserUid.value, outgoingMessage)
+      const response = await sendChatMessage(
+        targetUserUid.value,
+        outgoingMessage,
+        post.value?.uid,
+      )
       if (!response || !response.success || !response.result) {
-        toast(`❌ 상대방에게 메세지를 보내지 못했습니다: ${response?.error}`)
+        toast(`❌ 상대방에게 메세지를 보내지 못했습니다: ${apiErrorText(response?.error, t)}`)
         return
       }
       historyMutationRevision++
@@ -121,7 +140,9 @@ export const useChatStore = defineStore("chat", () => {
         message: outgoingMessage,
         timestamp: Date.now(),
         readAt: 0,
+        ...(post.value ? { post: post.value } : {}),
       })
+      post.value = null
       message.value = ""
       toast(`✅ 상대방에게 메시지를 성공적으로 전달하였습니다`)
     } catch (e) {
@@ -136,12 +157,14 @@ export const useChatStore = defineStore("chat", () => {
     list,
     history,
     message,
+    post,
     targetUserUid,
 
     getChatList,
     getChatHistory,
     refreshChatHistory,
     setConversationVisible,
+    startAbout,
     send,
   }
 })

@@ -1,45 +1,41 @@
 <template>
   <section class="mx-auto px-4 py-8 sm:px-6 sm:py-12">
-    <div class="mx-auto" :style="`max-width: ${board.list.config.width}px`">
-      <ListHeader />
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <NuxtLink
-          v-for="post in board.list.posts" :key="post.uid" :to="`/board/${board.list.config.id}/${post.uid}?page=${useRoute().params.page || 1}`"
-          class="group overflow-hidden rounded-2xl border border-border/70 bg-card/70 transition hover:-translate-y-0.5 hover:shadow-lg">
-          <div class="aspect-[4/3] overflow-hidden bg-surface-subtle">
-            <img
-              v-if="cover(post)"
-              :src="cover(post)"
-              :alt="post.title"
-              class="h-full w-full object-cover transition group-hover:scale-[1.02]"
-              loading="lazy"
-            />
-            <div v-else class="flex h-full items-center justify-center text-sm text-muted-foreground">상품 이미지 없음</div>
-          </div>
-          <div class="space-y-2 p-4">
-            <div class="flex items-center justify-between gap-2">
-              <Badge variant="secondary">{{ statusLabel(trade.items[post.uid]?.status) }}</Badge>
-              <span class="text-xs text-muted-foreground">{{ post.category.name }}</span>
-            </div>
-            <h2 class="line-clamp-2 font-medium">{{ post.title }}</h2>
-            <p class="text-lg font-semibold">{{ priceLabel(trade.items[post.uid]) }}</p>
-            <div class="flex justify-between text-xs text-muted-foreground"><span>{{ post.writer.name }}</span><span>댓글 {{ post.comment }}</span></div>
-          </div>
-        </NuxtLink>
+    <div class="mx-auto" :style="`max-width: ${Math.max(config.width, 960)}px`">
+      <BoardListHeader :write-label="t('trade.sell')">
+        <Button v-if="isLoggedIn" variant="outline" size="sm" class="h-8" as-child>
+          <NuxtLink to="/trade">{{ t("trade.myTrades") }}</NuxtLink>
+        </Button>
+      </BoardListHeader>
+      <TradeFilterBar />
+      <BoardListNotices />
+
+      <ul v-if="posts.length" class="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:grid-cols-4">
+        <li v-for="post in posts" :key="post.uid">
+          <TradeCard :post="post" :trade="trade.items[post.uid]" :to="`/board/${config.id}/${post.uid}?page=${page}`" />
+        </li>
+      </ul>
+      <div v-else class="rounded-xl border border-dashed border-border/80 py-16 text-center text-sm text-muted-foreground">
+        <p>{{ hasFilter ? t("trade.emptyFiltered") : t("trade.empty") }}</p>
+        <Button v-if="hasFilter" variant="link" size="sm" as-child>
+          <NuxtLink :to="`/board/${config.id}/page/1`">{{ t("trade.clearFilter") }}</NuxtLink>
+        </Button>
       </div>
-      <ListFooter />
+
+      <BoardListFooter />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import ListFooter from "./components/list/ListFooter.vue"
-import ListHeader from "./components/list/ListHeader.vue"
-import { TRADE_PRICE, type TradeInfo, type TradeStatus } from "~/types/trade"
-import type { BoardListItem } from "~/types/board"
-const board = useBoardStore()
+import BoardListFooter from "~/components/board/list/BoardListFooter.vue"
+import BoardListHeader from "~/components/board/list/BoardListHeader.vue"
+import BoardListNotices from "~/components/board/list/BoardListNotices.vue"
+import { useNuboListContext } from "~/providers/contexts/list"
+import TradeCard from "./components/TradeCard.vue"
+import TradeFilterBar from "./components/TradeFilterBar.vue"
+
+const { t } = useI18n()
 const trade = useTradeStore()
-const statusLabel = (status?: TradeStatus) => ["판매중", "예약중", "판매완료", "판매중단"][status ?? 0]
-const priceLabel = (item?: TradeInfo) => !item ? "-" : item.priceType === TRADE_PRICE.FREE ? "무료나눔" : `${item.price.toLocaleString()}원${item.priceType === TRADE_PRICE.NEGOTIABLE ? " · 가격제안" : ""}`
-const cover = (post: BoardListItem) => post.cover || post.content.match(/<img[^>]+src=["']([^"']+)/i)?.[1] || ""
+const { config, isLoggedIn, page, posts } = useNuboListContext()
+const hasFilter = computed(() => Object.keys(trade.filterQuery).length > 0)
 </script>

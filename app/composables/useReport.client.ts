@@ -1,4 +1,5 @@
 import type { Resp } from "~/types/common"
+import type { ContentReportParam } from "~/types/moderation"
 import type { UserCheckReportResult } from "~/types/user"
 
 export const useReport = () => {
@@ -21,6 +22,11 @@ export const useReport = () => {
     })
   }
 
+  // 게시글·댓글·메시지·회원을 사유와 함께 신고하기
+  const reportContent = async (param: ContentReportParam) => {
+    return await reqPost<Resp<null>>("/auth/user/report/content", param)
+  }
+
   // 신고와 별개로 사용자를 차단하거나 차단 해제한다.
   const changeUserBlock = async (targetUserUid: number, blocked: boolean) => {
     return await $fetch<Resp<null>>("/auth/user/block", {
@@ -33,6 +39,7 @@ export const useReport = () => {
   return {
     getReportStatus,
     sendReport,
+    reportContent,
     changeUserBlock,
   }
 }

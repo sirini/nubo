@@ -13,6 +13,7 @@ import type { UserMyResult } from "~/types/user"
 import { normalizeReactionState } from "~/types/reaction"
 
 export const useCommentStore = defineStore("comment", () => {
+  const { t } = useI18n()
   const { loadInitCommentList, write, reply, remove, modify, reaction } = useComment()
   const { notifyAchievementCheck } = useAchievementInbox()
   const comments = ref<CommentResult[]>([])
@@ -96,7 +97,7 @@ export const useCommentStore = defineStore("comment", () => {
     try {
       const response = await modify(param)
       if (!response.success) {
-        toast(`❌ 댓글을 수정하지 못했습니다: ${response.error}`)
+        toast(`❌ 댓글을 수정하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
       }
 
@@ -151,7 +152,7 @@ export const useCommentStore = defineStore("comment", () => {
     try {
       const response = await reply(param)
       if (!response.success) {
-        toast(`❌ 답글을 남기지 못했습니다: ${response.error}`)
+        toast(`❌ 답글을 남기지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
       }
       notifyAchievementCheck()
@@ -193,7 +194,7 @@ export const useCommentStore = defineStore("comment", () => {
       isLoading.value = true
       const response = await write(param)
       if (!response.success) {
-        toast(`❌ 댓글을 작성하지 못했습니다: ${response.error}`)
+        toast(`❌ 댓글을 작성하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
       }
       const comment = { ...COMMENT_RESULT }

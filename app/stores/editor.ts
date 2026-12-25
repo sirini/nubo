@@ -13,6 +13,8 @@ import {
   type WriteDraftParam,
 } from "~/types/board"
 import type { Pair } from "~/types/common"
+import { editableDeal, emptyDeal, type DealForm } from "~/types/deal"
+import type { ItemLink } from "~/types/item"
 import type {
   EditorHeadings,
   EditorInsertImageResult,
@@ -26,6 +28,7 @@ import type {
 import { useLocalStorage, useDebounceFn } from "#imports"
 
 export const useEditorStore = defineStore("editor", () => {
+  const { t } = useI18n()
   const trade = useTradeStore()
   const { notifyAchievementCheck } = useAchievementInbox()
   const nuxtConfig = useRuntimeConfig()
@@ -43,6 +46,8 @@ export const useEditorStore = defineStore("editor", () => {
     writeNewPost,
   } = useEditor()
   const attaches = ref<File[]>([])
+  const deal = ref<DealForm>(emptyDeal())
+  const linkedItems = ref<ItemLink[]>([])
   const categories = ref<Pair[]>([])
   const categoryUid = ref<number>(1)
   const config = ref<BoardConfig>(BOARD_CONFIG)
@@ -104,6 +109,11 @@ export const useEditorStore = defineStore("editor", () => {
         draft.trade && typeof draft.trade === "object"
           ? (draft.trade as WriteDraftParam["trade"])
           : undefined,
+      deal:
+        draft.deal && typeof draft.deal === "object"
+          ? (draft.deal as WriteDraftParam["deal"])
+          : undefined,
+      items: Array.isArray(draft.items) ? (draft.items as ItemLink[]) : undefined,
       updatedAt:
         typeof draft.updatedAt === "number" && Number.isFinite(draft.updatedAt)
           ? draft.updatedAt
@@ -488,6 +498,8 @@ export const useEditorStore = defineStore("editor", () => {
     previewEditorSelectedImages.value = []
     attaches.value = []
     content.value = ""
+    deal.value = emptyDeal()
+    linkedItems.value = []
     files.value = []
     isNotice.value = false
     isSecret.value = false
@@ -508,12 +520,25 @@ export const useEditorStore = defineStore("editor", () => {
     canRestoreDraft.value = false
   }
 
+  // 화면에 필요한 거래·특가 정보가 빠졌는지 확인하고 이유를 돌려준다.
+  const checkPurchaseInfo = () => {
+    if (config.value.type === BOARD.TRADE) return trade.validate()
+    if (config.value.type !== BOARD.DEAL) return ""
+    if (!/^https?:\/\/\S+\.\S+/i.test(deal.value.url.trim())) return t("deal.needUrl")
+    if (!(deal.value.price > 0)) return t("deal.needPrice")
+    if (deal.value.originalPrice > 0 && deal.value.originalPrice < deal.value.price) {
+      return t("deal.originalTooLow")
+    }
+    return ""
+  }
+
   // 공통 파라미터들 반환
   const getParams = () => {
     return {
       boardUid: config.value.uid,
       categoryUid: categoryUid.value,
-      trade: config.value.type === BOARD.TRADE ? { ...trade.form } : undefined,
+      deal: config.value.type === BOARD.DEAL ? { ...deal.value } : undefined,
+      itemUids: linkedItems.value.map((item) => item.uid),
       content: content.value.trim().replaceAll("<p></p>", "<p>&nbsp;</p>"),
       files: attaches.value,
       isNotice: isNotice.value,
@@ -533,6 +558,11 @@ export const useEditorStore = defineStore("editor", () => {
       toast(`⚠️ 글 내용은 3글자 이상이어야 합니다`)
       return
     }
+    const missing = checkPurchaseInfo()
+    if (missing) {
+      toast(`⚠️ ${missing}`)
+      return
+    }
     const param: EditorWriteParam = getParams()
     try {
       isWriting.value = true
@@ -541,7 +571,7 @@ export const useEditorStore = defineStore("editor", () => {
           ? await trade.writePost({ ...param, ...trade.form })
           : await writeNewPost(param)
       if (!response.success) {
-        toast(`❌ 게시글을 작성하지 못했습니다: ${response.error}`)
+        toast(`❌ 게시글을 작성하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       const writtenPostUid =
@@ -569,6 +599,11 @@ export const useEditorStore = defineStore("editor", () => {
       toast(`⚠️ 글 내용은 3글자 이상이어야 합니다`)
       return
     }
+    const missing = checkPurchaseInfo()
+    if (missing) {
+      toast(`⚠️ ${missing}`)
+      return
+    }
     const wp: EditorWriteParam = getParams()
     const param: EditorModifyParam = {
       ...wp,
@@ -582,7 +617,7 @@ export const useEditorStore = defineStore("editor", () => {
           ? await trade.modifyPost({ ...param, ...trade.form })
           : await modifyPrevPost(param)
       if (!response.success) {
-        toast(`❌ 게시글을 수정하지 못했습니다: ${response.error}`)
+        toast(`❌ 게시글을 수정하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       resetForm()
@@ -616,6 +651,8 @@ export const useEditorStore = defineStore("editor", () => {
       categoryUid.value = post.category.uid
       content.value = post.content
       title.value = recoverChars(post.title)
+      linkedItems.value = response.result.items ?? []
+      deal.value = editableDeal(post.deal)
       files.value = response.result.files
       files.value.forEach(async (file) => {
         const thumbnail = await getThumb(file.uid)
@@ -659,6 +696,8 @@ export const useEditorStore = defineStore("editor", () => {
       isNotice: isNotice.value,
       categoryUid: categoryUid.value,
       trade: config.value.type === BOARD.TRADE ? { ...trade.form } : undefined,
+      deal: config.value.type === BOARD.DEAL ? { ...deal.value } : undefined,
+      items: [...linkedItems.value],
       updatedAt: Date.now(),
     }
   }
@@ -712,6 +751,8 @@ export const useEditorStore = defineStore("editor", () => {
     isNotice.value = draft.isNotice
     categoryUid.value = draft.categoryUid
     if (draft.trade) Object.assign(trade.form, draft.trade)
+    if (draft.deal) deal.value = { ...emptyDeal(), ...draft.deal }
+    linkedItems.value = [...(draft.items ?? [])]
     canRestoreDraft.value = false
   }
 
@@ -721,6 +762,7 @@ export const useEditorStore = defineStore("editor", () => {
     categoryUid,
     config,
     content,
+    deal,
     draftPost,
     editor,
     editorHeadings,
@@ -744,6 +786,7 @@ export const useEditorStore = defineStore("editor", () => {
     isUploading,
     isWriting,
     lastDraftSavedAt,
+    linkedItems,
     postUid,
     previewEditorSelectedImages,
     previewInsertImages,

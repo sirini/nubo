@@ -33,6 +33,7 @@ const builtInBoardSkin = (entry: string) => {
   if (entry.startsWith("Blog")) return "nubo-minimal-blog"
   if (entry.startsWith("Gallery")) return "nubo-minimal-gallery"
   if (entry.startsWith("Trade")) return "nubo-minimal-trade"
+  if (entry.startsWith("Deal")) return "nubo-minimal-deal"
   return "nubo-minimal-board"
 }
 
@@ -64,7 +65,7 @@ export const resolveSkinComponent = (skinKey: string, entry: string, fallbackEnt
 const entryByType: Record<AdminSkinType, string[]> = {
   layout: ["Layout.vue"], home: ["Home.vue"], admin: ["Admin.vue"],
   login: ["Login.vue"], profile: ["Profile.vue"], privacy: ["Privacy.vue"],
-  error: ["Error.vue"], board: ["DefaultList.vue", "BoardList.vue", "GalleryList.vue", "BlogList.vue", "TradeList.vue"],
+  error: ["Error.vue"], board: ["DefaultList.vue", "BoardList.vue", "GalleryList.vue", "BlogList.vue", "TradeList.vue", "DealList.vue"],
 }
 
 export const useSkins = () => {

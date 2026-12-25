@@ -73,6 +73,8 @@ const showTypeName = (type: Board) => {
       return "Blog"
     case BOARD.TRADE:
       return "Trade"
+    case BOARD.DEAL:
+      return "Deal"
     default:
       return "Board"
   }

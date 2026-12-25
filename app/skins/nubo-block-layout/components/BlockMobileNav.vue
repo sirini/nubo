@@ -58,6 +58,17 @@
 
         <div class="space-y-1 border-t border-border/70 pt-4">
           <NuxtLink
+            v-for="link in [...siteLinks, ...(isLoggedIn ? accountLinks : [])]"
+            :key="link.key"
+            :to="link.to"
+            class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            @click="open = false"
+          >
+            <PackageIcon v-if="link.key === 'items'" class="size-4" />
+            <HandshakeIcon v-else class="size-4" />
+            <span>{{ link.label }}</span>
+          </NuxtLink>
+          <NuxtLink
             to="/support"
             class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             @click="open = false"
@@ -86,13 +97,20 @@
 </template>
 
 <script setup lang="ts">
-import { HomeIcon, LifeBuoyIcon, MenuIcon, SettingsIcon } from "lucide-vue-next"
+import {
+  HandshakeIcon,
+  HomeIcon,
+  LifeBuoyIcon,
+  MenuIcon,
+  PackageIcon,
+  SettingsIcon,
+} from "lucide-vue-next"
 import LocaleSwitcher from "~/components/common/LocaleSwitcher.vue"
 import { useNuboLayoutContext } from "~/providers/contexts/layout"
 
 const config = useRuntimeConfig()
 const route = useRoute()
 const { t } = useI18n()
-const { isAdmin, menus } = useNuboLayoutContext()
+const { accountLinks, isAdmin, isLoggedIn, menus, siteLinks } = useNuboLayoutContext()
 const open = ref(false)
 </script>

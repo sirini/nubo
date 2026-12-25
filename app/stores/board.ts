@@ -1,4 +1,5 @@
 import { defineStore } from "pinia"
+import type { LocationQuery } from "vue-router"
 import { toast } from "vue-sonner"
 import {
   BOARD_LIST_RESULT,
@@ -17,6 +18,7 @@ import type { Reaction } from "~/types/reaction"
 import { normalizeReactionState } from "~/types/reaction"
 
 export const useBoardStore = defineStore("board", () => {
+  const { t } = useI18n()
   const config = useRuntimeConfig()
   const {
     loadInitBoardView,
@@ -68,12 +70,12 @@ export const useBoardStore = defineStore("board", () => {
 
     if (!response || !response.success || !response.result) {
       view.value = BOARD_VIEW_RESULT
-      toast(`❌ 게시글 내용을 가져오지 못했습니다: ${response?.error}`)
+      toast(`❌ 게시글 내용을 가져오지 못했습니다: ${apiErrorText(response?.error, t)}`)
       return false
     }
     if (response.result.config.type === BOARD.TRADE) {
       const result = response.result as TradeViewResult
-      trade.current = result.trade
+      trade.setView(result)
     }
     const result = response.result as BoardViewResult
     Object.assign(result.post, normalizeReactionState(result.post))
@@ -92,8 +94,10 @@ export const useBoardStore = defineStore("board", () => {
   }
 
   // 게시글 목록 가져오기
-  const getInitList = async (id: string) => {
+  const getInitList = async (id: string, query: LocationQuery = {}) => {
+    trade.setFilter(query)
     const response = await loadInitBoardList({
+      ...trade.filterQuery,
       id,
       option: option.value,
       keyword: keyword.value,
@@ -103,7 +107,7 @@ export const useBoardStore = defineStore("board", () => {
     if (!response || !response.success || !response.result) {
       // 권한이 없는 게시판으로 이동했을 때 직전 게시판의 목록이 남지 않게 한다.
       list.value = BOARD_LIST_RESULT
-      toast(`❌ 게시글 목록을 가져오지 못했습니다: ${response?.error}`)
+      toast(`❌ 게시글 목록을 가져오지 못했습니다: ${apiErrorText(response?.error, t)}`)
       return
     }
     let normalized: BoardListResult
@@ -195,26 +199,30 @@ export const useBoardStore = defineStore("board", () => {
 
   // 게시글 검색하기
   const searchPost = () => {
+    const query = trade.filterQuery
     if (keyword.value.length < 2) {
       toast(`⚠️ 검색어는 2글자 이상 입력해주세요`)
-      navigateTo(`/board/${list.value.config.id}/page/1`)
+      navigateTo({ path: `/board/${list.value.config.id}/page/1`, query })
       return
     }
-    navigateTo(
-      `/board/${list.value.config.id}/search/${
+    navigateTo({
+      path: `/board/${list.value.config.id}/search/${
         optionLabels.value[option.value]
       }/${encodeURIComponent(keyword.value)}/1`,
-    )
+      query,
+    })
   }
 
   // 페이징 URL 생성하기
   const setPagingUrl = (targetPage: number) => {
+    const filter = new URLSearchParams(trade.filterQuery).toString()
+    const suffix = filter ? `?${filter}` : ""
     if (keyword.value.length > 1) {
       return `/board/${list.value.config.id}/search/${
         optionLabels.value[option.value]
-      }/${encodeURIComponent(keyword.value)}/${targetPage}`
+      }/${encodeURIComponent(keyword.value)}/${targetPage}${suffix}`
     }
-    return `/board/${list.value.config.id}/page/${targetPage}`
+    return `/board/${list.value.config.id}/page/${targetPage}${suffix}`
   }
 
   // 본문 속에 헤딩 타이틀로 목차 구성하기

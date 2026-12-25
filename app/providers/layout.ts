@@ -1,5 +1,5 @@
 import { toast } from "vue-sonner"
-import { SEARCH, type Search } from "~/types/board"
+import { BOARD, SEARCH, type Search } from "~/types/board"
 import type { NotificationItem } from "~/types/home"
 import { getNotificationTarget } from "~/utils/notification"
 import type { NuboLayoutContext } from "./contexts/layout"
@@ -9,12 +9,21 @@ export const useLayoutProvider = (): NuboLayoutContext => {
   const auth = useAuthStore()
   const home = useHomeStore()
   const { t } = useI18n()
+  const { hasItems } = useItemKinds()
 
   return {
     isAdmin: computed(() => auth.isAdmin),
     isLoggedIn: computed(() => auth.isLoggedIn),
     user: computed(() => auth.user),
     menus: computed(() => home.menus),
+    siteLinks: computed(() =>
+      hasItems.value ? [{ key: "items", label: t("item.listTitle"), to: "/item" }] : [],
+    ),
+    accountLinks: computed(() =>
+      home.menus.some((group) => group.boards.some((board) => board.type === BOARD.TRADE))
+        ? [{ key: "trades", label: t("trade.myTrades"), to: "/trade" }]
+        : [],
+    ),
     searchOptions: computed(() => [
       { label: t("search.optionTitle"), value: SEARCH.TITLE },
       { label: t("search.optionContent"), value: SEARCH.CONTENT },

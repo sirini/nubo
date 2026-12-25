@@ -11,7 +11,7 @@ describe("built-in skin registry", () => {
     }
   })
 
-  it("registers minimal board, blog, gallery, news, and trade skins", () => {
+  it("registers minimal board, blog, gallery, news, trade, and deal skins", () => {
     const { installed } = useSkins()
     const boardKeys = installed.value
       .filter((skin) => skin.type === "board")
@@ -24,6 +24,7 @@ describe("built-in skin registry", () => {
         "nubo-minimal-gallery",
         "nubo-minimal-news-board",
         "nubo-minimal-trade",
+        "nubo-minimal-deal",
       ]),
     )
     // 정리한 구형 계열(nubo-basic-*, nubo-advance-*)이 다시 들어오지 않게 공식 계열만 허용한다.
@@ -95,6 +96,14 @@ describe("built-in skin registry", () => {
     expect(resolveSkinComponentPath("nubo-minimal-admin", "Admin")).toMatch(
       /\/skins\/nubo-minimal-admin\/Admin\.vue$/,
     )
+  })
+
+  it("falls back to the deal skin for a deal board that still has the default board skin", () => {
+    for (const key of ["nubo-minimal-board", "nubo-basic-board"]) {
+      expect(resolveSkinComponentPath(key, "DealList", "DefaultList")).toMatch(
+        /\/skins\/nubo-minimal-deal\/DealList\.vue$/,
+      )
+    }
   })
 
   it("gracefully resolves legacy basic/advance DB skin keys onto matching minimal skins", () => {

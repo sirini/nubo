@@ -6,6 +6,8 @@
 
     <UserAchievementShelf :badges="profileUser.badges ?? []" />
 
+    <TradeReputationCard :user-uid="profileUser.uid" />
+
     <Tabs v-model="selectedTab" class="space-y-6">
       <TabsList class="inline-flex h-9 items-center rounded-md border border-border/80 bg-surface p-0.5">
         <TabsTrigger v-if="isMe" value="studio" class="px-4 text-xs font-medium">
@@ -33,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import TradeReputationCard from "~/components/trade/TradeReputationCard.vue"
 import { useNuboProfileContext } from "~/providers/contexts/profile"
 import AdvanceProfileActivity from "./components/AdvanceProfileActivity.vue"
 import AdvanceProfileConversation from "./components/AdvanceProfileConversation.vue"

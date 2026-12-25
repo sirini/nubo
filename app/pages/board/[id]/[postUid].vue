@@ -63,6 +63,8 @@ onMounted(async () => {
   }
 })
 
+usePageSeo(() => postSeo(board.view, postUid.value))
+
 provide(nuboViewKey, useViewProvider())
 provide(nuboWriteKey, useWriteProvider())
 provide(nuboEditorKey, useEditorProvider())

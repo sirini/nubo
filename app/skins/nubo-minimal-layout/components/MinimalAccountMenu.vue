@@ -26,6 +26,12 @@
             <span>{{ t("account.myProfile") }}</span>
           </NuxtLink>
         </DropdownMenuItem>
+        <DropdownMenuItem v-for="link in accountLinks" :key="link.key" as-child class="cursor-pointer">
+          <NuxtLink :to="link.to" class="flex items-center gap-2.5">
+            <HandshakeIcon class="size-4 text-muted-foreground" />
+            <span>{{ link.label }}</span>
+          </NuxtLink>
+        </DropdownMenuItem>
         <DropdownMenuItem v-if="isAdmin" as-child class="cursor-pointer">
           <NuxtLink to="/admin" class="flex items-center gap-2.5">
             <SettingsIcon class="size-4 text-muted-foreground" />
@@ -66,6 +72,7 @@
 
 <script setup lang="ts">
 import {
+  HandshakeIcon,
   LifeBuoyIcon,
   LogOutIcon,
   SettingsIcon,
@@ -75,5 +82,5 @@ import {
 import { useNuboLayoutContext } from "~/providers/contexts/layout"
 
 const { t } = useI18n()
-const { isLoggedIn, isAdmin, user } = useNuboLayoutContext()
+const { accountLinks, isLoggedIn, isAdmin, user } = useNuboLayoutContext()
 </script>

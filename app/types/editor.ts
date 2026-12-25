@@ -1,5 +1,7 @@
 import type { BoardAttachment, BoardConfig, BoardListItem } from "./board"
 import type { Pair } from "./common"
+import type { DealForm } from "./deal"
+import type { ItemLink } from "./item"
 
 export type EditorProfile = "post" | "comment"
 
@@ -13,6 +15,9 @@ export type EditorWriteParam = {
   isSecret: boolean
   title: string
   tags: string[]
+  // 글에 연결한 아이템. 보내지 않으면 서버가 기존 연결을 유지한다.
+  itemUids?: number[]
+  deal?: DealForm
 }
 
 // 기존글 수정에 필요한 파라미터들 정의
@@ -66,4 +71,5 @@ export type EditorLoadPostResult = {
   post: BoardListItem
   files: BoardAttachment[]
   tags: Pair[]
+  items?: ItemLink[]
 }

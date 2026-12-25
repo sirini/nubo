@@ -1,5 +1,6 @@
 <template>
   <ClientOnly>
+    <RestrictionNotice :scopes="restrictionScopes" />
     <div
       v-if="ed"
       ref="editorShellRef"
@@ -488,7 +489,9 @@ import {
   Youtube as YoutubeIcon,
 } from "lucide-vue-next"
 import type { AiAssistAction } from "~/types/ai"
-import type { BoardConfig } from "~/types/board"
+import RestrictionNotice from "~/components/moderation/RestrictionNotice.vue"
+import { BOARD, type BoardConfig } from "~/types/board"
+import { SANCTION, type SanctionScope } from "~/types/moderation"
 import type { EditorProfile } from "~/types/editor"
 import { getCodeLanguageLabel } from "~/composables/useShiki"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
@@ -510,6 +513,10 @@ const props = withDefaults(
 const emit = defineEmits<{ (e: "update:modelValue", value: string): void }>()
 
 const { t } = useI18n()
+const restrictionScopes = computed<SanctionScope[]>(() => {
+  if (props.profile === "comment") return [SANCTION.COMMENT]
+  return props.config.type === BOARD.TRADE ? [SANCTION.POST, SANCTION.TRADE] : [SANCTION.POST]
+})
 const ed = shallowRef<Editor | null>(null)
 const editorShellRef = ref<HTMLElement | null>(null)
 

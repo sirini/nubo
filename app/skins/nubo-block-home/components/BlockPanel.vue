@@ -163,12 +163,13 @@
 <script setup lang="ts">
 import { BOARD } from "~/types/board"
 import type { HomePostResult } from "~/types/home"
-import { TRADE_PRICE, TRADE_STATUS, type TradeInfo } from "~/types/trade"
+import { TRADE_STATUS, type TradeInfo } from "~/types/trade"
+import { tradePriceText, tradeStatusKeys } from "~/utils/trade"
 import BlockCommentCount from "./BlockCommentCount.vue"
 import BlockPanelTitle from "./BlockPanelTitle.vue"
 
 const props = defineProps<{ section: HomePostResult; trades?: Record<number, TradeInfo> }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const kind = computed(() => {
   const type = props.section.config.type
@@ -204,15 +205,6 @@ const photoSpan = (index: number) => {
 
 const plain = (html: string) => recoverChars(stripTags(html)).trim()
 const firstImage = (html: string) => html.match(/<img[^>]+src=["']([^"']+)/i)?.[1] || ""
-const price = (trade: TradeInfo) =>
-  trade.priceType === TRADE_PRICE.FREE
-    ? t("blockSkin.tradeFree")
-    : t("blockSkin.tradePrice", { price: trade.price.toLocaleString("ko-KR") })
-const status = (trade: TradeInfo) =>
-  [
-    t("blockSkin.tradeStatus0"),
-    t("blockSkin.tradeStatus1"),
-    t("blockSkin.tradeStatus2"),
-    t("blockSkin.tradeStatus3"),
-  ][trade.status] || ""
+const price = (trade: TradeInfo) => tradePriceText(trade, t, locale.value)
+const status = (trade: TradeInfo) => t(tradeStatusKeys[trade.status])
 </script>

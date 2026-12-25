@@ -15,6 +15,14 @@ export type ChatHistory = {
   message: string
   timestamp: number
   readAt: number
+  // 거래 글에서 시작한 메시지에만 온다.
+  post?: ChatPost
+}
+
+export type ChatPost = {
+  uid: number
+  boardId: string
+  title: string
 }
 
 export type ChatReadResult = {

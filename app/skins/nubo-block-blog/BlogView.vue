@@ -158,6 +158,8 @@
       </div>
     </section>
 
+    <ItemLinks class="mx-auto max-w-3xl px-4 sm:px-6" />
+
     <BlockBlogComments id="comments" class="scroll-mt-24" />
 
     <footer
@@ -172,6 +174,7 @@
         <Button v-if="isWriter || isAdmin" variant="outline" size="sm" class="h-8 text-xs" as-child>
           <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">{{ t("common.edit") }}</NuxtLink>
         </Button>
+        <PostReportButton />
         <BoardPostDeleteButton />
         <Button v-if="isLoggedIn" size="sm" class="h-8 text-xs" as-child>
           <NuxtLink :to="`/board/${config.id}/write`">{{ t("board.writePost") }}</NuxtLink>
@@ -184,6 +187,8 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, ListIcon, MessageCircleIcon, PaperclipIcon } from "lucide-vue-next"
 import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton.vue"
+import ItemLinks from "~/components/item/ItemLinks.vue"
+import PostReportButton from "~/components/moderation/PostReportButton.vue"
 import { useNuboViewContext } from "~/providers/contexts/view"
 import BlockBlogComments from "./components/BlockBlogComments.vue"
 import BlockBlogContent from "./components/BlockBlogContent.vue"

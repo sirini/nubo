@@ -174,6 +174,7 @@ const types = [
   { name: "갤러리", value: BOARD.GALLERY },
   { name: "블로그", value: BOARD.BLOG },
   { name: "중고거래", value: BOARD.TRADE },
+  { name: "특가 공유", value: BOARD.DEAL },
 ]
 
 const { installed } = useSkins()

@@ -26,8 +26,9 @@ const selectedSkin = getSkin(modules, () => settings.value.layout, "nubo-minimal
 
 const { addVisitHistory } = useHome()
 const auth = useAuthStore()
+const { loadKinds } = useItemKinds()
 
-await Promise.all([auth.isLoggedIn ? Promise.resolve() : auth.getInitUserInfo(), home.getInitMenus()])
+await Promise.all([auth.isLoggedIn ? Promise.resolve() : auth.getInitUserInfo(), home.getInitMenus(), loadKinds()])
 addVisitHistory(auth.user.uid)
 
 provide(nuboLayoutKey, useLayoutProvider())

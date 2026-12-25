@@ -1,4 +1,7 @@
 import { emptyReactions } from "~/types/reaction"
+import type { DealForm, DealInfo } from "./deal"
+import type { ItemLink } from "./item"
+import type { TradeForm } from "./trade"
 import type { Pair } from "./common"
 import type { Reaction, ReactionCounts } from "~/types/reaction"
 import type { UserBasicInfo } from "~/types/user"
@@ -7,7 +10,7 @@ import type { UserBasicInfo } from "~/types/user"
 export const WRITE_RESULT_FAIL = -1
 
 // 게시판 타입 재정의
-export type Board = 0 | 1 | 2 | 3 | 4 | 9
+export type Board = 0 | 1 | 2 | 3 | 4 | 5 | 9
 
 // 게시판 타입 기본값
 export const BOARD = {
@@ -16,6 +19,7 @@ export const BOARD = {
   BLOG: 2,
   WEBZINE: 3,
   TRADE: 4,
+  DEAL: 5,
 }
 
 // 게시판 내 활동 기본값 정의
@@ -34,6 +38,7 @@ export const BOARD_PREFIX = {
   [BOARD.BLOG]: "Blog",
   [BOARD.WEBZINE]: "Board",
   [BOARD.TRADE]: "Trade",
+  [BOARD.DEAL]: "Deal",
 } as const
 
 // 게시글 작성자 기본값 정의
@@ -194,7 +199,8 @@ export type BoardExif = {
 }
 
 // 게시글 목록보기용 리턴 타입 정의
-export type BoardListItem = BoardCommonPostItem & BoardCommonListItem
+// deal은 특가 게시판 글에만, 예전 GOAPI에서는 전혀 오지 않는다.
+export type BoardListItem = BoardCommonPostItem & BoardCommonListItem & { deal?: DealInfo }
 
 // 게시글 목록보기용 기본값 정의
 export const BOARD_LIST_ITEM: BoardListItem = {
@@ -221,6 +227,8 @@ export type BoardListParam = {
   option: Search
   keyword: string
   page: number
+  // 중고거래 게시판의 거래 조건 필터
+  [filter: string]: string | number | boolean | undefined
 }
 
 // 게시글 목록보기 리턴 값 정의
@@ -328,6 +336,7 @@ export type BoardViewResult = {
   writerPosts: BoardWriterLatestPost[]
   writerComments: BoardWriterLatestComment[]
   isAdmin: boolean
+  items?: ItemLink[]
 }
 
 // 게시글 보기 반환 기본값 정의
@@ -455,15 +464,9 @@ export type WriteDraftParam = {
   isSecret: boolean
   isNotice: boolean
   categoryUid: number
-  trade?: {
-    brand: string
-    price: number
-    priceType: 0 | 1 | 2
-    currency: string
-    productCondition: 0 | 1 | 2 | 3 | 4
-    location: string
-    shippingType: 0 | 1 | 2
-  }
+  trade?: TradeForm
+  deal?: DealForm
+  items?: ItemLink[]
   updatedAt?: number
 }
 

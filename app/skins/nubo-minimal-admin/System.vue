@@ -59,6 +59,24 @@
 
       <div class="space-y-4 rounded-xl border border-border/80 bg-card p-5">
         <div class="space-y-1">
+          <h3 class="text-sm font-semibold text-foreground">{{ t("admin.policyNewMemberSection") }}</h3>
+          <p class="text-xs leading-relaxed text-muted-foreground">{{ t("admin.policyNewMemberDesc") }}</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div v-for="field in newMemberFields" :key="field.key" class="space-y-1.5">
+            <label class="text-xs font-medium text-foreground" :for="field.key">{{ t(field.label) }}</label>
+            <Input :id="field.key" v-model.number="form[field.key]" type="number" min="0" :max="field.max" class="h-9 text-sm" :disabled="field.key !== 'newMemberDays' && !(form.newMemberDays > 0)" />
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-xs font-medium text-foreground" for="moderationContact">{{ t("admin.policyContactLabel") }}</label>
+          <Input id="moderationContact" v-model="form.moderationContact" maxlength="200" class="h-9 text-sm" />
+          <p class="text-[11px] text-muted-foreground">{{ t("admin.policyContactHint") }}</p>
+        </div>
+      </div>
+
+      <div class="space-y-4 rounded-xl border border-border/80 bg-card p-5">
+        <div class="space-y-1">
           <h3 class="text-sm font-semibold text-foreground">{{ t("admin.policyRewardSection") }}</h3>
           <p class="text-xs text-muted-foreground">{{ t("admin.policyRewardDesc") }}</p>
         </div>
@@ -104,6 +122,11 @@ type CommunityPolicy = {
   commentCooldownSec: number
   levelThresholds: string
   helpfulRewardPoint: number
+  newMemberDays: number
+  newMemberMaxLinks: number
+  newMemberChatPartners: number
+  newMemberTradePosts: number
+  moderationContact: string
 }
 
 const { t } = useI18n()
@@ -120,7 +143,19 @@ const form = reactive<CommunityPolicy>({
   commentCooldownSec: 0,
   levelThresholds: "0,50,150,350,700,1200,2000,3200",
   helpfulRewardPoint: 5,
+  newMemberDays: 0,
+  newMemberMaxLinks: 1,
+  newMemberChatPartners: 5,
+  newMemberTradePosts: 3,
+  moderationContact: "",
 })
+
+const newMemberFields = [
+  { key: "newMemberDays", label: "admin.policyNewMemberDays", max: 365 },
+  { key: "newMemberMaxLinks", label: "admin.policyNewMemberLinks", max: 100 },
+  { key: "newMemberChatPartners", label: "admin.policyNewMemberChats", max: 100 },
+  { key: "newMemberTradePosts", label: "admin.policyNewMemberTrades", max: 100 },
+] as const
 
 const applyPolicy = (p: CommunityPolicy) => {
   form.siteTitle = p.siteTitle
@@ -130,6 +165,12 @@ const applyPolicy = (p: CommunityPolicy) => {
   form.commentCooldownSec = p.commentCooldownSec
   form.levelThresholds = p.levelThresholds
   form.helpfulRewardPoint = p.helpfulRewardPoint
+  // 예전 GOAPI가 주지 않는 값은 화면 기본값을 그대로 둔다.
+  form.newMemberDays = p.newMemberDays ?? form.newMemberDays
+  form.newMemberMaxLinks = p.newMemberMaxLinks ?? form.newMemberMaxLinks
+  form.newMemberChatPartners = p.newMemberChatPartners ?? form.newMemberChatPartners
+  form.newMemberTradePosts = p.newMemberTradePosts ?? form.newMemberTradePosts
+  form.moderationContact = p.moderationContact ?? form.moderationContact
 }
 
 onMounted(async () => {

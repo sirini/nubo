@@ -10,6 +10,9 @@ import { BOARD_PREFIX, SEARCH, type Search } from "~/types/board"
 const route = useRoute()
 const board = useBoardStore()
 
+// 거래 조건은 주소의 query로 넘어오므로 query만 바뀌어도 목록을 다시 불러온다.
+definePageMeta({ key: (route) => route.fullPath.split("#")[0] || route.path })
+
 const boardId = computed(() => route.params.id as string)
 const page = computed(() => parseInt(route.params.page as string, 10))
 const option = computed(() => route.params.option as string)
@@ -34,7 +37,7 @@ board.page = page.value > 0 ? page.value : 1
 board.option = (options[option.value] || SEARCH.TITLE) as Search
 board.keyword = decodeURIComponent(keyword.value)
 
-await board.getInitList(boardId.value)
+await board.getInitList(boardId.value, route.query)
 
 provide(nuboListKey, useListProvider())
 </script>

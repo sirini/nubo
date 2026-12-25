@@ -29,7 +29,7 @@ describe("shared NUBO editor contract", () => {
       "app/skins/nubo-minimal-board/components/MinimalBoardEditor.vue",
       "app/skins/nubo-minimal-blog/components/MinimalBlogEditor.vue",
       "app/skins/nubo-minimal-gallery/components/MinimalGalleryEditor.vue",
-      "app/skins/nubo-minimal-trade/components/TradeEditor.vue",
+      "app/components/editor/PostEditorForm.vue",
       "app/skins/nubo-block-board/components/BlockBoardEditor.vue",
       "app/skins/nubo-block-blog/components/BlockBlogEditor.vue",
       "app/skins/nubo-exhibit-gallery/components/ExhibitGalleryEditor.vue",
@@ -41,12 +41,21 @@ describe("shared NUBO editor contract", () => {
     }
   })
 
+  it("builds the trade and deal editors on the shared post form", () => {
+    for (const file of [
+      "app/skins/nubo-minimal-trade/components/TradeEditor.vue",
+      "app/skins/nubo-minimal-deal/components/DealEditor.vue",
+    ]) {
+      expect(source(file)).toContain("<PostEditorForm")
+    }
+  })
+
   it("uses the platform comment editor in every built-in comment form", () => {
     const forms = [
       "app/skins/nubo-minimal-board/components/MinimalBoardComments.vue",
       "app/skins/nubo-minimal-blog/components/MinimalBlogComments.vue",
       "app/skins/nubo-minimal-gallery/components/MinimalGalleryComments.vue",
-      "app/skins/nubo-minimal-trade/components/view/ViewWriteComment.vue",
+      "app/components/board/view/BoardComments.vue",
       "app/skins/nubo-block-board/components/BlockBoardComments.vue",
       "app/skins/nubo-block-blog/components/BlockBlogComments.vue",
       "app/skins/nubo-exhibit-gallery/components/ExhibitGalleryComments.vue",

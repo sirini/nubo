@@ -38,13 +38,14 @@ export const useChat = () => {
   }
 
   // 상대방에게 채팅 메시지 보내기
-  const sendChatMessage = async (targetUserUid: number, message: string) => {
+  const sendChatMessage = async (targetUserUid: number, message: string, postUid = 0) => {
     return await $fetch<Resp<number>>("/chat/save", {
       baseURL: config.public.apiBase,
       method: "POST",
       body: {
         targetUserUid,
         message,
+        ...(postUid > 0 ? { postUid } : {}),
       },
     })
   }
