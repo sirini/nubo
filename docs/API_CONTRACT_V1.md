@@ -92,14 +92,15 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 | 관리자 그룹 | Admin | `GET /admin/group/{load,candidates,boardids,list,groupids}`; `POST /admin/group/{create,update,admin}`; `DELETE /admin/group/remove` |
 | 관리자 최신글 | Admin | `GET /admin/latest/{comments,posts}`; `DELETE /admin/latest/{comment,post}` |
 | 관리자 메일 | Admin | `GET /admin/mail/{deliveries,campaigns,campaign/:uid}`; `POST /admin/mail/{preview,campaign,campaign/:uid/test,campaign/:uid/prepare,campaign/:uid/send}` |
-| 관리자 신고 | Admin | `GET /admin/report/reports`; `PUT /admin/report/resolve` |
+| 관리자 신고 | Admin | `GET /admin/report/{reports,user}`; `PUT /admin/report/resolve`; `POST /admin/report/sanction`; `PATCH /admin/report/sanction/revoke` |
+| 관리자 아이템 | Admin | `GET /admin/item/list`; `POST /admin/item/{save,merge,kind}`; `DELETE /admin/item/{remove,kind}` |
 | 관리자 업적 | Admin | `GET /admin/badge/{definitions,user}`; `POST /admin/badge/{definition,grant}`; `PUT /admin/badge/definition` |
 | 관리자 스킨·시스템 | Admin | `PUT /admin/skin/setting`; `GET /admin/system/mail` |
 | 관리자 회원 | Admin | `GET /admin/user/{list,load,invites}`; `POST /admin/user/{create,modify,invite}`; `DELETE /admin/user/{remove,invite/:uid}` |
 | 인증 공개 | Public | `POST /auth/{signin,signup,reset-password,refresh,checkemail,checkname,verify,logout}`; `GET /auth/signup/status` |
 | 인증 계정 | JWT | `GET /auth/load`; `PATCH /auth/update`; `DELETE /auth/account` |
 | 사용자 공개 | Public | `GET /auth/user/info`; `POST /auth/user/change-password` |
-| 사용자 보호 | JWT | `GET /auth/user/{report,permission}`; `POST /auth/user/{report,manage}`; `PUT /auth/user/block`; `DELETE /auth/user/block` |
+| 사용자 보호 | JWT | `GET /auth/user/{report,permission,restriction}`; `POST /auth/user/{report,report/content,manage}`; `PUT /auth/user/block`; `DELETE /auth/user/block` |
 | 사용자 업적 | JWT | `GET /auth/user/achievements`; `PATCH /auth/user/achievements` |
 | OAuth·네이티브 인증 | Public · Direct | `GET /auth/{google,naver,kakao}/{request,callback}`; `POST /auth/android/{google,refresh}` |
 | 네이티브 푸시 | JWT · Direct | `POST /push/device`; `DELETE /push/device` (Android `token` 필드에는 FCM 설치 ID(FID) 전달) |
@@ -111,12 +112,14 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 | 댓글 공개 | Public | `GET /comment/list` |
 | 댓글 보호 | JWT | `PATCH /comment/{like,reaction,modify}`; `DELETE /comment/remove`; `POST /comment/{reply,write}` |
 | 에디터 공개 | Public | `GET /editor/config` |
-| 에디터 보호 | JWT | `GET /editor/{load/thumbnail,load/images,load/post,suggestion/title,suggestion/tag}`; `PATCH /editor/modify`; `DELETE /editor/{remove/attached,remove/image}`; `POST /editor/{upload/images,write}` |
+| 에디터 보호 | JWT | `GET /editor/{load/thumbnail,load/images,load/post,suggestion/title,suggestion/tag}`; `PATCH /editor/{modify,deal/status}`; `DELETE /editor/{remove/attached,remove/image}`; `POST /editor/{upload/images,write,link/preview}` |
 | 홈 공개 | Public | `GET /home/{visit,latest,latest/:id,sidebar/links}` |
 | 홈 버전 | Public · Direct | `GET /home/nubo` |
 | 알림 | JWT | `GET /home/noti/load`; `PATCH /home/noti/checked`, `/home/noti/checked/:notiUid` |
-| 거래 공개 | Public | `GET /trade/{list,view}` |
-| 거래 보호 | JWT | `GET /trade/load`; `PATCH /trade/{modify,status}`; `POST /trade/write` |
+| 거래 공개 | Public | `GET /trade/{list,view,reputation}` |
+| 거래 보호 | JWT | `GET /trade/{load,mine,partners}`; `PATCH /trade/{modify,status,watch,contract}`; `POST /trade/{write,contract,review}` |
+| 아이템 공개 | Public | `GET /item/{kinds,list,view,posts}` |
+| 아이템 보호 | JWT | `POST /item/request` |
 
 ## 내 작품 스튜디오
 
@@ -259,7 +262,13 @@ type UserBadge = {
 | 2 | 글 작성자: 새 댓글·답글 |
 | 3 | 답글이 달린 댓글의 작성자(GOAPI `448f201`부터), `@닉네임`으로 불린 사람 |
 | 4 | 메시지 받은 사람 |
+| 5 | 매물을 찜한 회원: 가격 인하 |
+| 6 | 매물을 찜한 회원: 거래 상태 변경 |
+| 7 | 구매자로 지정된 회원: 거래 확인 요청 |
+| 8 | 판매자: 구매자가 거래를 확인함 |
+| 9 | 거래 상대: 후기를 받음 |
 
+- type 5~9는 2026-12-25에 추가했다. 모르는 type을 받은 앱은 일반 알림으로 표시해야 한다.
 - 자기 행동과 `(deleted)` 댓글에 단 답글은 알리지 않는다. 글 작성자가 답글을 받은 사람이면 type 3만 보낸다.
 - `GET /home/noti/load` 항목의 `id`와 `boardType`으로 글이 있는 게시판을 구분한다.
 - 푸시 데이터는 모두 문자열이며 `type`, `postUid`, `fromUserUid`, `boardId`다. `boardId`는 GOAPI `448f201`부터
@@ -353,6 +362,28 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - `PATCH /auth/update`: `password`를 보내면 `currentPassword`도 필요하다. 틀리면 `code: 6`(`NO_PERMISSION`), 회원별로 10분 안에
   10회 틀리면 `code: 10`을 반환하고 아무것도 바꾸지 않는다. 성공하면 다른 기기의 리프레시 토큰을 무효로 하고 새 쿠키를 준다.
   `password`가 비어 있으면 기존처럼 이름·소개·사진만 바꾼다.
+
+## 신고·이용 제한·거래·특가·아이템 (2026-12-25 추가)
+
+기존 요청과 응답은 그대로이고 필드와 endpoint만 추가했다. DB 변경은 `goapi install`이 처리한다.
+
+- **신고**: `POST /auth/user/report/content` `{targetType, targetUid, reason, content}`. `targetType`은 0 회원, 1 글, 2 댓글, 3 메시지다.
+  `reason`은 0 기타, 1 스팸, 2 사기, 3 욕설, 4 선정성, 5 개인정보, 6 불법, 7 허위 정보다. 신고자가 볼 수 있는 대상만 받고 당시 내용을
+  함께 저장한다. 처리 중인 같은 신고만 중복으로 거부한다.
+- **이용 제한**: `POST /admin/report/sanction` `{userUid, reportUid, scopes, days, reason}`. `scopes`는 0 글, 1 댓글, 2 메시지, 3 거래이고
+  `days: 0`은 기한이 없다. 본인은 `GET /auth/user/restriction`으로 사유와 종료 시각을 본다.
+- **신규 회원 제한**: `GET·PUT /admin/system/policy`의 `newMemberDays`(0이면 꺼짐), `newMemberMaxLinks`, `newMemberChatPartners`,
+  `newMemberTradePosts`, `moderationContact`.
+- **거래 목록 조건**: `GET /trade/list`와 거래 게시판의 `GET /board/list`는 `status`, `open`, `minPrice`, `maxPrice`, `condition`,
+  `shipping`, `location`, `sort`(`priceAsc`·`priceDesc`)를 받는다. 글 보기에는 `watch`, `seller`, `contract`가 추가된다.
+- **거래 확인과 후기**: 판매자는 자신에게 메시지를 보낸 회원 중에서 구매자를 지정하고(`POST /trade/contract`), 구매자가 확인하면
+  (`PATCH /trade/contract`) 거래가 성립한다. 양쪽은 한 번씩 후기를 쓰며, 둘 다 쓰거나 14일이 지나면 공개된다.
+- **특가 게시판**: 게시판 type 5. 글 응답에 `deal`이 붙는다. 작성·수정 form 필드는 `dealUrl`, `dealPrice`, `dealOriginalPrice`,
+  `dealCurrency`, `dealShop`, `dealCoupon`, `dealEnds`, `dealAffiliate`, `dealOfficialUrl`, `dealPreviewTitle`, `dealPreviewDescription`,
+  `dealPreviewImage`다. type 5를 모르는 앱은 일반 게시판으로 표시한다.
+- **제품 소개 불러오기**: `POST /editor/link/preview` `{url}`은 작성자가 누를 때만 공개 웹페이지 한 장을 읽는다. 내부망 주소는 거부한다.
+- **아이템**: 글쓰기와 수정의 `itemUids`(쉼표로 구분)로 글을 연결한다. 빈 값은 연결을 모두 지우고, 필드가 없으면 그대로 둔다. 글 보기에는
+  `items`가 추가된다. `GET /item/view?slug=`의 `redirect`가 있으면 합쳐진 아이템이므로 그 주소로 이동한다.
 
 ## 네이버 계정 연결
 

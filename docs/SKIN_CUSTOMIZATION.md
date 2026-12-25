@@ -20,6 +20,7 @@
 | 사진 갤러리 | 갤러리 스킨 | `nubo-minimal-gallery` (`GalleryList/View/Write/Modify.vue`) |
 | 뉴스·매거진 게시판 | 웹진 스킨 | `nubo-minimal-news-board` |
 | 중고거래 게시판 | 장터 스킨 | `nubo-minimal-trade` (`TradeList/View/Write/Modify.vue`) |
+| 특가 공유 게시판 | 알뜰구매 스킨 | `nubo-minimal-deal` (`DealList/View/Write/Modify.vue`) |
 | 회원 프로필 | 회원 정보 스킨 | `nubo-minimal-profile` (`Profile.vue`) |
 | 로그인 · 회원가입 | `skin/member/` | `nubo-minimal-login` (`Login/Join/Logout/ResetPassword/ChangePassword.vue`) |
 | 약관 · 개인정보 | 내용관리 페이지 | `nubo-minimal-privacy` (`Privacy.vue`) |
