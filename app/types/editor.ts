@@ -57,6 +57,8 @@ export type EditorConfigResult = {
   config: BoardConfig
   isAdmin: boolean
   categories: Pair[]
+  // 제휴 링크를 올릴 수 있는 최소 레벨
+  affiliateMinLevel?: number
 }
 
 // 게시글에 삽입한 이미지 목록 반환 타입 정의

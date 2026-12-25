@@ -59,7 +59,7 @@
           type="button"
           class="flex w-full items-start gap-3 px-5 py-3.5 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           :class="{ 'bg-surface/70': !noti.checked }"
-          :aria-label="`${recoverChars(noti.fromUser.name)}${t('noti.actorSuffix')} ${presentation(noti).action}. ${presentation(noti).callToAction}`"
+          :aria-label="`${presentation(noti).own ? '' : recoverChars(noti.fromUser.name) + t('noti.actorSuffix')} ${presentation(noti).action}. ${presentation(noti).callToAction}`"
           @click="open(noti)"
         >
           <span
@@ -74,9 +74,12 @@
 
           <div class="min-w-0 flex-1 space-y-1">
             <p class="text-[13px] leading-snug text-foreground">
-              <span class="font-medium">{{ recoverChars(noti.fromUser.name) }}</span>
-              <UserMemo :user="noti.fromUser" />
-              <span class="text-muted-foreground">{{ t("noti.actorSuffix") }} {{ presentation(noti).action }}</span>
+              <span v-if="presentation(noti).own">{{ presentation(noti).action }}</span>
+              <template v-else>
+                <span class="font-medium">{{ recoverChars(noti.fromUser.name) }}</span>
+                <UserMemo :user="noti.fromUser" />
+                <span class="text-muted-foreground">{{ t("noti.actorSuffix") }} {{ presentation(noti).action }}</span>
+              </template>
             </p>
             <div class="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
               <span class="tabular-nums">{{ date(noti.timestamp) }}</span>

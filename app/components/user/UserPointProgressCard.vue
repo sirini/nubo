@@ -36,6 +36,24 @@
       ></div>
     </div>
 
+    <p v-if="summary.experience !== undefined" class="mt-2 text-xs leading-5 text-muted-foreground tabular-nums">
+      {{ t("profile.pointExperience", { point: summary.experience.toLocaleString() }) }}
+    </p>
+
+    <div v-if="summary.perks?.length" class="mt-5 space-y-2">
+      <p class="text-xs font-medium text-muted-foreground">{{ t("daily.perkTitle") }}</p>
+      <ul class="space-y-1.5 text-sm">
+        <li v-for="perk in summary.perks" :key="`${perk.key}-${perk.boardId}`" class="flex items-center gap-2">
+          <LockOpenIcon v-if="summary.level >= perk.level" class="size-3.5 shrink-0 text-primary" />
+          <LockIcon v-else class="size-3.5 shrink-0 text-muted-foreground" />
+          <span class="min-w-0 flex-1" :class="summary.level >= perk.level ? '' : 'text-muted-foreground'">Lv.{{ perk.level }} · {{ perkName(perk) }}</span>
+          <span class="shrink-0 text-xs text-muted-foreground tabular-nums">
+            {{ summary.level >= perk.level ? t("daily.perkOpen") : t("daily.perkRemaining", { remaining: perk.remaining.toLocaleString() }) }}
+          </span>
+        </li>
+      </ul>
+    </div>
+
     <div v-if="summary.history.length > 0" class="mt-5 space-y-2">
       <p class="text-xs font-medium text-muted-foreground">{{ t("profile.pointRecentHistory") }}</p>
       <ul class="divide-y divide-border/60 rounded-lg border border-border/70 bg-surface/40">
@@ -67,10 +85,12 @@
 </template>
 
 <script setup lang="ts">
+import { LockIcon, LockOpenIcon } from "lucide-vue-next"
 import type { UserPointSummary } from "~/types/reward"
 
 const { t } = useI18n()
 const { getMyPointSummary } = useReward()
+const { perkName } = useLevelPerk()
 const summary = ref<UserPointSummary | null>(null)
 
 const actionLabel = (action: string) => {
@@ -85,6 +105,16 @@ const actionLabel = (action: string) => {
       return t("profile.pointActionAiAssist")
     case "helpful":
       return t("profile.pointActionHelpful")
+    case "checkin":
+      return t("profile.pointActionCheckin")
+    case "streak":
+      return t("profile.pointActionStreak")
+    case "mission":
+      return t("profile.pointActionMission")
+    case "deal_popular":
+      return t("profile.pointActionDealPopular")
+    case "deal_report":
+      return t("profile.pointActionDealReport")
     case "download":
       return t("profile.pointActionDownload")
     default:

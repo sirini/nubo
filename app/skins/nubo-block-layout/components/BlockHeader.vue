@@ -114,6 +114,7 @@
         <BlockSearchDialog />
         <LocaleSwitcher />
         <BlockThemeToggle />
+        <UserDailyButton v-if="isLoggedIn" />
         <BlockNotiSheet v-if="isLoggedIn" />
         <BlockAccountMenu />
       </div>

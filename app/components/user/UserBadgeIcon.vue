@@ -8,12 +8,16 @@ import {
   AwardIcon,
   CameraIcon,
   CrownIcon,
+  FlameIcon,
+  HeartIcon,
   MedalIcon,
   MessageCircleIcon,
   NotebookPenIcon,
   RibbonIcon,
+  ShieldCheckIcon,
   SparklesIcon,
   StarIcon,
+  TagIcon,
   TrophyIcon,
 } from "lucide-vue-next"
 
@@ -24,12 +28,16 @@ const icons = {
   award: AwardIcon,
   camera: CameraIcon,
   crown: CrownIcon,
+  flame: FlameIcon,
+  heart: HeartIcon,
   medal: MedalIcon,
   "message-circle": MessageCircleIcon,
   "notebook-pen": NotebookPenIcon,
   ribbon: RibbonIcon,
+  "shield-check": ShieldCheckIcon,
   sparkles: SparklesIcon,
   star: StarIcon,
+  tag: TagIcon,
   trophy: TrophyIcon,
 } as const
 

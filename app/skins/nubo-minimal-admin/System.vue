@@ -98,6 +98,19 @@
         </div>
       </div>
 
+      <div v-if="hasActivityPolicy" class="space-y-4 rounded-xl border border-border/80 bg-card p-5">
+        <div class="space-y-1">
+          <h3 class="text-sm font-semibold text-foreground">{{ t("admin.policyActivitySection") }}</h3>
+          <p class="text-xs leading-relaxed text-muted-foreground">{{ t("admin.policyActivityDesc") }}</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div v-for="field in activityFields" :key="field.key" class="space-y-1.5">
+            <label class="text-xs font-medium text-foreground" :for="field.key">{{ t(field.label) }}</label>
+            <Input :id="field.key" v-model.number="activity[field.key]" type="number" min="0" :max="field.max" class="h-9 text-sm" />
+          </div>
+        </div>
+      </div>
+
       <div class="flex justify-end">
         <Button type="submit" class="cursor-pointer gap-2" :disabled="isSaving">
           <Spinner v-if="isSaving" />
@@ -157,7 +170,23 @@ const newMemberFields = [
   { key: "newMemberTradePosts", label: "admin.policyNewMemberTrades", max: 100 },
 ] as const
 
-const applyPolicy = (p: CommunityPolicy) => {
+const activityFields = [
+  { key: "affiliateMinLevel", label: "admin.policyAffiliateLevel", max: 9 },
+  { key: "checkinPoint", label: "admin.policyCheckinPoint", max: 1000 },
+  { key: "streakBonusPoint", label: "admin.policyStreakPoint", max: 1000 },
+  { key: "missionPoint", label: "admin.policyMissionPoint", max: 1000 },
+  { key: "dealRewardCount", label: "admin.policyDealRewardCount", max: 1000 },
+  { key: "dealRewardPoint", label: "admin.policyDealRewardPoint", max: 1000 },
+  { key: "dealReportCount", label: "admin.policyDealReportCount", max: 100 },
+  { key: "dealReportPoint", label: "admin.policyDealReportPoint", max: 1000 },
+] as const
+type ActivityPolicy = Record<(typeof activityFields)[number]["key"], number>
+// 이 설정을 모르는 이전 GOAPI에서는 보여 주지 않고 저장할 때도 보내지 않는다.
+const activity = reactive<Partial<ActivityPolicy>>({})
+const hasActivityPolicy = computed(() => activity.affiliateMinLevel !== undefined)
+
+const applyPolicy = (p: CommunityPolicy & Partial<ActivityPolicy>) => {
+  for (const { key } of activityFields) activity[key] = p[key]
   form.siteTitle = p.siteTitle
   form.siteDescription = p.siteDescription
   form.forbiddenWords = p.forbiddenWords
@@ -185,7 +214,7 @@ onMounted(async () => {
 const savePolicy = async () => {
   isSaving.value = true
   try {
-    const resp = await reqPut<Resp<CommunityPolicy>>("/admin/system/policy", { ...form })
+    const resp = await reqPut<Resp<CommunityPolicy>>("/admin/system/policy", { ...form, ...activity })
     if (!resp.success) {
       toast.error(t("admin.policySaveFailedToast", { error: resp.error }))
       return

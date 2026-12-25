@@ -79,6 +79,7 @@
         <MinimalSearchDialog />
         <LocaleSwitcher />
         <MinimalThemeToggle />
+        <UserDailyButton v-if="isLoggedIn" />
         <MinimalNotiSheet v-if="isLoggedIn" />
         <MinimalAccountMenu />
       </div>

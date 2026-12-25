@@ -267,8 +267,13 @@ type UserBadge = {
 | 7 | 구매자로 지정된 회원: 거래 확인 요청 |
 | 8 | 판매자: 구매자가 거래를 확인함 |
 | 9 | 거래 상대: 후기를 받음 |
+| 10 | 구매 글 작성자: 회원이 품절·종료를 제보함 |
+| 11 | 구매 글 작성자: 제보가 모여 종료로 바뀜 |
+| 12 | 구매 글 작성자: 추천을 받아 포인트를 받음 |
+| 13 | 관심 키워드를 등록한 회원: 키워드가 들어간 새 글 |
+| 14 | 레벨이 오른 회원 |
 
-- type 5~9는 2026-12-25에 추가했다. 모르는 type을 받은 앱은 일반 알림으로 표시해야 한다.
+- type 5~14는 2026-12-25에 추가했다. type 11, 12, 14는 내 활동의 결과라 보낸 사람이 본인이며, 14는 `postUid`가 0이다. 모르는 type을 받은 앱은 일반 알림으로 표시해야 한다.
 - 자기 행동과 `(deleted)` 댓글에 단 답글은 알리지 않는다. 글 작성자가 답글을 받은 사람이면 type 3만 보낸다.
 - `GET /home/noti/load` 항목의 `id`와 `boardType`으로 글이 있는 게시판을 구분한다.
 - 푸시 데이터는 모두 문자열이며 `type`, `postUid`, `fromUserUid`, `boardId`다. `boardId`는 GOAPI `448f201`부터
@@ -393,6 +398,23 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - **회원 메모**: `GET /auth/user/memos`는 내가 남긴 메모 `[{userUid, name, firstName, memo, updated}]`를, `PUT /auth/user/memo` `{targetUserUid, memo}`는
   저장한 메모를 돌려준다. 빈 `memo`는 메모를 지운다. 100자, 회원 2,000명까지이며 쓴 사람에게만 보이고 상대에게 알리지 않는다. `name`은 지금 이름,
   `firstName`은 처음 메모할 때의 이름이다. 어느 한쪽이 탈퇴하면 메모도 지운다. 글과 댓글 응답은 바뀌지 않으므로 앱은 `writer.uid`로 찾아 표시한다.
+- **출석과 오늘의 활동**: `GET /auth/user/daily`는 `{progress, checkedIn, streak, bestStreak, totalDays, streakBonusDays, checkinPoint,
+  streakBonusPoint, missions:[{key, count, target, point, done}], awarded}`를, `POST /auth/user/checkin`은 출석을 기록하고 같은 형식을 돌려준다.
+  이미 출석했으면 `awarded`가 0이다. `missions`의 key는 `comment`, `reaction`, `post`다. 날짜는 KST 기준이고, 하루를 빠뜨려도 7일에 한 번은
+  연속 기록이 이어진다. 앱은 `point`가 0인 활동을 숨긴다.
+- **성장과 포인트**: `GET /auth/user/points`에 `experience`(지금까지 모은 포인트)와 `perks:[{key, level, boardId, boardName, remaining}]`가 추가된다.
+  레벨은 `experience`로 정하므로 포인트를 써도 내려가지 않는다. 내역의 action에 `checkin`, `streak`, `mission`, `deal_popular`, `deal_report`가
+  추가되고 앞의 세 가지는 게시판이 비어 있다.
+- **관심 키워드**: `GET·PUT /auth/user/keywords`, 요청은 `{keywords:[]}`로 전체를 바꾼다. 2~30자, 20개까지다. 제목, 태그, 판매처와 제품 이름,
+  아이템 이름에서 찾고, 읽을 수 있는 글만 하루 20번까지 알린다.
+- **품절·종료 제보**: `POST /editor/deal/report` `{boardUid, postUid}` → `{reports, closed}`. 글의 `deal`에 `reports`와 `reported`가 추가된다.
+  가입 24시간이 지난 회원만 한 번씩 제보하며, 작성자가 다시 열면 이전 제보는 세지 않는다.
+- **중복 링크**: `POST /editor/deal/duplicate` `{url, postUid}`는 최근 90일 안에 같은 상품을 올린 글을 3개까지 돌려준다. 글쓰기를 막지 않는다.
+- **제휴 링크 레벨**: `GET /editor/config`의 `affiliateMinLevel`보다 레벨이 낮은 회원이 새 제휴 링크를 글, 댓글, 거래, 구매 정보에 넣으면
+  `affiliate links require a higher level`로 거부한다. 이미 있던 링크는 수정할 때 그대로 둘 수 있다.
+- **활동 정책**: `GET·PUT /admin/system/policy`에 `affiliateMinLevel`(3), `checkinPoint`(5), `streakBonusPoint`(20), `missionPoint`(5),
+  `dealRewardCount`(3), `dealRewardPoint`(30), `dealReportCount`(3, 0이면 자동 종료 안 함), `dealReportPoint`(3)가 추가된다. 보내지 않은 값은 유지한다.
+- **탈퇴 회원 기록**: `GET /admin/user/withdrawn?keyword=&page=`, `GET·DELETE /admin/user/withdrawn/:uid`. UID 1만 쓸 수 있고 감사 기록에 남는다.
 - **없는 글**: `GET /board/view`는 지운 글에도 `post does not belong to this board`를 돌려주고, 웹은 이때 404로 응답한다.
 - **아이템 등록**: `POST /item/request`는 회원에게는 승인 대기, UID 1에게는 바로 공개로 처리한다. 검색어는 이름, 브랜드, 종류 이름에서 찾는다.
 - **아이템**: 글쓰기와 수정의 `itemUids`(쉼표로 구분)로 글을 연결한다. 빈 값은 연결을 모두 지우고, 필드가 없으면 그대로 둔다. 글 보기에는

@@ -62,7 +62,7 @@ cd nubo
 # 공식 GOAPI 바이너리와 libvips 런타임 내려받기 (SHA-256 자동 검증)
 ./bin/nubo download
 
-# DB 테이블, 기본 게시판(free, photo), 최초 관리자 계정, 기본 업적 8종 생성
+# DB 테이블, 기본 게시판(free, photo), 최초 관리자 계정, 기본 업적 12종 생성
 NUBO_ENV_FILE=.env.goapi ./bin/goapi install
 ```
 

@@ -39,7 +39,7 @@ describe("public legal documents", () => {
     }
   })
 
-  it.each(["2026-11-09", "2026-11-10", "2026-11-11"])("keeps %s privacy policy without today's live operational statements", async (version) => {
+  it.each(["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12"])("keeps %s privacy policy without today's live operational statements", async (version) => {
     const wrapper = await mountSuspended(LegalDocument, { props: { kind: "privacy" }, route: `/privacy?version=${version}` })
     expect(wrapper.get('[role="status"]').text()).toContain("이전 문서")
     expect(wrapper.get("time").text()).toBe(version)

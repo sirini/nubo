@@ -19,6 +19,20 @@ export type DealInfo = DealForm & {
   closed: boolean
   ended: boolean
   discountRate: number
+  // 끝났다고 알린 회원 수와 내가 알렸는지 여부. 이전 GOAPI는 보내지 않는다.
+  reports?: number
+  reported?: boolean
+}
+
+// 같은 상품 링크로 이미 올라온 글
+export type DealDuplicate = {
+  boardId: string
+  postUid: number
+  title: string
+  price: number
+  currency: string
+  created: number
+  ended: boolean
 }
 
 // 제품 소개 페이지에서 가져온 후보값. 작성자가 확인하고 고친 뒤 등록한다.

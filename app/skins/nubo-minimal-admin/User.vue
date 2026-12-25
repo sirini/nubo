@@ -7,6 +7,10 @@
           <h2 class="text-xl font-bold">사용자 관리</h2>
         </div>
         <div class="flex gap-2">
+          <Button v-if="panel === 'list'" variant="outline" size="sm" class="cursor-pointer sm:size-default" @click="changePanel('withdrawn')">
+            <ArchiveIcon class="w-4 h-4" />
+            <span>{{ t("admin.withdrawnButton") }}</span>
+          </Button>
           <CommonVTooltip v-if="panel === 'list'" content="새로운 사용자를 추가합니다">
             <Button
               size="sm"
@@ -28,8 +32,9 @@
       </header>
 
       <div>
-        <SignupInvites />
-        <UserNew v-if="panel === 'new'" :change-panel="changePanel" />
+        <SignupInvites v-if="panel !== 'withdrawn'" />
+        <WithdrawnMembers v-if="panel === 'withdrawn'" />
+        <UserNew v-else-if="panel === 'new'" :change-panel="changePanel" />
         <UserEdit
           v-else-if="panel === 'edit'"
           :selected-user-uid="selectedUserUid"
@@ -44,17 +49,19 @@
 </template>
 
 <script setup lang="ts">
-import { ComponentIcon, ListIcon, PlusIcon } from "lucide-vue-next"
+import { ArchiveIcon, ComponentIcon, ListIcon, PlusIcon } from "lucide-vue-next"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
 import UserEdit from "./components/UserEdit.vue"
 import UserList from "./components/UserList.vue"
 import UserNew from "./components/UserNew.vue"
 import UserRemoveConfirmDialog from "./components/dialogs/UserRemoveConfirmDialog.vue"
 import SignupInvites from "./components/SignupInvites.vue"
+import WithdrawnMembers from "./components/WithdrawnMembers.vue"
 
 defineOptions({ name: "NuboAdminUser" })
 
-type Panel = "list" | "new" | "edit"
+type Panel = "list" | "new" | "edit" | "withdrawn"
+const { t } = useI18n()
 const selectedUserUid = ref<number>(0)
 const panel = ref<Panel>("list")
 const { loadInitUserList } = useNuboAdminContext()

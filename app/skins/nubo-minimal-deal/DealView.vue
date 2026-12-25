@@ -19,6 +19,7 @@
         :post-uid="view.post.uid"
         :can-manage="isWriter || isAdmin"
         @closed="setClosed"
+        @reported="setReported"
       />
     </div>
     <DealIntro v-if="view.post.deal" :deal="view.post.deal" />
@@ -38,6 +39,12 @@ const cover = computed(
     view.value.post.deal?.previewImage ||
     (view.value.images[0] ? getPreviewImage(view.value.images[0].thumbnail.large) : ""),
 )
+const setReported = (result: { reports: number; closed: boolean }) => {
+  const deal = view.value.post.deal
+  if (!deal) return
+  Object.assign(deal, { reported: true, reports: result.reports })
+  if (result.closed) setClosed(true)
+}
 const setClosed = (closed: boolean) => {
   const deal = view.value.post.deal
   if (!deal) return

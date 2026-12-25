@@ -96,6 +96,7 @@
         <ExhibitSearchDialog />
         <LocaleSwitcher />
         <ExhibitThemeToggle />
+        <UserDailyButton v-if="isLoggedIn" />
         <ExhibitNotiSheet v-if="isLoggedIn" />
         <ExhibitAccountMenu />
       </div>

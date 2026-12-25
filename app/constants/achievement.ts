@@ -10,6 +10,10 @@ export const ACHIEVEMENT_ICON_OPTIONS = [
   { key: "aperture", label: "조리개" },
   { key: "notebook-pen", label: "글쓰기" },
   { key: "message-circle", label: "댓글" },
+  { key: "flame", label: "불꽃" },
+  { key: "heart", label: "하트" },
+  { key: "tag", label: "가격표" },
+  { key: "shield-check", label: "신뢰" },
 ] as const
 
 export type AchievementIconKey = (typeof ACHIEVEMENT_ICON_OPTIONS)[number]["key"]

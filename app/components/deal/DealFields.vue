@@ -6,8 +6,21 @@
       <Label for="deal-url" class="text-xs text-muted-foreground">{{ t("deal.url") }}</Label>
       <Input id="deal-url" v-model.trim="deal.url" type="url" inputmode="url" maxlength="4000" placeholder="https://" required />
       <label class="inline-flex cursor-pointer items-start gap-2 pt-1 text-xs leading-5 text-muted-foreground">
-        <Checkbox v-model="deal.affiliate" class="mt-0.5" /> {{ t("deal.affiliateCheck") }}
+        <Checkbox v-model="deal.affiliate" class="mt-0.5" :disabled="affiliateLocked && !deal.affiliate" /> {{ t("deal.affiliateCheck") }}
       </label>
+      <p v-if="affiliateLocked" class="text-xs leading-5" :class="deal.affiliate ? 'text-destructive' : 'text-muted-foreground'" :role="deal.affiliate ? 'alert' : undefined">
+        {{ t("deal.affiliateLevel", { level: editor.affiliateMinLevel }) }}
+      </p>
+      <div v-if="duplicates.length" class="space-y-1.5 rounded-lg border border-border/80 bg-surface px-3 py-2.5 text-xs leading-5" role="status">
+        <p class="font-medium">{{ t("deal.duplicate") }}</p>
+        <ul class="space-y-1">
+          <li v-for="post in duplicates" :key="post.postUid">
+            <NuxtLink :to="`/board/${post.boardId}/${post.postUid}`" target="_blank" class="underline underline-offset-4">{{ recoverChars(post.title) }}</NuxtLink>
+            <span class="text-muted-foreground"> · {{ formatMoney(post.price, post.currency, locale) }} · {{ date(post.created) }}<template v-if="post.ended"> · {{ t("deal.ended") }}</template></span>
+          </li>
+        </ul>
+        <p class="text-muted-foreground">{{ t("deal.duplicateHint") }}</p>
+      </div>
     </div>
 
     <div class="space-y-1.5">
@@ -79,15 +92,36 @@
 <script setup lang="ts">
 import { DownloadIcon } from "lucide-vue-next"
 import { toast } from "vue-sonner"
-import { DEAL_CURRENCIES } from "~/types/deal"
+import { DEAL_CURRENCIES, type DealDuplicate } from "~/types/deal"
 import { applyCleanLinks, fillFromPages } from "~/utils/dealFill"
 import DealAiFill from "./DealAiFill.vue"
 import { fromLocalInput, linkHost, toLocalInput } from "~/utils/deal"
+import { formatMoney } from "~/utils/trade"
+import { watchDebounced } from "@vueuse/core"
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const editor = useEditorStore()
+const auth = useAuthStore()
+const affiliateLocked = computed(
+  () => !editor.savedAffiliate && auth.user.level > 0 && auth.user.level < editor.affiliateMinLevel,
+)
+const duplicates = ref<DealDuplicate[]>([])
 const deal = computed(() => editor.deal)
 const loading = ref(false)
+watchDebounced(
+  () => deal.value.url,
+  async (url) => {
+    duplicates.value = []
+    if (!/^https?:\/\/[^/]+\/./i.test(url)) return
+    try {
+      const response = await useDeal().findDuplicates(url, editor.postUid)
+      if (response.success && url === deal.value.url) duplicates.value = response.result ?? []
+    } catch {
+      // 확인하지 못해도 글을 올리는 데는 지장이 없다.
+    }
+  },
+  { debounce: 700, immediate: true },
+)
 const currencies = computed(() => {
   const codes: string[] = [...DEAL_CURRENCIES]
   if (deal.value.currency && !codes.includes(deal.value.currency)) codes.push(deal.value.currency)

@@ -66,6 +66,9 @@ export const useEditorStore = defineStore("editor", () => {
   const isDragging = ref<boolean>(false)
   const isImageUploadDialog = ref<boolean>(false)
   const isAdmin = ref<boolean>(false)
+  const affiliateMinLevel = ref(0)
+  // 고치는 글이 이미 제휴 링크로 올라가 있었는지. 레벨 기준이 올라가도 그대로 둘 수 있다.
+  const savedAffiliate = ref(false)
   const isNotice = ref<boolean>(false)
   const isPopOver = ref<Record<string, boolean>>({})
   const isSearchingTags = ref<boolean>(false)
@@ -158,6 +161,7 @@ export const useEditorStore = defineStore("editor", () => {
       }
       config.value = response.result.config
       isAdmin.value = response.result.isAdmin
+      affiliateMinLevel.value = response.result.affiliateMinLevel ?? 0
       categories.value = response.result.categories
     } catch (e) {
       toast(`❌ 게시판 설정값들을 가져오지 못했습니다: ${e}`)
@@ -501,6 +505,7 @@ export const useEditorStore = defineStore("editor", () => {
     attaches.value = []
     content.value = ""
     deal.value = emptyDeal()
+    savedAffiliate.value = false
     linkedItems.value = []
     itemHint.value = { brand: "", name: "" }
     files.value = []
@@ -656,6 +661,7 @@ export const useEditorStore = defineStore("editor", () => {
       title.value = recoverChars(post.title)
       linkedItems.value = response.result.items ?? []
       deal.value = editableDeal(post.deal)
+      savedAffiliate.value = deal.value.affiliate
       files.value = response.result.files
       files.value.forEach(async (file) => {
         const thumbnail = await getThumb(file.uid)
@@ -760,6 +766,8 @@ export const useEditorStore = defineStore("editor", () => {
   }
 
   return {
+    affiliateMinLevel,
+    savedAffiliate,
     attaches,
     categories,
     categoryUid,
