@@ -23,6 +23,7 @@ export const useProfileProvider = (): NuboProfileContext => {
     }),
     myPoint: computed(() => auth.user.point),
     isMe: computed(() => auth.otherUser.uid === auth.user.uid),
+    myEmail: computed(() => auth.user.id),
     isOpenReportForm: computed({
       get: () => report.isOpenReportForm,
       set: (val) => (report.isOpenReportForm = val),

@@ -47,6 +47,11 @@
                 <input ref="fileInputRef" type="file" class="hidden" accept="image/*" @change="changeProfileImage" />
                 <Button type="button" variant="secondary" size="sm" class="cursor-pointer" @click="selectProfileImage">{{ t("profile.changePhoto") }}</Button>
               </div>
+              <div v-if="myEmail" class="space-y-1">
+                <p class="text-sm font-medium">{{ t("profile.loginEmail") }}</p>
+                <p class="break-all text-sm">{{ myEmail }}</p>
+                <p class="text-xs leading-5 text-muted-foreground">{{ t("profile.loginEmailHint") }}</p>
+              </div>
               <Label for="advance-password1">{{ t("profile.newPassword") }}</Label>
               <Input id="advance-password1" v-model="editProfile.password1" type="password" autocomplete="new-password" :placeholder="t('profile.newPasswordPlaceholder')" />
               <Label for="advance-password2">{{ t("profile.newPasswordConfirm") }}</Label>
@@ -116,7 +121,7 @@ import LocaleSwitcher from "~/components/common/LocaleSwitcher.vue"
 import { useNuboProfileContext } from "~/providers/contexts/profile"
 
 const { t } = useI18n()
-const { changeProfileImage, changeUserBlock, editProfile, isBlockedByMe, isLoading, isMe, myPoint, openReportForm, profileUser, updateMyProfile } = useNuboProfileContext()
+const { changeProfileImage, changeUserBlock, editProfile, isBlockedByMe, isLoading, isMe, myEmail, myPoint, openReportForm, profileUser, updateMyProfile } = useNuboProfileContext()
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const isOpenBlockDialog = ref(false)
 

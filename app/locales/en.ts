@@ -667,6 +667,8 @@ export const en = {
     newPassword: "New password",
     newPasswordPlaceholder: "Leave blank to keep current password",
     newPasswordConfirm: "Confirm new password",
+    loginEmail: "Login email",
+    loginEmailHint: "Only you can see this.",
     currentPassword: "Current password",
     currentPasswordHint: "If you only use social login and have no password, you can set one by email.",
     naverTitle: "Naver login",

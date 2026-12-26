@@ -664,6 +664,8 @@ export const ko = {
     newPassword: "새 비밀번호",
     newPasswordPlaceholder: "변경하지 않으려면 비워 두세요",
     newPasswordConfirm: "새 비밀번호 확인",
+    loginEmail: "로그인 이메일",
+    loginEmailHint: "나에게만 보입니다.",
     currentPassword: "현재 비밀번호",
     currentPasswordHint: "소셜 로그인만 써서 비밀번호를 모른다면 이메일로 새로 정할 수 있습니다.",
     naverTitle: "네이버 로그인",

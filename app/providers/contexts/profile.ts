@@ -19,6 +19,8 @@ export interface NuboProfileContext {
   isLoading: ComputedRef<boolean>
   isLoggedIn: ComputedRef<boolean>
   isMe: ComputedRef<boolean>
+  // 본인에게만 보여 주는 로그인 이메일
+  myEmail: ComputedRef<string>
   isOpenReportForm: WritableComputedRef<boolean>
   isReportedUser: ComputedRef<boolean>
   myPoint: ComputedRef<number>
