@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { formatBought, formatQuestions, parseQuestions } from "../../app/utils/item"
 
@@ -16,5 +17,10 @@ describe("item review questions", () => {
     expect(formatBought("2026-01", "ko-KR")).toBe("2026년 1월")
     expect(formatBought("2024", "ko-KR")).toBe("2024년")
     expect(formatBought("", "ko-KR")).toBe("")
+  })
+
+  it("has a web route for every review request", () => {
+    for (const [file, path] of [["reviews.get", "/item/reviews$"], ["reviews/brief.get", "/item/reviews/brief$"], ["review.get", "/item/review$"], ["review.put", "/item/review`"], ["review.delete", "/item/review`"]])
+      expect(readFileSync(`server/api/item/${file}.ts`, "utf8")).toContain(path)
   })
 })
