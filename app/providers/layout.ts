@@ -11,6 +11,7 @@ export const useLayoutProvider = (): NuboLayoutContext => {
   const { t } = useI18n()
   const { hasItems } = useItemKinds()
   const { available: hasInstallGuide } = useInstallGuide()
+  const { links: skinLinks } = useSkinPages()
 
   return {
     isAdmin: computed(() => auth.isAdmin),
@@ -18,6 +19,7 @@ export const useLayoutProvider = (): NuboLayoutContext => {
     user: computed(() => auth.user),
     menus: computed(() => home.menus),
     siteLinks: computed(() => [
+      ...skinLinks.value,
       ...(hasItems.value ? [{ key: "items", label: t("item.listTitle"), to: "/item" }] : []),
       ...(hasInstallGuide.value ? [{ key: "install", label: t("hub.navInstall"), to: "/install" }] : []),
     ]),

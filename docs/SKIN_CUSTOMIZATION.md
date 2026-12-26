@@ -57,6 +57,21 @@ app/skins/my-photo-board/
     └── MyViewHeader.vue
 ```
 
+### 홈 스킨에 사이트 전용 화면 추가하기
+
+홈 스킨 폴더의 `pages/`에 `.vue` 파일을 두면 그 홈 스킨을 고른 사이트에만 주소가 생깁니다. 게시판으로 표현하기 어려운 안내서, 소개, 계산기 같은 화면에 씁니다.
+
+| 파일 | 주소 |
+| :--- | :--- |
+| `pages/guide.vue` 또는 `pages/guide/index.vue` | `/guide` |
+| `pages/guide/[slug].vue` | `/guide/아무이름` (`slug`를 prop으로 받음) |
+
+메뉴에도 보이게 하려면 `skin.json`에 적습니다. NUBO가 이미 쓰는 주소(`/board`, `/item`, `/admin` 등)는 NUBO 화면이 먼저 열립니다.
+
+```json
+"menu": [{ "path": "/guide", "label": { "ko": "안내서", "en": "Guide" } }]
+```
+
 ### `skin.json` 예시
 ```json
 {

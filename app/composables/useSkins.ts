@@ -26,6 +26,8 @@ const manifestSchema = z.object({
   preview: z.string().min(1),
   screenshots: z.array(z.string().min(1)).max(9).optional(),
   features: z.array(z.string()),
+  // 홈 스킨이 pages/에 둔 화면 가운데 메뉴에 보일 것
+  menu: z.array(z.object({ path: z.string().regex(/^\/[\w/-]+$/), label: z.record(z.string(), z.string().min(1)) })).optional(),
   min_nubo_version: z.string().regex(/^\d+\.\d+\.\d+$/),
 })
 

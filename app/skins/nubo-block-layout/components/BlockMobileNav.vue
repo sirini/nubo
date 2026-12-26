@@ -66,6 +66,7 @@
           >
             <PackageIcon v-if="link.key === 'items'" class="size-4" />
             <DownloadIcon v-else-if="link.key === 'install'" class="size-4" />
+            <CompassIcon v-else-if="link.key.startsWith('page:')" class="size-4" />
             <HandshakeIcon v-else class="size-4" />
             <span>{{ link.label }}</span>
           </NuxtLink>
@@ -99,6 +100,7 @@
 
 <script setup lang="ts">
 import {
+  CompassIcon,
   DownloadIcon,
   HandshakeIcon,
   HomeIcon,
