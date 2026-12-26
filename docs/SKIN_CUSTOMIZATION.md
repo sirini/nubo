@@ -72,6 +72,12 @@ app/skins/my-photo-board/
 "menu": [{ "path": "/guide", "label": { "ko": "안내서", "en": "Guide" } }]
 ```
 
+검색 엔진에 알릴 주소는 `sitemap`에 적습니다. 그 홈 스킨을 쓰는 동안 `/sitemap.xml`에 들어갑니다. 게시판과 글, 아이템은 NUBO가 알아서 넣습니다.
+
+```json
+"sitemap": ["/guide", "/guide/start"]
+```
+
 ### `skin.json` 예시
 ```json
 {

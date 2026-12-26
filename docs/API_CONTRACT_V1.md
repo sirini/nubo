@@ -113,7 +113,7 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 | 댓글 보호 | JWT | `PATCH /comment/{like,reaction,modify}`; `DELETE /comment/remove`; `POST /comment/{reply,write}` |
 | 에디터 공개 | Public | `GET /editor/config` |
 | 에디터 보호 | JWT | `GET /editor/{load/thumbnail,load/images,load/post,suggestion/title,suggestion/tag}`; `PATCH /editor/{modify,deal/status}`; `DELETE /editor/{remove/attached,remove/image}`; `POST /editor/{upload/images,write,link/preview}` |
-| 홈 공개 | Public | `GET /home/{visit,latest,latest/:id,sidebar/links}` |
+| 홈 공개 | Public | `GET /home/{visit,latest,latest/:id,sidebar/links,sitemap}` |
 | 홈 버전 | Public · Direct | `GET /home/nubo` |
 | 알림 | JWT | `GET /home/noti/load`; `PATCH /home/noti/checked`, `/home/noti/checked/:notiUid` |
 | 거래 공개 | Public | `GET /trade/{list,view,reputation}` |
@@ -432,6 +432,7 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
   사유가 필요하다. 내리면 파일을 지우고 쓴 포인트를 돌려준다. 신고의 `targetType` 4가 이모티콘 묶음이다.
 - **다시 알림**: `PUT /board/reminder` `{postUid, remindAt}`은 밀리초 시각에 알림을 보낸다. 0이면 지운다. 1년 안, 50개까지다.
   `GET /board/reminder/list`는 `[{postUid, boardId, title, remindAt}]`이다.
+- **검색 노출**: `GET /home/sitemap`은 로그인 없이 본문까지 볼 수 있는 게시판·글·아이템을 `{boards, posts, items}`로 준다(글은 최근 2만 개, 1분에 30번). 웹은 이것으로 `/sitemap.xml`을 만든다. RSS의 글 주소는 `/board/<id>/<uid>`다.
 - **지난 글 다시 소개**: `PUT /board/spotlight` `{postUid, on}`은 글을 이틀 동안 `GET /home/spotlight`(최대 4개, 홈 최근글과 같은 형식)에 올린다.
   운영자는 모든 일반 글을, `spotlightMinLevel` 이상 회원은 올린 지 3일이 지난 다른 회원의 글을 하루에 하나 올릴 수 있다. 같은 글은 30일에 한 번이다.
   `GET /board/followup?postUid=`는 `{remindAt, spotlightEnds, canSpotlight, canManage}`를 준다.

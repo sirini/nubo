@@ -29,5 +29,8 @@ board.keyword = ""
 
 await board.getInitList(boardId.value, route.query)
 
+const goapiBase = String(useRuntimeConfig().public.goapiBase)
+usePageSeo(() => boardSeo(board.list, boardId.value, board.page, goapiBase))
+
 provide(nuboListKey, useListProvider())
 </script>

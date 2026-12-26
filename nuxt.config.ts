@@ -1,4 +1,5 @@
 import tailwindcss from "@tailwindcss/vite"
+import { readdirSync, readFileSync } from "node:fs"
 import { resolve } from "pathe"
 import { normalizeAppBaseURL } from "./app/utils/runtimePath"
 
@@ -20,6 +21,21 @@ const defaultSkins = {
   error: "nubo-minimal-error",
 }
 
+// 홈 스킨이 skin.json의 sitemap에 적은 주소. 서버가 스킨 파일을 읽지 않도록 빌드할 때 담는다.
+const skinSitemaps = (): Record<string, string[]> =>
+  Object.fromEntries(
+    readdirSync(resolve("app/skins"), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .flatMap((entry) => {
+        try {
+          const manifest = JSON.parse(readFileSync(resolve("app/skins", entry.name, "skin.json"), "utf8"))
+          return Array.isArray(manifest.sitemap) ? [[entry.name, manifest.sitemap]] : []
+        } catch {
+          return []
+        }
+      }),
+  )
+
 export default defineNuxtConfig({
   srcDir: "app/",
   compatibilityDate: "2025-05-15",
@@ -35,6 +51,7 @@ export default defineNuxtConfig({
   // 실행 시 환경 변수 (env.NUXT_PUBLIC_ 으로 시작하는 변수들은 .env 파일에서 참조합니다)
   runtimeConfig: {
     apiBaseInternal: GOAPI_URL, // SSR에서 사용할 서버 측 주소
+    skinSitemaps: skinSitemaps(),
     public: {
       // 빈 값이면 runtime-paths 플러그인이 현재 app.baseURL 아래의 /api로 계산합니다.
       apiBase: env.NUXT_PUBLIC_API_BASE || "",

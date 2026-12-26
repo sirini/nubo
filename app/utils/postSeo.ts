@@ -1,7 +1,7 @@
 import type { PageSeo } from "~/composables/usePageSeo"
 import { summarizeHtml } from "~/composables/usePageSeo"
 import { getPreviewImage, recoverChars } from "~/composables/useUtils"
-import { STATUS, type BoardViewResult } from "~/types/board"
+import { BOARD, STATUS, type BoardListResult, type BoardViewResult } from "~/types/board"
 
 // 로그인하지 않은 방문자가 볼 수 있는 글만 검색 엔진과 링크 미리보기에 내용을 알린다.
 export const postSeo = (view: BoardViewResult, postUid: number): PageSeo | null => {
@@ -19,5 +19,24 @@ export const postSeo = (view: BoardViewResult, postUid: number): PageSeo | null 
       "",
     path: `/board/${encodeURIComponent(config.id)}/${post.uid}`,
     type: "article",
+    article: {
+      schema: config.type === BOARD.BLOG || config.type === BOARD.WEBZINE ? "Article" : "DiscussionForumPosting",
+      author: recoverChars(post.writer.name),
+      published: post.submitted,
+      modified: post.modified,
+    },
+  }
+}
+
+// 누구나 볼 수 있는 게시판의 목록 화면. 검색 조건이 붙은 주소는 첫 목록 주소로 모은다.
+export const boardSeo = ({ config }: BoardListResult, boardId: string, page: number, goapiBase: string): PageSeo | null => {
+  if (config.uid < 1 || config.id !== boardId || config.level.list > 0) return null
+  return {
+    title: recoverChars(config.name),
+    description: summarizeHtml(config.info),
+    image: "",
+    path: `/board/${encodeURIComponent(config.id)}/page/${Math.max(page, 1)}`,
+    type: "website",
+    feed: `/${goapiBase}/rss/${encodeURIComponent(config.id)}`,
   }
 }
