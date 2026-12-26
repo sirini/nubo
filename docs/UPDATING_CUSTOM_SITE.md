@@ -58,7 +58,7 @@ git status
 git fetch upstream --tags
 
 # 특정 안정 릴리스 태그(권장) 또는 upstream/main을 내 site 브랜치에 병합
-git merge v2.1.0
+git merge v2.1.1
 # (최신 개발 흐름을 그대로 따를 경우: git merge upstream/main)
 ```
 
