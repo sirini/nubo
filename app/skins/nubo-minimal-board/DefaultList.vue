@@ -5,8 +5,7 @@
         class="mb-6 flex flex-col gap-4 border-b border-border/70 pb-6 md:flex-row md:items-end md:justify-between"
       >
         <div class="min-w-0 max-w-2xl">
-          <p class="nubo-kicker">Discussion</p>
-          <h1 class="nubo-page-title mt-2">
+          <h1 class="nubo-page-title">
             {{ recoverChars(config.name) }}
           </h1>
           <p v-if="config.info" class="mt-2 text-sm leading-6 text-muted-foreground">

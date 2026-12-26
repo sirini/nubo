@@ -4,8 +4,7 @@
       class="flex flex-col gap-5 border-b border-border/70 pb-7 md:flex-row md:items-end md:justify-between"
     >
       <div class="min-w-0 max-w-2xl">
-        <p class="nubo-kicker">Newsroom</p>
-        <h1 class="nubo-page-title mt-2">
+        <h1 class="nubo-page-title">
           {{ recoverChars(config.name) }}
         </h1>
         <p v-if="config.info" class="mt-2.5 text-sm leading-6 text-muted-foreground">
@@ -76,7 +75,6 @@
 
       <div class="flex min-w-0 flex-col">
         <div class="nubo-meta flex flex-wrap items-center gap-2">
-          <span class="nubo-kicker text-foreground">Featured</span>
           <Badge
             v-if="config.useCategory && leadPost.category.name"
             variant="secondary"
