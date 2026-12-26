@@ -425,6 +425,9 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
   stickers:[{uid, path}]}`이고 `status`는 0 검토 중, 1 공개, 2 거절, 3 내려감이다. `POST /sticker/acquire` `{uid}`는 포인트를 쓰고 받는다.
   `POST /sticker/submit`은 multipart `name`(2~20자), `description`(100자), `consent=true`, `images[]`(3~40장, 한 장 2 MiB, PNG·JPG·GIF·WebP)다.
   `DELETE /sticker/cancel?uid=`는 공개되지 않은 내 묶음을 지운다.
+- **기본 이모티콘**: 묶음의 `builtIn`이 참이면 받지 않아도 모든 회원의 `owned`에 들어 있고 포인트를 쓰지 않는다. `writer.uid`는 0이다. `goapi install`이
+  한 번만 추가하며, 관리자가 내리면 다시 추가하지 않는다. 첫 묶음 `크레파스 로봇`의 설명에는 안드로이드 로봇의 출처 표시(CC BY 3.0)가 들어 있으므로
+  앱에서도 묶음을 소개할 때 설명을 함께 보여 준다.
 - **이모티콘 검토**: `GET /admin/sticker/list?status=&page=&keyword=`, `PATCH /admin/sticker/review` `{uid, status, reason}`. 거절과 내리기에는
   사유가 필요하다. 내리면 파일을 지우고 쓴 포인트를 돌려준다. 신고의 `targetType` 4가 이모티콘 묶음이다.
 - **다시 알림**: `PUT /board/reminder` `{postUid, remindAt}`은 밀리초 시각에 알림을 보낸다. 0이면 지운다. 1년 안, 50개까지다.

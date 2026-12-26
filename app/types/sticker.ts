@@ -20,6 +20,8 @@ export type StickerPack = {
   writer: UserBasicInfo
   holders: number
   owned: boolean
+  // 처음부터 들어 있어 모든 회원이 쓰는 묶음. 이전 GOAPI는 보내지 않는다.
+  builtIn?: boolean
   stickers: Sticker[]
 }
 

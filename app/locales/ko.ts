@@ -1324,6 +1324,8 @@ export const ko = {
     sortLatest: "최신순",
     holders: "{count}명이 받음",
     unknownWriter: "탈퇴한 회원",
+    builtIn: "기본 제공",
+    builtInHint: "모든 회원이 바로 쓸 수 있습니다",
     more: "{count}개 모두 보기",
     less: "접기",
     owned: "받음",

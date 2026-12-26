@@ -42,7 +42,8 @@
         <li v-for="pack in list.items" :key="pack.uid">
           <StickerPackCard :pack="pack">
             <template #action>
-              <span v-if="owned.has(pack.uid)" class="flex shrink-0 items-center gap-1 text-xs font-medium text-primary"><CheckIcon class="size-3.5" />{{ t("sticker.owned") }}</span>
+              <Badge v-if="pack.builtIn" variant="secondary" class="shrink-0">{{ t("sticker.builtIn") }}</Badge>
+              <span v-else-if="owned.has(pack.uid)" class="flex shrink-0 items-center gap-1 text-xs font-medium text-primary"><CheckIcon class="size-3.5" />{{ t("sticker.owned") }}</span>
               <Button v-else type="button" size="sm" class="h-8 shrink-0" :disabled="store.saving" @click="acquire(pack)">
                 {{ list.price > 0 ? t("sticker.acquirePoint", { point: list.price }) : t("sticker.acquire") }}
               </Button>

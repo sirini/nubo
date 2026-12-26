@@ -5,7 +5,7 @@
         <h2 class="break-keep font-medium">{{ recoverChars(pack.name) }}</h2>
         <p class="nubo-meta mt-0.5">
           <NuxtLink v-if="pack.writer.uid" :to="`/user/${pack.writer.uid}`" class="hover:underline">{{ recoverChars(pack.writer.name) }}</NuxtLink>
-          <template v-else>{{ t("sticker.unknownWriter") }}</template>
+          <template v-else>{{ pack.builtIn ? t("sticker.builtInHint") : t("sticker.unknownWriter") }}</template>
           <template v-if="pack.holders"> · {{ t("sticker.holders", { count: pack.holders }) }}</template>
         </p>
       </div>

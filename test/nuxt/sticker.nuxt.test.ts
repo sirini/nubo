@@ -32,7 +32,7 @@ const record = (name: string, reply: (body: Record<string, unknown>) => unknown)
 let owned = [pack(1)]
 let followUp = { remindAt: 0, spotlightEnds: 0, canSpotlight: true, canManage: false }
 registerEndpoint("/api/sticker/mine", () => ok({ ...rule, owned, made: [pack(3, { status: 2, reason: "출처를 알 수 없습니다" })] }))
-registerEndpoint("/api/sticker/list", () => ok({ ...rule, items: [pack(1), pack(2)], total: 2 }))
+registerEndpoint("/api/sticker/list", () => ok({ ...rule, items: [pack(1), pack(2), pack(5, { builtIn: true, owned: true, writer: { uid: 0, name: "", profile: "" } })], total: 3 }))
 registerEndpoint("/api/sticker/acquire", { method: "POST", handler: record("acquire", () => { owned = [pack(1), pack(2)]; return true }) })
 registerEndpoint("/api/admin/sticker/list", () => ok({ ...rule, items: [pack(4, { status: 0 })], total: 1 }))
 registerEndpoint("/api/admin/sticker/review", { method: "PATCH", handler: record("review", () => null) })
@@ -106,6 +106,8 @@ describe("stickers and follow up", () => {
     await store.load(true)
     await vi.waitFor(() => expect(page.text()).toContain("출처를 알 수 없습니다"))
     expect(page.text()).toContain("거절됨")
+    expect(page.text()).toContain("기본 제공")
+    expect(page.text()).not.toContain("탈퇴한 회원")
     const get = page.findAll("button").filter((button) => button.text().includes("50pt로 받기"))
     expect(get).toHaveLength(1)
     await get[0]!.trigger("click")

@@ -1327,6 +1327,8 @@ export const en = {
     sortLatest: "Latest",
     holders: "{count} members",
     unknownWriter: "Former member",
+    builtIn: "Included",
+    builtInHint: "Every member can use this right away",
     more: "See all {count}",
     less: "Show less",
     owned: "Added",
