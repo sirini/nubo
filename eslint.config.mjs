@@ -15,4 +15,8 @@ export default withNuxt({
       },
     ],
   },
+}, {
+  // 주소가 되는 파일이라 index, [slug] 같은 이름을 쓴다.
+  files: ["app/skins/*/pages/**/*.vue"],
+  rules: { "vue/multi-word-component-names": "off" },
 })
