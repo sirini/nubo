@@ -24,7 +24,11 @@ export const postSeo = (view: BoardViewResult, postUid: number): PageSeo | null 
       author: recoverChars(post.writer.name),
       published: post.submitted,
       modified: post.modified,
+      comments: post.comment,
+      likes: post.like,
+      tags: view.tags.map((tag) => recoverChars(tag.name)),
     },
+    parents: [{ name: recoverChars(config.name), path: `/board/${encodeURIComponent(config.id)}/page/1` }],
   }
 }
 

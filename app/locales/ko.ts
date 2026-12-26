@@ -380,6 +380,7 @@ export const ko = {
     policyContactHint: "이용이 제한된 회원에게 보여 줍니다. 비워 두면 표시하지 않습니다.",
   },
   home: {
+    seoDesc: "{title} 커뮤니티입니다. 게시판: {boards}",
     subtitle: "사진, 에세이, 그리고 커뮤니티의 최신 이야기를 한곳에서 만나보세요.",
     senstaSubtitle: "사진을 사랑하는 이들의 시선과 기록, 그리고 이야기를 만나보세요.",
     feedFilter: "피드 필터",

@@ -383,6 +383,7 @@ export const en = {
     policyContactHint: "Shown to restricted members. Leave empty to hide it.",
   },
   home: {
+    seoDesc: "{title} community. Boards: {boards}",
     subtitle: "Discover photography, essays, and the latest stories from our community.",
     senstaSubtitle: "Explore perspectives, moments, and stories from photography lovers.",
     feedFilter: "Feed filter",

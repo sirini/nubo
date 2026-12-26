@@ -22,7 +22,7 @@ const defaultSkins = {
 }
 
 // 홈 스킨이 skin.json의 sitemap에 적은 주소. 서버가 스킨 파일을 읽지 않도록 빌드할 때 담는다.
-const skinSitemaps = (): Record<string, string[]> =>
+const skinSitemaps = (): Record<string, (string | { path: string })[]> =>
   Object.fromEntries(
     readdirSync(resolve("app/skins"), { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
@@ -59,6 +59,13 @@ export default defineNuxtConfig({
       version: env.NUXT_PUBLIC_VERSION || "1.4.0",
       domain: env.NUXT_PUBLIC_DOMAIN || "https://nubohub.org",
       title: env.NUXT_PUBLIC_TITLE || "NUBO | A New Unified Board",
+      // 검색 결과, 링크 미리보기, /llms.txt에 쓰는 사이트 소개 (선택 사항)
+      siteTagline: env.NUXT_PUBLIC_SITE_TAGLINE || "",
+      siteDescription: env.NUXT_PUBLIC_SITE_DESCRIPTION || "",
+      siteAbout: env.NUXT_PUBLIC_SITE_ABOUT || "",
+      siteImage: env.NUXT_PUBLIC_SITE_IMAGE || "",
+      siteIcon: env.NUXT_PUBLIC_SITE_ICON || "",
+      siteLinks: env.NUXT_PUBLIC_SITE_LINKS || "",
       adminId: env.NUXT_PUBLIC_ADMIN_ID || "example-admin@nubohub.org",
       // env.sample의 이름과 같은 1단계 키를 사용해야 prebuilt 실행 시 값이 덮어써진다.
       profileSize: env.NUXT_PUBLIC_PROFILE_SIZE || "256",

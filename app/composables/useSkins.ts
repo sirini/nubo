@@ -28,8 +28,10 @@ const manifestSchema = z.object({
   features: z.array(z.string()),
   // 홈 스킨이 pages/에 둔 화면 가운데 메뉴에 보일 것
   menu: z.array(z.object({ path: z.string().regex(/^\/[\w/-]+$/), label: z.record(z.string(), z.string().min(1)) })).optional(),
-  // 사이트맵에 넣을 홈 스킨 화면의 주소
-  sitemap: z.array(z.string().regex(/^\/[\w/-]+$/)).optional(),
+  // 사이트맵에 넣을 홈 스킨 화면의 주소. 제목을 함께 적으면 /llms.txt에도 나온다.
+  sitemap: z
+    .array(z.union([z.string().regex(/^\/[\w/-]+$/), z.object({ path: z.string().regex(/^\/[\w/-]+$/), title: z.string().min(1), text: z.string().optional() })]))
+    .optional(),
   min_nubo_version: z.string().regex(/^\d+\.\d+\.\d+$/),
 })
 

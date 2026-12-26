@@ -84,6 +84,9 @@
         />
       </div>
 
+      <!-- 사진만으로는 어떤 곳인지 알기 어려운 방문자와 검색 로봇에게 알려 준다 -->
+      <p v-if="siteDescription" class="mt-20 max-w-[44em] break-keep leading-7 text-muted-foreground">{{ siteDescription }}</p>
+
       <div v-if="!sections.length" class="py-32 text-center">
         <p class="font-medium">{{ t("home.noBoardsYet") }}</p>
         <p class="mt-1 text-sm text-muted-foreground">{{ t("home.noBoardsHint") }}</p>
@@ -117,6 +120,7 @@ const { getPhotoExif, getPostsById, isLoggedIn, keyword, menus, option, optionLa
 
 const iosAppUrl = computed(() => String(config.public.iosAppUrl || "").trim())
 const androidAppUrl = computed(() => String(config.public.androidAppUrl || "").trim())
+const siteDescription = String(config.public.siteDescription || "").trim()
 const isSearching = computed(
   () => typeof route.params.keyword === "string" && route.params.keyword.length > 1,
 )

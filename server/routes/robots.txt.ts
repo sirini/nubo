@@ -9,7 +9,7 @@ export default defineEventHandler((event) => {
     "User-agent: *",
     `Disallow: ${base}/admin`,
     `Disallow: ${base}/auth/`,
-    ...(origin ? ["", `Sitemap: ${origin}/sitemap.xml`] : []),
+    ...(origin ? ["", `Sitemap: ${origin}/sitemap.xml`, `# AI 도우미용 안내: ${origin}/llms.txt`] : []),
     "",
   ].join("\n")
 })

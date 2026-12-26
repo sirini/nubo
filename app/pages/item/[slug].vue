@@ -111,6 +111,7 @@ usePageSeo(() =>
         image: result.value.item.image,
         path: `/item/${encodeURIComponent(result.value.item.slug)}`,
         type: "website",
+        parents: [{ name: t("item.listTitle"), path: "/item" }],
       }
     : null,
 )

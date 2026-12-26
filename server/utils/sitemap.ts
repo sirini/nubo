@@ -1,7 +1,30 @@
+import type { H3Event } from "h3"
+
+// 이름과 제목은 v2.1.1 이하의 GOAPI가 보내지 않는다.
 export type SitemapSource = {
-  boards: { id: string; modified: number }[]
-  posts: { boardId: string; uid: number; modified: number }[]
-  items: { slug: string; modified: number }[]
+  boards: { id: string; name?: string; info?: string; modified: number }[]
+  posts: { boardId: string; uid: number; title?: string; modified: number }[]
+  items: { slug: string; name?: string; modified: number }[]
+}
+
+// 홈 스킨이 skin.json의 sitemap에 적은 화면
+export type SitemapPage = { path: string; title?: string; text?: string }
+
+type Envelope<T> = { success: boolean; result: T }
+
+// 공개된 게시판, 글, 아이템과 지금 쓰는 홈 스킨의 화면. 비공개 게시판과 비밀글은 GOAPI가 빼고 준다.
+export const loadSitemap = async (event: H3Event) => {
+  const config = useRuntimeConfig(event)
+  const [source, skins] = await Promise.all([
+    $fetch<Envelope<SitemapSource>>(`${config.apiBaseInternal}/home/sitemap`, { timeout: 10000 }),
+    $fetch<Envelope<{ home?: string }>>(`${config.apiBaseInternal}/skin/settings`, { timeout: 5000 }).catch(() => null),
+  ])
+  if (!source.success) throw createError({ statusCode: 503 })
+  const home = skins?.result?.home || config.public.skins.home
+  const pages = ((config.skinSitemaps as Record<string, (string | SitemapPage)[]>)[home] || []).map((page) =>
+    typeof page === "string" ? { path: page } : page,
+  )
+  return { source: source.result, pages }
 }
 
 const escapeXml = (value: string) =>

@@ -75,8 +75,10 @@ app/skins/my-photo-board/
 검색 엔진에 알릴 주소는 `sitemap`에 적습니다. 그 홈 스킨을 쓰는 동안 `/sitemap.xml`에 들어갑니다. 게시판과 글, 아이템은 NUBO가 알아서 넣습니다.
 
 ```json
-"sitemap": ["/guide", "/guide/start"]
+"sitemap": ["/guide/start", { "path": "/guide", "title": "안내서", "text": "처음 온 사람을 위한 설명" }]
 ```
+
+제목과 설명을 함께 적으면 AI 검색과 도우미를 위한 안내문 `/llms.txt`에도 나옵니다. 홈 스킨에서 `usePageSeo`를 부르지 않으면 첫 화면은 `NUXT_PUBLIC_SITE_*`에 적은 소개를 씁니다.
 
 ### `skin.json` 예시
 ```json
