@@ -40,11 +40,14 @@ describe("skin package isolation", () => {
         // 소개 영역만 얹는 변형 홈이므로 블록 홈을 그대로 재사용한다.
         const allowedBlockHomeReuse =
           sourceSkin === "nubo-block-hub-home" && targetSkin === "nubo-block-home"
+        const allowedBbsHomeReuse =
+          sourceSkin === "nubo-bbs-hub-home" && targetSkin === "nubo-bbs-home"
         if (
           targetSkin &&
           targetSkin !== sourceSkin &&
           !allowedMinimalBoardReuse &&
-          !allowedBlockHomeReuse
+          !allowedBlockHomeReuse &&
+          !allowedBbsHomeReuse
         ) {
           violations.push(`${relative(skinsRoot, source)} -> ${match[1]}`)
         }

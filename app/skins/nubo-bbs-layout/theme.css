@@ -1,0 +1,114 @@
+/**
+ * NUBO BBS — PC통신의 파란 화면에서 가져온 테마
+ *
+ * 색은 세 가지 뜻으로만 쓴다. 파랑은 화면, 흰색은 글자, 노랑은 지금 커서가 놓인 자리다.
+ * 밝은 화면에서는 본문을 종이색에 두고 머리줄과 첫 화면만 파랗다.
+ * 어두운 화면을 고르면 화면 전체가 파란 화면이 된다.
+ * 레이아웃이 <html data-nubo-theme="bbs">를 붙인 동안에만 적용된다.
+ *   .bbs-screen  밝은 화면에서도 그 안쪽을 파란 화면으로 바꾸는 영역
+ */
+:root[data-nubo-theme="bbs"] {
+  --radius: 0.25rem;
+  --font-display: "Galmuri11", "Pretendard Variable", sans-serif;
+
+  --bbs-screen: #1d2bc6;
+  --bbs-screen-deep: #151f9c;
+  --bbs-on: #f3f5ff;
+  --bbs-dim: #b9c1ff;
+  --bbs-line: #5562e6;
+  --bbs-cursor: #ffe14a;
+  --bbs-cursor-on: #151b78;
+  --bbs-cyan: #86ecf5;
+
+  --background: #eef0f7;
+  --foreground: #13173d;
+  --card: #ffffff;
+  --card-foreground: #13173d;
+  --popover: #ffffff;
+  --popover-foreground: #13173d;
+  --primary: #1d2bc6;
+  --primary-foreground: #ffffff;
+  --secondary: #dde1f0;
+  --secondary-foreground: #13173d;
+  --muted: #e2e5f1;
+  --muted-foreground: #4b5177;
+  --accent: #ffe14a;
+  --accent-foreground: #151b78;
+  --border: #c8cde0;
+  --input: #a4acc9;
+  --ring: #1d2bc6;
+  --surface: #f6f7fb;
+  --surface-subtle: #e4e7f2;
+  --media: #d3d8e8;
+  --media-foreground: #13173d;
+}
+
+.dark[data-nubo-theme="bbs"],
+[data-nubo-theme="bbs"] .bbs-screen {
+  --background: #1d2bc6;
+  --foreground: #f3f5ff;
+  --card: #1724ad;
+  --card-foreground: #f3f5ff;
+  --popover: #121c8f;
+  --popover-foreground: #f3f5ff;
+  --primary: #ffe14a;
+  --primary-foreground: #151b78;
+  --secondary: #2b3ad6;
+  --secondary-foreground: #f3f5ff;
+  --muted: #2636d0;
+  --muted-foreground: #c3caff;
+  /* 흰 글자가 그대로 올라가는 자리라 노랑 대신 짙은 파랑으로 가리킨다. */
+  --accent: #0f1880;
+  --accent-foreground: #f3f5ff;
+  --border: #5562e6;
+  --input: #8d98ff;
+  --ring: #ffe14a;
+  --surface: #1a28bb;
+  --surface-subtle: #2636d0;
+  --media: #121c8f;
+  --media-foreground: #f3f5ff;
+}
+.dark[data-nubo-theme="bbs"] {
+  --destructive: #ff9c8f;
+  --success: #8ff0b4;
+  --warning: #ffe14a;
+  --code-background: #121c8f;
+  --code-toolbar: #0e1778;
+  --code-foreground: #f3f5ff;
+  --code-muted: #b9c1ff;
+  --code-border: #5562e6;
+  --code-button: #1d2bc6;
+}
+[data-nubo-theme="bbs"] .bbs-screen {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* 픽셀 글꼴은 11px의 배수에서 가장 또렷하다. */
+[data-nubo-theme="bbs"] .nubo-kicker {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-nubo-theme="bbs"] .nubo-page-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+@media (min-width: 640px) {
+  [data-nubo-theme="bbs"] .nubo-page-title {
+    font-size: 33px;
+  }
+}
+[data-nubo-theme="bbs"] .bbs-pixel {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+  font-synthesis: none;
+}
+[data-nubo-theme="bbs"] ::selection {
+  background: var(--bbs-cursor);
+  color: var(--bbs-cursor-on);
+}

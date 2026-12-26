@@ -1,0 +1,147 @@
+/**
+ * NUBO Folio — 사진집의 지면과 렌즈의 각인에서 가져온 테마
+ *
+ * 사진의 색을 물들이지 않도록 바탕은 채도가 없다. 유채색은 --dot 하나이며
+ * 렌즈의 지표처럼 "지금 값"을 가리키는 데만 쓴다(현재 메뉴, 촬영 눈금, 좋아요).
+ * 사진 둘레는 세 가지로 바꿔 볼 수 있다.
+ *   기본           흰 종이 (사진집)
+ *   data-folio-wall="gray"  회색 벽 (전시실)
+ *   .dark          암실
+ * 레이아웃이 <html data-nubo-theme="folio">를 붙인 동안에만 적용된다.
+ */
+:root[data-nubo-theme="folio"] {
+  --radius: 0.25rem;
+  --font-display: "Hahmlet", "Pretendard Variable", serif;
+  --font-engrave: "Barlow Semi Condensed", "Pretendard Variable", sans-serif;
+  --dot: #c9261c;
+
+  --background: #f6f6f6;
+  --foreground: #161616;
+  --card: #ffffff;
+  --card-foreground: #161616;
+  --popover: #ffffff;
+  --popover-foreground: #161616;
+  --primary: #161616;
+  --primary-foreground: #fafafa;
+  --secondary: #e7e7e7;
+  --secondary-foreground: #161616;
+  --muted: #ebebeb;
+  --muted-foreground: #5a5a5a;
+  --accent: #e4e4e4;
+  --accent-foreground: #161616;
+  --border: #d6d6d6;
+  --input: #b8b8b8;
+  --ring: #161616;
+  --surface: #fbfbfb;
+  --surface-subtle: #ebebeb;
+  --media: #e1e1e1;
+  --media-foreground: #161616;
+}
+
+:root[data-nubo-theme="folio"][data-folio-wall="gray"]:not(.dark) {
+  --dot: #b3121b;
+  --background: #c8c8c8;
+  --foreground: #1b1b1b;
+  --card: #d6d6d6;
+  --card-foreground: #1b1b1b;
+  --popover: #efefef;
+  --popover-foreground: #1b1b1b;
+  --primary: #1f1f1f;
+  --primary-foreground: #f5f5f5;
+  --secondary: #bababa;
+  --secondary-foreground: #1b1b1b;
+  --muted: #bebebe;
+  --muted-foreground: #434343;
+  --accent: #b8b8b8;
+  --accent-foreground: #1b1b1b;
+  --border: #a8a8a8;
+  --input: #959595;
+  --ring: #1f1f1f;
+  --surface: #d1d1d1;
+  --surface-subtle: #bebebe;
+  --media: #b4b4b4;
+  --media-foreground: #1b1b1b;
+}
+
+.dark[data-nubo-theme="folio"] {
+  --dot: #ff5b4a;
+  --background: #0e0e0e;
+  --foreground: #ebebeb;
+  --card: #181818;
+  --card-foreground: #ebebeb;
+  --popover: #1d1d1d;
+  --popover-foreground: #ebebeb;
+  --primary: #ebebeb;
+  --primary-foreground: #141414;
+  --secondary: #262626;
+  --secondary-foreground: #ebebeb;
+  --muted: #212121;
+  --muted-foreground: #a2a2a2;
+  --accent: #2a2a2a;
+  --accent-foreground: #ebebeb;
+  --border: #2f2f2f;
+  --input: #454545;
+  --ring: #ebebeb;
+  --surface: #141414;
+  --surface-subtle: #212121;
+  --media: #1b1b1b;
+  --media-foreground: #ebebeb;
+}
+
+[data-nubo-theme="folio"] .nubo-kicker {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-nubo-theme="folio"] .nubo-page-title,
+[data-nubo-theme="folio"] .nubo-section-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+/* 카메라 이름, 촬영 값, 쪽 번호처럼 기계가 적은 글자 */
+[data-nubo-theme="folio"] .folio-engrave {
+  font-family: var(--font-engrave);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.02em;
+}
+[data-nubo-theme="folio"] .folio-serif {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+/* 파인더의 프레임 선. 사진 링크에 올리거나 초점이 가면 네 귀퉁이에 나타난다. */
+[data-nubo-theme="folio"] .folio-frame {
+  position: relative;
+  display: block;
+}
+[data-nubo-theme="folio"] .folio-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  pointer-events: none;
+  opacity: 0;
+  --mark: 0.9rem;
+  --line: 1.5px;
+  background:
+    linear-gradient(#fff, #fff) left top / var(--mark) var(--line),
+    linear-gradient(#fff, #fff) left top / var(--line) var(--mark),
+    linear-gradient(#fff, #fff) right top / var(--mark) var(--line),
+    linear-gradient(#fff, #fff) right top / var(--line) var(--mark),
+    linear-gradient(#fff, #fff) left bottom / var(--mark) var(--line),
+    linear-gradient(#fff, #fff) left bottom / var(--line) var(--mark),
+    linear-gradient(#fff, #fff) right bottom / var(--mark) var(--line),
+    linear-gradient(#fff, #fff) right bottom / var(--line) var(--mark);
+  background-repeat: no-repeat;
+  mix-blend-mode: difference;
+  transition: opacity 120ms;
+}
+[data-nubo-theme="folio"] a:hover > .folio-frame::after,
+[data-nubo-theme="folio"] a:focus-visible > .folio-frame::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-nubo-theme="folio"] .folio-frame::after {
+    transition: none;
+  }
+}

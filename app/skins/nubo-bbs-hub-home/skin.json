@@ -1,0 +1,17 @@
+{
+  "key": "nubo-bbs-hub-home",
+  "name": "파란 화면 홈 스킨 (NUBO 소개 포함)",
+  "version": "1.0.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "설치 마법사를 직접 만져 보는 첫 화면으로 NUBO를 소개하고, 운영 중인 사이트와 기능, 설치 안내를 잇는 nubohub.org용 홈입니다",
+  "preview": "preview.png",
+  "features": [
+    "이름, 게시판, 스킨을 골라 보는 미리보기",
+    "NUBO로 운영 중인 사이트",
+    "설치 안내 페이지 (/install)",
+    "밝은 화면 / 파란 화면"
+  ],
+  "sitemap": [{ "path": "/install", "title": "NUBO 설치하기", "text": "빈 서버에서 첫 화면이 열릴 때까지의 여섯 단계와 그대로 복사해 쓰는 명령" }],
+  "min_nubo_version": "1.3.1"
+}

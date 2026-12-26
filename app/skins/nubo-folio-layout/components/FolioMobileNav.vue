@@ -1,0 +1,120 @@
+<template>
+  <Sheet v-model:open="open">
+    <SheetTrigger as-child>
+      <Button
+        variant="ghost"
+        size="icon"
+        class="size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+        :aria-label="t('nav.openNav')"
+      >
+        <MenuIcon class="size-4" />
+      </Button>
+    </SheetTrigger>
+
+    <SheetContent side="left" class="flex w-72 flex-col gap-0 p-0">
+      <SheetHeader class="border-b border-border/70 px-5 py-4 text-left">
+        <SheetTitle class="text-sm font-semibold tracking-[-0.02em]">
+          {{ config.public.title }}
+        </SheetTitle>
+        <SheetDescription class="sr-only">{{ t("nav.siteNavigation") }}</SheetDescription>
+      </SheetHeader>
+
+      <nav class="flex-1 space-y-5 overflow-y-auto px-4 py-5" :aria-label="t('nav.mobileMenu')">
+        <div>
+          <NuxtLink
+            to="/"
+            class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-accent"
+            :class="route.path === '/' ? 'bg-accent text-foreground' : 'text-muted-foreground'"
+            @click="open = false"
+          >
+            <HomeIcon class="size-4" />
+            <span>{{ t("nav.home") }}</span>
+          </NuxtLink>
+        </div>
+
+        <div v-for="(menu, index) in menus" :key="index" class="space-y-1">
+          <p class="nubo-kicker px-2.5 pb-1">{{ recoverChars(menu.group) }}</p>
+          <p
+            v-if="menu.boards.length === 0"
+            class="px-2.5 py-1.5 text-xs text-muted-foreground/70"
+          >
+            {{ t("nav.noBoards") }}
+          </p>
+          <NuxtLink
+            v-for="board in menu.boards"
+            :key="board.id"
+            :to="`/board/${board.id}/page/1`"
+            class="flex items-center rounded-md px-2.5 py-2 text-sm transition-colors hover:bg-accent"
+            :class="
+              route.path.startsWith(`/board/${board.id}`)
+                ? 'bg-accent font-medium text-foreground'
+                : 'text-muted-foreground'
+            "
+            @click="open = false"
+          >
+            {{ recoverChars(board.name) }}
+          </NuxtLink>
+        </div>
+
+        <div class="space-y-1 border-t border-border/70 pt-4">
+          <NuxtLink
+            v-for="link in [...siteLinks, ...(isLoggedIn ? accountLinks : [])]"
+            :key="link.key"
+            :to="link.to"
+            class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            @click="open = false"
+          >
+            <PackageIcon v-if="link.key === 'items'" class="size-4" />
+            <DownloadIcon v-else-if="link.key === 'install'" class="size-4" />
+            <CompassIcon v-else-if="link.key.startsWith('page:')" class="size-4" />
+            <HandshakeIcon v-else class="size-4" />
+            <span>{{ link.label }}</span>
+          </NuxtLink>
+          <NuxtLink
+            to="/support"
+            class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            @click="open = false"
+          >
+            <LifeBuoyIcon class="size-4" />
+            <span>{{ t("nav.support") }}</span>
+          </NuxtLink>
+          <NuxtLink
+            v-if="isAdmin"
+            to="/admin"
+            class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            @click="open = false"
+          >
+            <SettingsIcon class="size-4" />
+            <span>{{ t("nav.admin") }}</span>
+          </NuxtLink>
+        </div>
+
+        <div class="space-y-2 border-t border-border/70 px-2.5 pt-4">
+          <p class="nubo-kicker">{{ t("locale.label") }}</p>
+          <LocaleSwitcher variant="inline" @change="open = false" />
+        </div>
+      </nav>
+    </SheetContent>
+  </Sheet>
+</template>
+
+<script setup lang="ts">
+import {
+  CompassIcon,
+  DownloadIcon,
+  HandshakeIcon,
+  HomeIcon,
+  LifeBuoyIcon,
+  MenuIcon,
+  PackageIcon,
+  SettingsIcon,
+} from "lucide-vue-next"
+import LocaleSwitcher from "~/components/common/LocaleSwitcher.vue"
+import { useNuboLayoutContext } from "~/providers/contexts/layout"
+
+const config = useRuntimeConfig()
+const route = useRoute()
+const { t } = useI18n()
+const { accountLinks, isAdmin, isLoggedIn, menus, siteLinks } = useNuboLayoutContext()
+const open = ref(false)
+</script>

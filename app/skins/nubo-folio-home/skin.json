@@ -1,0 +1,16 @@
+{
+  "key": "nubo-folio-home",
+  "name": "폴리오 홈 스킨",
+  "version": "1.0.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "넘겨 보는 표지 사진, 옆으로 이어 보는 사진 줄, 사진가별 모음으로 이루어진 사진 커뮤니티 홈입니다",
+  "preview": "preview.png",
+  "features": [
+    "넘겨 보는 표지와 촬영 눈금",
+    "옆으로 이어 보는 사진 줄",
+    "사진가별 최근 사진",
+    "원본 비율 목록"
+  ],
+  "min_nubo_version": "1.3.1"
+}

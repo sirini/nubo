@@ -28,7 +28,29 @@ describe("built-in skin registry", () => {
       ]),
     )
     // 정리한 구형 계열(nubo-basic-*, nubo-advance-*)이 다시 들어오지 않게 공식 계열만 허용한다.
-    expect(boardKeys.every((key) => /^nubo-(minimal|block|exhibit)-/.test(key))).toBe(true)
+    expect(boardKeys.every((key) => /^nubo-(minimal|block|exhibit|folio|bbs)-/.test(key))).toBe(true)
+  })
+
+  it("registers the folio and blue screen skin sets with their own entries", () => {
+    const { installed } = useSkins()
+    const expected = [
+      { type: "layout", key: "nubo-folio-layout", entry: "Layout" },
+      { type: "home", key: "nubo-folio-home", entry: "Home" },
+      { type: "board", key: "nubo-folio-gallery", entry: "GalleryList" },
+      { type: "board", key: "nubo-folio-gallery", entry: "GalleryView" },
+      { type: "layout", key: "nubo-bbs-layout", entry: "Layout" },
+      { type: "home", key: "nubo-bbs-home", entry: "Home" },
+      { type: "home", key: "nubo-bbs-hub-home", entry: "Install" },
+      { type: "board", key: "nubo-bbs-board", entry: "DefaultList" },
+    ]
+    for (const { type, key, entry } of expected) {
+      expect(installed.value).toContainEqual(expect.objectContaining({ type, key }))
+      expect(resolveSkinComponentPath(key, entry)).toMatch(new RegExp(`/skins/${key}/${entry}\\.vue$`))
+    }
+    // 파란 화면 게시판은 목록만 갖고, 글 보기는 기본 스킨으로 넘긴다.
+    expect(resolveSkinComponentPath("nubo-bbs-board", "DefaultView", "DefaultView")).toMatch(
+      /\/skins\/nubo-minimal-board\/DefaultView\.vue$/,
+    )
   })
 
   it("registers the block and exhibit skin sets with their own entries", () => {

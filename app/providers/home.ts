@@ -8,7 +8,7 @@ import { toast } from "vue-sonner"
 export const useHomeProvider = (): NuboHomeContext => {
   const home = useHomeStore()
   const auth = useAuthStore()
-  const { loadInitBoardList, loadInitBoardView, reaction } = useBoard()
+  const { loadBoardView, loadInitBoardList, loadInitBoardView, reaction } = useBoard()
   const { getBoardConfig } = useEditor()
   const route = useRoute()
   const boardUids = new Map<string, number>()
@@ -83,7 +83,11 @@ export const useHomeProvider = (): NuboHomeContext => {
     setPostReaction,
     getPostsById: async (id: string, limit: number) => home.getInitLatestPostsById(id, limit),
     getPhotoExif: async (id: string, postUid: number) => {
-      const response = await loadInitBoardView({ id, postUid, latestLimit: 1, needUpdateHit: false })
+      const param = { id, postUid, latestLimit: 1, needUpdateHit: false }
+      // 화면을 처음 그릴 때는 서버에서 읽은 값을 이어 쓰고, 그 뒤(표지를 넘길 때)에는 바로 요청한다.
+      const response = getCurrentInstance()
+        ? await loadInitBoardView(param)
+        : await loadBoardView(param).catch(() => null)
       return (response?.success && response.result?.images[0]?.exif) || null
     },
     getTradesById: async (id: string) => {

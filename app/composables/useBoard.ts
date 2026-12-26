@@ -56,6 +56,15 @@ export const useBoard = () => {
     return data.value
   }
 
+  // 화면이 뜬 뒤에 다른 글의 내용을 읽을 때 쓴다. 조회수는 올리지 않는다.
+  const loadBoardView = async (param: BoardViewParam) => {
+    return await $fetch<Resp<BoardViewResult | TradeViewResult>>("/board/view", {
+      baseURL: config.public.apiBase,
+      method: "GET",
+      query: { ...param, needUpdateHit: false },
+    })
+  }
+
   // 조회수 기록은 초기 SSR 데이터와 별도 요청으로 처리합니다.
   const recordBoardViewHit = async (param: BoardViewParam) => {
     return await $fetch<Resp<BoardViewResult | TradeViewResult>>("/board/view", {
@@ -151,6 +160,7 @@ export const useBoard = () => {
     originalImage,
     download,
     loadInitBoardView,
+    loadBoardView,
     recordBoardViewHit,
     loadInitBoardList,
     loadInitUserLatestContent,

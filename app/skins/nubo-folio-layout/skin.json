@@ -1,0 +1,16 @@
+{
+  "key": "nubo-folio-layout",
+  "name": "폴리오 레이아웃 스킨",
+  "version": "1.0.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "사진집의 지면처럼 사진을 크게 두고 글자는 렌즈의 각인처럼 작고 또렷하게 쓰는 레이아웃입니다. 사진 둘레를 흰 종이, 회색 벽, 암실로 바꿔 볼 수 있습니다",
+  "preview": "preview.png",
+  "features": [
+    "흰 종이, 회색 벽, 암실 세 가지 조명 (L 키)",
+    "렌즈 각인풍 숫자 글꼴",
+    "지금 있는 곳을 가리키는 빨간 표시",
+    "명조 제목 글꼴"
+  ],
+  "min_nubo_version": "1.3.1"
+}
