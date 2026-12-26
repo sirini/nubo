@@ -7,6 +7,7 @@ export const useProfileProvider = (): NuboProfileContext => {
   const report = useReportStore()
   const home = useHomeStore()
   const { loadMyStudio } = useBoard()
+  const { editPhoto } = usePhotoEditor()
 
   return {
     isLoggedIn: computed(() => auth.isLoggedIn),
@@ -78,12 +79,12 @@ export const useProfileProvider = (): NuboProfileContext => {
       await chat.send(auth.user.uid)
     },
     loadMyStudio,
-    changeProfileImage: (event: Event) => {
-      const target = event.target as HTMLInputElement
-      if (target.files && target.files[0]) {
-        auth.editProfile.profile = URL.createObjectURL(target.files[0])
-        auth.editProfile.newProfile = target.files[0]
-      }
+    changeProfileImage: async (event: Event) => {
+      const file = (event.target as HTMLInputElement).files?.[0]
+      const edited = file && (await editPhoto(file, "circle"))
+      if (!edited) return
+      auth.editProfile.profile = URL.createObjectURL(edited)
+      auth.editProfile.newProfile = edited
     },
     updateMyProfile: async () => {
       if (auth.editProfile.password1.length > 0 || auth.editProfile.password2.length > 0) {

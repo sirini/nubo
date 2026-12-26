@@ -389,6 +389,7 @@
           :width="activeImageWidth"
           :align="activeImageAlign"
           :alt="activeImageAlt"
+          :src="activeImageSrc"
         />
         <NuboEditorCodeBar
           v-else-if="profile === 'post' && isCodeBlockActive"
@@ -575,6 +576,7 @@ const openAiPolishFromSelection = () => {
 const activeImageWidth = ref<string | null>(null)
 const activeImageAlign = ref<string | null>(null)
 const activeImageAlt = ref("")
+const activeImageSrc = ref("")
 const activeCodeLanguage = ref("typescript")
 const activeCodeText = ref("")
 const canUndo = ref(false)
@@ -646,6 +648,7 @@ const syncEditorState = () => {
     activeImageWidth.value = typeof imgAttrs.width === "string" ? imgAttrs.width : null
     activeImageAlign.value = typeof imgAttrs.align === "string" ? imgAttrs.align : null
     activeImageAlt.value = typeof imgAttrs.alt === "string" ? imgAttrs.alt : ""
+    activeImageSrc.value = typeof imgAttrs.src === "string" ? imgAttrs.src : ""
   }
 
   if (isCodeBlockActive.value) {

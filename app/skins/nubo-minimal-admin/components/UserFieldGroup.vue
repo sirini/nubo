@@ -68,6 +68,7 @@ import InputField from "./InputField.vue"
 import InputSelect from "./InputSelect.vue"
 
 const values = useFormValues()
+const { editPhoto } = usePhotoEditor()
 const isModifying = computed(() => values.value.userUid > 1)
 const fileInputRef = ref<HTMLInputElement | null>(null)
 
@@ -86,11 +87,11 @@ const selectProfileImage = () => {
 }
 
 // 프로필 이미지 변경
-const changeProfileImage = (event: Event) => {
-  const target = event.target as HTMLInputElement
-  if (target.files && target.files[0]) {
-    values.value.profile = target.files[0]
-    values.value.oldProfile = URL.createObjectURL(target.files[0])
-  }
+const changeProfileImage = async (event: Event) => {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  const edited = file && (await editPhoto(file, "circle"))
+  if (!edited) return
+  values.value.profile = edited
+  values.value.oldProfile = URL.createObjectURL(edited)
 }
 </script>

@@ -27,6 +27,9 @@ export interface NuboWriteContext {
   cancelEditPost: () => void
   dropAttaches: (event: DragEvent) => void
   changeFileList: (event: Event) => void
+  // 올리기 전의 첨부 사진과 본문 사진을 편집 창에서 고친다.
+  editAttachment: (index: number) => Promise<void>
+  editSelectedImage: (index: number) => Promise<void>
   getPreviewThumbnail: (filename: string, file?: File) => string
   getUploadedThumbnail: (fileUid: number) => string
   openPopOver: (name: string) => void

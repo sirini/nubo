@@ -64,25 +64,7 @@
             @change="changeFileList"
           />
         </div>
-        <ul v-if="attaches.length" class="space-y-1.5">
-          <li
-            v-for="(file, index) in attaches"
-            :key="`${file.name}-${index}`"
-            class="flex items-center justify-between rounded-md border border-border/70 px-3 py-1.5 text-xs"
-          >
-            <span class="truncate">{{ file.name }}</span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              class="size-7 shrink-0"
-              :aria-label="t('board.removeAttachment')"
-              @click="removeFromList(index)"
-            >
-              <XIcon class="size-3.5" />
-            </Button>
-          </li>
-        </ul>
+        <PhotoAttachments />
         <ul v-if="mode === 'modify' && files.length" class="space-y-1.5">
           <li
             v-for="(file, index) in files"
@@ -165,6 +147,7 @@
 import { LoaderCircleIcon, Trash2Icon, XIcon } from "lucide-vue-next"
 import NuboTiptapEditor from "~/components/editor/NuboTiptapEditor.vue"
 import ItemPicker from "~/components/item/ItemPicker.vue"
+import PhotoAttachments from "~/components/photo/PhotoAttachments.vue"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { useNuboWriteContext } from "~/providers/contexts/write"
 
@@ -173,7 +156,6 @@ const { t } = useI18n()
 const { config, content, isLoadDraft, loadDraft } = useNuboEditorContext()
 const {
   addTag,
-  attaches,
   cancelEditPost,
   cancelNewPost,
   categories,
@@ -188,7 +170,6 @@ const {
   isWriting,
   modifyExistPost,
   removeAttachedFile,
-  removeFromList,
   removeTag,
   tag,
   tags,

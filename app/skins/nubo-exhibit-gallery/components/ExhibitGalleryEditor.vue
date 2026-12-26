@@ -61,27 +61,7 @@
         </div>
       </div>
 
-      <ul v-if="attaches.length" class="grid gap-2 sm:grid-cols-2">
-        <li
-          v-for="(file, index) in attaches"
-          :key="getPreviewThumbnail(file.name, file) || `${file.name}-${index}`"
-          class="flex items-center justify-between rounded-lg border border-border/70 bg-card px-3 py-2 text-xs"
-        >
-          <ExhibitGalleryPhotoPreview :name="file.name" :src="getPreviewThumbnail(file.name, file)">
-            <span class="block truncate font-medium">{{ file.name }}</span>
-          </ExhibitGalleryPhotoPreview>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            class="size-7 shrink-0"
-            :aria-label="t('board.removeSelectedFile')"
-            @click="removeFromList(index)"
-          >
-            <XIcon class="size-3.5" />
-          </Button>
-        </li>
-      </ul>
+      <PhotoAttachments />
 
       <div v-if="mode === 'modify' && files.length" class="space-y-3">
         <div>
@@ -203,6 +183,7 @@
 import { ImageUpIcon, LoaderCircleIcon, Trash2Icon, XIcon } from "lucide-vue-next"
 import NuboTiptapEditor from "~/components/editor/NuboTiptapEditor.vue"
 import ItemPicker from "~/components/item/ItemPicker.vue"
+import PhotoAttachments from "~/components/photo/PhotoAttachments.vue"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { useNuboWriteContext } from "~/providers/contexts/write"
 import ExhibitGalleryPhotoPreview from "./ExhibitGalleryPhotoPreview.vue"
@@ -212,7 +193,6 @@ const { t } = useI18n()
 const { config, content } = useNuboEditorContext()
 const {
   addTag,
-  attaches,
   cancelEditPost,
   cancelNewPost,
   categories,
@@ -220,7 +200,6 @@ const {
   changeFileList,
   confirmRemoveFile,
   files,
-  getPreviewThumbnail,
   getUploadedThumbnail,
   isAdmin,
   isConfirmDialog,
@@ -229,7 +208,6 @@ const {
   isWriting,
   modifyExistPost,
   removeAttachedFile,
-  removeFromList,
   removeTag,
   tag,
   tags,

@@ -46,6 +46,22 @@
 
     <div class="mx-1 h-4 w-px bg-border/80"></div>
 
+    <Button
+      v-if="canEditSource"
+      type="button"
+      size="sm"
+      variant="ghost"
+      class="h-7 cursor-pointer gap-1 px-2 text-xs"
+      :title="t('photo.title')"
+      :aria-label="t('photo.title')"
+      :disabled="isUploading"
+      @mousedown.prevent
+      @click="editImage"
+    >
+      <CropIcon class="size-3.5" />
+      <span class="hidden sm:inline">{{ t("photo.edit") }}</span>
+    </Button>
+
     <Popover v-model:open="altOpen">
       <PopoverTrigger as-child>
         <Button
@@ -109,18 +125,63 @@ import {
   AlignCenter as AlignCenterIcon,
   AlignLeft as AlignLeftIcon,
   AlignRight as AlignRightIcon,
+  Crop as CropIcon,
   Image as ImageIcon,
   Trash2 as Trash2Icon,
   Type as TypeIcon,
 } from "lucide-vue-next"
+import { toast } from "vue-sonner"
+import { useNuboEditorContext } from "~/providers/contexts/editor"
 
 const props = defineProps<{
   editor: Editor
   width: string | null
   align: string | null
   alt: string
+  src: string
 }>()
 const { t } = useI18n()
+const { editPhoto } = usePhotoEditor()
+const { isUploading, uploadContentImages } = useNuboEditorContext()
+
+// 다른 사이트의 사진은 브라우저가 내용을 읽지 못하게 막으므로 이 사이트에 올린 사진만 고친다.
+const canEditSource = computed(() => {
+  if (!props.src || /\.(gif|svg)$/i.test(props.src)) return false
+  try {
+    return new URL(props.src, window.location.origin).origin === window.location.origin
+  } catch {
+    return false
+  }
+})
+
+// 본문의 사진을 편집해 새로 올리고 그 자리의 주소만 바꾼다.
+const editImage = async () => {
+  const { src, editor } = props
+  const position = editor.state.selection.from
+  let file: File
+  try {
+    const response = await fetch(src)
+    if (!response.ok) throw new Error(String(response.status))
+    const blob = await response.blob()
+    file = new File([blob], src.split("/").pop() || "photo", { type: blob.type })
+  } catch {
+    toast(`⚠️ ${t("photo.openFailed")}`)
+    return
+  }
+  const edited = await editPhoto(file)
+  if (!edited || edited === file) return
+  const [uploaded] = await uploadContentImages([edited])
+  if (!uploaded || editor.isDestroyed) return
+  editor.commands.command(({ tr, state }) => {
+    let at = state.doc.nodeAt(position)?.attrs.src === src ? position : -1
+    state.doc.descendants((node, pos) => {
+      if (at < 0 && node.type.name === "image" && node.attrs.src === src) at = pos
+    })
+    if (at < 0) return false
+    tr.setNodeAttribute(at, "src", uploaded)
+    return true
+  })
+}
 
 const widthPresets = computed(() => [
   { label: "25%", value: "25%" },

@@ -6,6 +6,7 @@
     <LegalFooter v-if="!homeHasPolicyLinks" />
     <UserAchievementCelebration />
     <UserMemoDialog v-if="auth.isLoggedIn" />
+    <LazyPhotoEditor v-if="photoRequest" :key="photoRequest.id" />
   </div>
 </template>
 
@@ -27,6 +28,7 @@ const selectedSkin = getSkin(modules, () => settings.value.layout, "nubo-minimal
 
 const { addVisitHistory } = useHome()
 const auth = useAuthStore()
+const { photoRequest } = usePhotoEditor()
 const { loadKinds } = useItemKinds()
 
 await Promise.all([auth.isLoggedIn ? Promise.resolve() : auth.getInitUserInfo(), home.getInitMenus(), loadKinds()])

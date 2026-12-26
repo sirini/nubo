@@ -46,12 +46,22 @@
               </Button>
             </CardContent>
             <CardContent v-show="previewInsertImages.length > 0" class="grid grid-cols-3 p-3 gap-2">
-              <div v-for="(url, index) in previewInsertImages" :key="index">
+              <div v-for="(url, index) in previewInsertImages" :key="url" class="space-y-1.5">
                 <img
                   :src="url"
                   alt="Preview image"
-                  class="h-full w-full object-cover rounded-xl aspect-square"
+                  class="w-full object-cover rounded-xl aspect-square"
                 />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  class="h-7 w-full px-2 text-xs"
+                  :disabled="isUploading"
+                  @click="editSelectedImage(index)"
+                >
+                  <CropIcon class="size-3.5" />{{ t("photo.edit") }}
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -132,7 +142,7 @@
 </template>
 
 <script setup lang="ts">
-import { ImageOffIcon, Trash2Icon } from "lucide-vue-next"
+import { CropIcon, ImageOffIcon, Trash2Icon } from "lucide-vue-next"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { useNuboWriteContext } from "~/providers/contexts/write"
 
@@ -152,5 +162,5 @@ const {
   deleteInsertedImage,
 } = useNuboEditorContext()
 
-const { isLoggedIn, changeSelectedImages } = useNuboWriteContext()
+const { isLoggedIn, changeSelectedImages, editSelectedImage } = useNuboWriteContext()
 </script>

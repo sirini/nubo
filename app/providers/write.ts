@@ -57,6 +57,8 @@ export const useWriteProvider = (): NuboWriteContext => {
     changeFileList: (event: Event) => {
       edit.changeFileList(event)
     },
+    editAttachment: (index: number) => edit.editAttachment(index),
+    editSelectedImage: (index: number) => edit.editSelectedImage(index),
     getPreviewThumbnail: (filename: string, file?: File) => {
       const thumb = edit.previewEditorSelectedImages.find((preview) =>
         file ? preview.file === file : preview.file.name === filename,

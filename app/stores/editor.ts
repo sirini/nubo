@@ -31,6 +31,7 @@ export const useEditorStore = defineStore("editor", () => {
   const { t } = useI18n()
   const trade = useTradeStore()
   const { notifyAchievementCheck } = useAchievementInbox()
+  const { editPhoto } = usePhotoEditor()
   const nuxtConfig = useRuntimeConfig()
   const {
     getBoardConfig,
@@ -450,6 +451,42 @@ export const useEditorStore = defineStore("editor", () => {
     target.value = ""
   }
 
+  // 바꿔 넣을 파일까지 더해 첨부 제한을 넘는지 확인하기
+  const fitsSizeLimit = (list: File[], before: File, after: File) => {
+    const total = list.reduce((sum, file) => sum + (file === before ? after.size : file.size), 0)
+    if (total <= parseInt(nuxtConfig.public.fileSizeLimit)) return true
+    toast(`⚠️ ${t("photo.tooLarge")}`)
+    return false
+  }
+
+  // 아직 올리지 않은 첨부 사진을 편집하고 그 자리에 바꿔 넣기
+  const editAttachment = async (index: number) => {
+    const file = attaches.value[index]
+    if (!file) return
+    const edited = await editPhoto(file)
+    const at = attaches.value.indexOf(file)
+    if (!edited || edited === file || at < 0 || !fitsSizeLimit(attaches.value, file, edited)) return
+    attaches.value[at] = edited
+    const preview = previewEditorSelectedImages.value.find((item) => item.file === file)
+    if (preview) {
+      URL.revokeObjectURL(preview.url)
+      preview.file = edited
+      preview.url = URL.createObjectURL(edited)
+    }
+  }
+
+  // 본문에 넣으려고 고른 사진을 올리기 전에 편집하기
+  const editSelectedImage = async (index: number) => {
+    const file = images.value[index]
+    if (!file) return
+    const edited = await editPhoto(file)
+    const at = images.value.indexOf(file)
+    if (!edited || edited === file || at < 0 || !fitsSizeLimit(images.value, file, edited)) return
+    images.value[at] = edited
+    URL.revokeObjectURL(previewInsertImages.value[at] ?? "")
+    previewInsertImages.value[at] = URL.createObjectURL(edited)
+  }
+
   // 아직 업로드 안된 첨부파일 제거하기
   const removeFromList = (index: number) => {
     const [file] = attaches.value.splice(index, 1)
@@ -818,6 +855,8 @@ export const useEditorStore = defineStore("editor", () => {
     cancelDraftSave,
     deleteInsertedImage,
     dropAttaches,
+    editAttachment,
+    editSelectedImage,
     flushDraft,
     getThumb,
     insertImageToEditor,

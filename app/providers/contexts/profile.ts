@@ -31,7 +31,7 @@ export interface NuboProfileContext {
   reportReasons: ComputedRef<{ label: string; description: string }[]>
   userLatestComments: ComputedRef<BoardWriterLatestComment[]>
   userLatestPosts: ComputedRef<BoardWriterLatestPost[]>
-  changeProfileImage: (event: Event) => void
+  changeProfileImage: (event: Event) => Promise<void>
   changeUserBlock: () => Promise<void>
   closeReportForm: () => void
   openReportForm: (userUid: number) => void
