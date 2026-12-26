@@ -68,6 +68,10 @@ const knownErrors: [string, MessageKey][] = [
   ["the same item already exists", "apiError.itemExists"],
   ["items still use this kind", "apiError.kindInUse"],
   ["item not found", "apiError.itemMissing"],
+  ["item review not found", "apiError.itemReviewMissing"],
+  ["invalid item review", "apiError.itemReviewInvalid"],
+  ["too many item reviews", "apiError.itemReviewLimited"],
+  ["you have no permission to write an item review", "apiError.itemReviewDenied"],
   ["too many items", "apiError.tooManyItems"],
 ]
 

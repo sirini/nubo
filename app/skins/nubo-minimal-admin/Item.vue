@@ -38,6 +38,11 @@
           <Input id="kind-attributes" v-model="kindForm.attributes" :placeholder="t('adminItem.kindAttributesHint')" />
         </div>
         <p class="text-xs leading-5 text-muted-foreground sm:col-span-2">{{ t("adminItem.kindAttributesHelp") }}</p>
+        <div class="space-y-1.5 sm:col-span-2">
+          <Label for="kind-questions" class="text-xs">{{ t("adminItem.kindQuestionsLabel") }}</Label>
+          <Textarea id="kind-questions" v-model="kindForm.questions" rows="3" :placeholder="t('adminItem.kindQuestionsHint')" />
+          <p class="text-xs leading-5 text-muted-foreground">{{ t("adminItem.kindQuestionsHelp") }}</p>
+        </div>
         <div class="flex justify-end gap-2 sm:col-span-2">
           <Button v-if="kindForm.uid" type="button" variant="outline" @click="resetKind">{{ t("common.cancel") }}</Button>
           <Button type="submit" :disabled="busy || !kindForm.name.trim()">{{ kindForm.uid ? t("adminItem.update") : t("adminItem.add") }}</Button>
@@ -172,7 +177,7 @@ const page = ref(1)
 const total = ref(0)
 const items = ref<Item[]>([])
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / LIMIT)))
-const kindForm = reactive({ uid: 0, name: "", attributes: "" })
+const kindForm = reactive({ uid: 0, name: "", attributes: "", questions: "" })
 const ready = ref(false)
 const hasAnyItem = computed(() => kinds.value.some((kind) => kind.itemCount > 0))
 const emptyText = computed(() => {
@@ -228,13 +233,13 @@ const search = () => { page.value = 1; return load() }
 const move = (next: number) => { page.value = next; return load() }
 
 const editKind = (kind: ItemKind) => {
-  Object.assign(kindForm, { uid: kind.uid, name: recoverChars(kind.name), attributes: kind.attributes.map(recoverChars).join(", ") })
+  Object.assign(kindForm, { uid: kind.uid, name: recoverChars(kind.name), attributes: kind.attributes.map(recoverChars).join(", "), questions: formatQuestions(kind.questions ?? []) })
   document.getElementById("kind-attributes")?.focus()
 }
-const resetKind = () => Object.assign(kindForm, { uid: 0, name: "", attributes: "" })
+const resetKind = () => Object.assign(kindForm, { uid: 0, name: "", attributes: "", questions: "" })
 const submitKind = async () => {
   const attributes = [...new Set(kindForm.attributes.split(",").map((name) => name.trim()).filter(Boolean))]
-  if (!(await run(() => api.saveKind({ uid: kindForm.uid, name: kindForm.name.trim(), attributes }), t("adminItem.saved")))) return
+  if (!(await run(() => api.saveKind({ uid: kindForm.uid, name: kindForm.name.trim(), attributes, questions: parseQuestions(kindForm.questions) }), t("adminItem.saved")))) return
   resetKind()
   await loadKinds(true)
 }

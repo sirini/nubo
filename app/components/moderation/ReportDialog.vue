@@ -66,6 +66,7 @@ const titleKey = computed<MessageKey>(() => {
   if (props.targetType === REPORT_TARGET.COMMENT) return "report.titleComment"
   if (props.targetType === REPORT_TARGET.CHAT) return "report.titleChat"
   if (props.targetType === REPORT_TARGET.STICKER) return "report.titleSticker"
+  if (props.targetType === REPORT_TARGET.ITEM_REVIEW) return "report.titleItemReview"
   return "report.titlePost"
 })
 const reason = ref<ReportReason | null>(null)

@@ -12,6 +12,8 @@
 
     <UserAchievementShelf :badges="profileUser.badges ?? []" />
 
+    <ItemShelf v-if="profileUser.uid > 0" :key="profileUser.uid" :user="profileUser" />
+
     <TradeReputationCard :user-uid="profileUser.uid" />
 
     <Tabs v-model="selectedTab" class="space-y-6">
@@ -41,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemShelf from "~/components/item/ItemShelf.vue"
 import TradeReputationCard from "~/components/trade/TradeReputationCard.vue"
 import { useNuboProfileContext } from "~/providers/contexts/profile"
 import AdvanceProfileActivity from "./components/AdvanceProfileActivity.vue"

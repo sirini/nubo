@@ -6,6 +6,10 @@ import type {
   ItemListResult,
   ItemPostList,
   ItemRequestParam,
+  ItemReview,
+  ItemReviewInput,
+  ItemReviewListParam,
+  ItemReviewListResult,
   ItemSaveParam,
   ItemSection,
   ItemViewResult,
@@ -23,6 +27,16 @@ export const useItem = () => {
     loadItem: (slug: string) => reqGet<Resp<ItemViewResult>>("/item/view", { slug }),
     loadItemPosts: (itemUid: number, section: ItemSection, sinceUid = 0, bunch = 12) =>
       reqGet<Resp<ItemPostList>>("/item/posts", { itemUid, section, sinceUid, bunch }),
+    loadReviews: (param: ItemReviewListParam) =>
+      reqGet<Resp<ItemReviewListResult>>("/item/reviews", param),
+    loadOwnReview: (itemUid: number) => reqGet<Resp<ItemReview | null>>("/item/review", { itemUid }),
+    saveReview: (itemUid: number, review: ItemReviewInput) =>
+      $fetch<Resp<ItemReview>>("/item/review", {
+        baseURL: config.public.apiBase,
+        method: "PUT",
+        body: { itemUid, ...review },
+      }),
+    removeReview: (uid: number) => remove("/item/review", uid),
     requestItem: (param: ItemRequestParam) => reqPost<Resp<Item>>("/item/request", param),
 
     // 관리 화면

@@ -36,6 +36,7 @@ describe("content display utilities", () => {
 
     expect(stripTags(content)).toBe("안녕하세요 &amp; 반갑습니다")
     expect(recoverChars("&lt;NUBO&gt; &amp; community")).toBe("<NUBO> & community")
+    expect(recoverChars("&quot;it&#x27;s&quot; &#34;it&#39;s&#34;")).toBe("\"it's\" \"it's\"")
     expect(getReadingTime(content, 10)).toBe(2)
     expect(getReadingTime("", 10)).toBe(1)
   })

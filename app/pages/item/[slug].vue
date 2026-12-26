@@ -45,6 +45,8 @@
         </section>
       </div>
 
+      <ItemReviews :key="result.item.uid" class="mt-10" :item="result.item" />
+
       <section v-if="result.photos?.length" class="mt-10">
         <h2 class="nubo-section-title mb-3">{{ t("item.photos") }}</h2>
         <ul class="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -68,6 +70,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, ExternalLinkIcon } from "lucide-vue-next"
 import ItemPosts from "~/components/item/ItemPosts.vue"
+import ItemReviews from "~/components/item/ItemReviews.vue"
 import ItemThumb from "~/components/item/ItemThumb.vue"
 import type { Resp } from "~/types/common"
 import type { ItemSection, ItemViewResult } from "~/types/item"

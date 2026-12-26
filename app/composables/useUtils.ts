@@ -52,7 +52,12 @@ export const stripTags = (html: string) => {
 
 // HTML 특수문자들을 일반 문자로 변환해주기 (&amp;lt; --> <)
 export const recoverChars = (text: string) => {
-  return text.replaceAll("&amp;", "&").replaceAll("&lt;", "<").replaceAll("&gt;", ">")
+  return text
+    .replaceAll("&amp;", "&")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replace(/&quot;|&#34;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
 }
 
 // SSR 요청에서 실패 응답을 감안한 값 리턴
