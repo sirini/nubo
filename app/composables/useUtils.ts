@@ -66,6 +66,7 @@ export const stripTags = (html: string) => {
 
 // HTML 특수문자들을 일반 문자로 변환해주기 (&amp;lt; --> <)
 export const recoverChars = (text: string) => {
+  if (!text.includes("&")) return text
   return text
     .replaceAll("&amp;", "&")
     .replaceAll("&lt;", "<")

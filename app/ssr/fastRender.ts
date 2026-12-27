@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogTrigger } from "~/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "~/components/ui/dropdown-menu"
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover"
 import { Sheet, SheetContent, SheetTrigger } from "~/components/ui/sheet"
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip"
 import { cn } from "~/composables/useUtils"
 
@@ -206,7 +207,30 @@ const avatarFallback = (ui: boolean): FastRender => (push, props, slots, parent,
 // 그 값이 없으므로, 다룰 수 없는 쓰임은 비워 두고 브라우저가 채우게 한다.
 const avatarParts = new Set<unknown>([AvatarImage, AvatarFallback, RekaAvatarImage, RekaAvatarFallback])
 
+const CLASS_PROP = new Set(["class"])
+// 태그 하나와 슬롯 하나로 된 표의 부품. 목록 화면은 칸이 글 수의 다섯 배다.
+const tableClasses = new Map<string, string>()
+const tablePart = (tag: string, name: string, base: string): FastRender => (push, props, slots, parent, scopes) => {
+  const extra = props.class
+  let value: string | undefined
+  if (extra === undefined || typeof extra === "string") {
+    const key = `${name}|${extra ?? ""}`
+    value = tableClasses.get(key)
+    if (value === undefined) {
+      if (tableClasses.size >= 1000) tableClasses.clear()
+      tableClasses.set(key, (value = cn(base, extra)))
+    }
+  } else value = cn(base, extra as string)
+  return renderPrimitive(push, tag, false, withAttrs({ "data-slot": name, class: value }, props, CLASS_PROP, scopes), slots, parent, 1)
+}
+const CELL = "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]"
+
 const fast = new Map<unknown, FastRender>([
+  [TableHeader, tablePart("thead", "table-header", "[&_tr]:border-b")],
+  [TableBody, tablePart("tbody", "table-body", "[&_tr:last-child]:border-0")],
+  [TableRow, tablePart("tr", "table-row", "hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors")],
+  [TableHead, tablePart("th", "table-head", `text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap ${CELL}`)],
+  [TableCell, tablePart("td", "table-cell", `p-2 align-middle whitespace-nowrap ${CELL}`)],
   [Primitive, primitive],
   [Button, button],
   [TooltipProvider, provider],

@@ -5,6 +5,7 @@ import { createTextVNode, h, withCtx, type Component, type VNode } from "vue"
 import { renderToString } from "vue/server-renderer"
 import { Avatar, AvatarFallback, AvatarImage } from "../../app/components/ui/avatar"
 import { Button } from "../../app/components/ui/button"
+import * as table from "../../app/components/ui/table"
 import { renderFast } from "../../app/ssr/fastRender"
 
 const slot = (...nodes: VNode[]) => ({ default: withCtx(() => nodes), _: 1 }) as never
@@ -34,6 +35,13 @@ describe("fast server rendering", () => {
   it.each(buttons)("writes the same button as Vue: %s", async (_, props) => {
     const make = () => h(Button as Component, props, text("누르기 <b>"))
     expect(sorted((await fast(make()))!)).toBe(sorted(await renderToString(make())))
+  })
+
+  it.each(["TableHeader", "TableBody", "TableRow", "TableHead", "TableCell"] as const)("writes the same %s as Vue", async (name) => {
+    for (const props of [{}, { class: "hidden p-4 text-center", colspan: 3, id: "a\"b" }, { class: ["w-4", { hidden: true }] }]) {
+      const make = () => h(table[name] as Component, props, text("칸 <b>"))
+      expect(sorted((await fast(make()))!)).toBe(sorted(await renderToString(make())))
+    }
   })
 
   it("writes the same avatar as Vue", async () => {
