@@ -432,7 +432,7 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
   사유가 필요하다. 내리면 파일을 지우고 쓴 포인트를 돌려준다. 신고의 `targetType` 4가 이모티콘 묶음, 5가 아이템 후기다.
 - **다시 알림**: `PUT /board/reminder` `{postUid, remindAt}`은 밀리초 시각에 알림을 보낸다. 0이면 지운다. 1년 안, 50개까지다.
   `GET /board/reminder/list`는 `[{postUid, boardId, title, remindAt}]`이다.
-- **검색 노출**: `GET /home/sitemap`은 로그인 없이 본문까지 볼 수 있는 게시판·글·아이템을 `{boards, posts, items}`로 준다(글은 최근 2만 개, 1분에 30번). v2.1.1 다음 버전부터 게시판의 `name`·`info`, 글의 `title`, 아이템의 `name`이 추가된다. 웹은 이것으로 `/sitemap.xml`과 `/llms.txt`를 만든다. RSS의 글 주소는 `/board/<id>/<uid>`다.
+- **검색 노출**: `GET /home/sitemap`은 로그인 없이 본문까지 볼 수 있는 게시판·글·아이템을 `{boards, posts, items}`로 준다(글은 최근 2만 개, 1분에 30번). v2.2.0부터 게시판의 `name`·`info`, 글의 `title`, 아이템의 `name`이 추가된다. 웹은 이것으로 `/sitemap.xml`과 `/llms.txt`를 만든다. RSS의 글 주소는 `/board/<id>/<uid>`다.
 - **지난 글 다시 소개**: `PUT /board/spotlight` `{postUid, on}`은 글을 이틀 동안 `GET /home/spotlight`(최대 4개, 홈 최근글과 같은 형식)에 올린다.
   운영자는 모든 일반 글을, `spotlightMinLevel` 이상 회원은 올린 지 3일이 지난 다른 회원의 글을 하루에 하나 올릴 수 있다. 같은 글은 30일에 한 번이다.
   `GET /board/followup?postUid=`는 `{remindAt, spotlightEnds, canSpotlight, canManage}`를 준다.
@@ -444,7 +444,7 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - **아이템 등록**: `POST /item/request`는 회원에게는 승인 대기, UID 1에게는 바로 공개로 처리한다. 검색어는 이름, 브랜드, 종류 이름에서 찾는다.
 - **아이템**: 글쓰기와 수정의 `itemUids`(쉼표로 구분)로 글을 연결한다. 빈 값은 연결을 모두 지우고, 필드가 없으면 그대로 둔다. 글 보기에는
   `items`가 추가된다. `GET /item/view?slug=`의 `redirect`가 있으면 합쳐진 아이템이므로 그 주소로 이동한다.
-- **아이템 후기** (v2.1.1 다음 버전): 한 회원이 한 아이템에 하나만 남긴다. `PUT /item/review` `{itemUid, status, satisfaction, bought, detail,
+- **아이템 후기** (v2.2.0): 한 회원이 한 아이템에 하나만 남긴다. `PUT /item/review` `{itemUid, status, satisfaction, bought, detail,
   reason, good, bad, answers}`는 있으면 고친다. `status`는 0 쓰는 중, 1 예전에 씀이고 `satisfaction`은 1~5(0은 고르지 않음), `bought`는
   `2026-03`이나 `2026` 또는 빈 값이다. `detail`은 100자, `reason`·`good`·`bad`는 500자까지다. 글쓰기 제한, 금지어, 신규 회원 링크 수,
   제휴 링크 규칙을 적용한다. `answers`는 `[{name, options}]`이며 종류의 `questions`에 없는 질문과 답은 버린다.
