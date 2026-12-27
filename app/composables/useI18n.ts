@@ -11,7 +11,18 @@ import {
 
 export const LOCALE_COOKIE_KEY = "nubo-locale"
 
+// 서버에서는 요청 하나의 언어가 하나뿐이므로 부품마다 쿠키를 다시 읽지 않고 같은 것을 쓴다.
+const perRequest = new WeakMap<object, ReturnType<typeof createI18n>>()
+
 export const useI18n = () => {
+  if (import.meta.client) return createI18n()
+  const nuxtApp = useNuxtApp()
+  let i18n = perRequest.get(nuxtApp)
+  if (!i18n) perRequest.set(nuxtApp, (i18n = createI18n()))
+  return i18n
+}
+
+const createI18n = () => {
   const config = useRuntimeConfig()
   const defaultLocale = matchSupportedLocale(String(config.public.defaultLocale || "")) ?? DEFAULT_LOCALE
 

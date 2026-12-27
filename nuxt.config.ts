@@ -56,6 +56,35 @@ function renderComponentWithVue(vnode, parentComponent = null, slotScopeId) {`,
     ],
   },
   {
+    // 컴포넌트의 속성과 옵션을 해석한 결과를 앱마다, 곧 요청마다 버린다. 컴포넌트가 같으면 결과도 같으므로 함께 쓴다.
+    // 전역 mixin을 넣은 앱은 결과가 달라질 수 있어 따로 둔다.
+    // data나 methods 같은 옵션이 하나도 없는 컴포넌트는 옵션을 적용하는 단계도 건너뛴다.
+    name: "Vue",
+    file: /@vue\/runtime-core\/dist\/runtime-core\.esm-bundler\.js/,
+    steps: [
+      ["    optionsCache: /* @__PURE__ */ new WeakMap(),", "    optionsCache: (globalThis.__nuboVueCaches ??= [new WeakMap(), new WeakMap(), new WeakMap()])[0],"],
+      ["    propsCache: /* @__PURE__ */ new WeakMap(),", "    propsCache: globalThis.__nuboVueCaches[1],"],
+      ["    emitsCache: /* @__PURE__ */ new WeakMap()", "    emitsCache: globalThis.__nuboVueCaches[2]"],
+      [
+        "context.mixins.push(mixin);",
+        "context.mixins.push(mixin); context.optionsCache = new WeakMap(); context.propsCache = new WeakMap(); context.emitsCache = new WeakMap();",
+      ],
+      [
+        "function finishComponentSetup(instance, isSSR, skipOptions) {",
+        `const nuboPlainKeys = new Set(["name", "__name", "__file", "__scopeId", "__ssrInlineRender", "__asyncLoader", "__asyncHydrate", "__asyncResolved", "props", "emits", "slots", "inheritAttrs", "setup", "render", "ssrRender"]);
+const nuboOptions = new WeakMap();
+function nuboHasOptions({ type, appContext }) {
+  if (appContext.mixins.length) return true;
+  let found = nuboOptions.get(type);
+  if (found === undefined) nuboOptions.set(type, (found = Object.keys(type).some((key) => !nuboPlainKeys.has(key))));
+  return found;
+}
+function finishComponentSetup(instance, isSSR, skipOptions) {`,
+      ],
+      ["if (__VUE_OPTIONS_API__ && true) {", "if (__VUE_OPTIONS_API__ && nuboHasOptions(instance)) {"],
+    ],
+  },
+  {
     // 저장소의 값을 반응형 프록시에 한 번, 원본에 한 번 넣는다. 서버는 화면을 다시 그리지 않으므로 원본에만 넣는다.
     name: "Pinia",
     file: /\/pinia\/dist\/pinia\.m?js/,

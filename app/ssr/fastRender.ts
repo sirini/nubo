@@ -1,5 +1,5 @@
 import { AvatarFallback as RekaAvatarFallback, AvatarImage as RekaAvatarImage, AvatarRoot, Primitive } from "reka-ui"
-import { Comment, Fragment, cloneVNode, isVNode, mergeProps, type ComponentInternalInstance, type VNode } from "vue"
+import { Comment, Fragment, isVNode, mergeProps, type ComponentInternalInstance, type VNode } from "vue"
 import { ssrRenderAttrs, ssrRenderSlot, ssrRenderVNode } from "vue/server-renderer"
 import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from "~/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar"
@@ -17,7 +17,7 @@ import { cn } from "~/composables/useUtils"
  * 글 하나를 그릴 때 부품이 200개쯤 만들어지는데 대부분은 버튼, 아이콘, 닫힌 팝업의 껍데기다.
  * 결과는 Vue가 그린 것과 같아야 한다. 하이드레이션은 원래 부품으로 하므로 주석 노드까지 맞춘다.
  * 여기서 다루지 못하는 쓰임은 undefined를 돌려주고 Vue가 평소처럼 그린다.
- * nuxt.config.ts의 fastRenderPlugin이 Vue 서버 렌더러에서 이 함수를 부르게 한다.
+ * nuxt.config.ts의 serverPatches가 Vue 서버 렌더러에서 이 함수를 부르게 한다.
  */
 type Parent = ComponentInternalInstance | null
 type Buffer = unknown[] & { hasAsync?: boolean }
@@ -89,12 +89,11 @@ const renderPrimitive = (push: Push, as: unknown, asChild: boolean, attrs: Props
     const index = nodes.findIndex((node) => node.type !== Comment)
     const child = nodes[index]
     if (!child || nodes.length > 1) return false
-    const props = child.props ? mergeProps(attrs, child.props) : attrs
-    if (props !== attrs) delete props.ref
+    const props = child.props ? mergeProps(attrs, child.props) : { ...attrs }
+    if (child.props) delete props.ref
     if (isTrue(props.disabled)) return false
-    const cloned = cloneVNode({ ...child, props: {} } as VNode, props)
-    if (cloned.props?.disabled === false && typeof cloned.type === "string") cloned.props.disabled = undefined
-    ssrRenderVNode(push as never, cloned, parent as never)
+    if (props.disabled === false && typeof child.type === "string") props.disabled = undefined
+    ssrRenderVNode(push as never, { ...child, props } as never, parent as never)
     return true
   }
   if (typeof as !== "string" || !PLAIN_TAG.test(as) || UNSAFE_TAG.test(as)) return false

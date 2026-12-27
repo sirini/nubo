@@ -286,6 +286,7 @@ type UserBadge = {
 
 - type 5~17은 2026-12-25에 추가했다. type 11, 12, 14~17은 내 활동의 결과라 보낸 사람이 본인이며, 14와 17은 `postUid`가 0이다. 모르는 type을 받은 앱은 일반 알림으로 표시해야 한다.
 - 자기 행동과 `(deleted)` 댓글에 단 답글은 알리지 않는다. 글 작성자가 답글을 받은 사람이면 type 3만 보낸다.
+- `GET /auth/load?notifications=<개수>`는 내 정보에 최근 알림(`/home/noti/load`의 결과와 같은 모양)을 `notifications`로 함께 준다.
 - `GET /home/noti/load` 항목의 `id`와 `boardType`으로 글이 있는 게시판을 구분한다.
 - 푸시 데이터는 모두 문자열이며 `type`, `postUid`, `fromUserUid`, `boardId`다. `boardId`는 GOAPI `448f201`부터
   들어가고 메시지에서는 빈 문자열이다. 이전 서버도 있으므로 앱은 값이 없을 때를 처리한다.

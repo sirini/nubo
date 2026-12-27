@@ -61,6 +61,7 @@ describe("화면을 그릴 때의 직접 조회", () => {
       if (req.url?.startsWith("/goapi/home/content-version")) return res.end(JSON.stringify({ boot: "x", seq, reset: true }))
       seen.push({ url: req.url || "", auth: req.headers.authorization })
       res.statusCode = status
+      if (req.url?.includes("/auth/load")) return res.end(JSON.stringify({ success: true, result: { uid: 2, notifications: [{ uid: 9 }] } }))
       const withComments = req.url?.includes("comments=20")
       res.end(JSON.stringify({ success: true, result: withComments ? { post: 3, comments: { boardUid: 1, comments: ["첫 댓글"] } } : [{ name: "메뉴" }] }))
     })
@@ -102,6 +103,13 @@ describe("화면을 그릴 때의 직접 조회", () => {
     expect(seen).toHaveLength(3)
     await list({})
     expect(seen).toHaveLength(4)
+  })
+
+  it("내 정보와 함께 받은 알림은 화면 자료에 섞이지 않고 알림 조회에만 쓴다", async () => {
+    const read = fetcher(`${AUTH_KEY}=one`)
+    expect(await read("/auth/load", { baseURL: "/api" })).toEqual({ success: true, result: { uid: 2 } })
+    expect(await read("/home/noti/load", { baseURL: "/api", query: { limit: 10 } })).toMatchObject({ success: true, result: [{ uid: 9 }] })
+    expect(seen.map(({ url }) => url)).toEqual(["/goapi/auth/load?notifications=10"])
   })
 
   it("오류, 조회 수, 쓰기, 모르는 주소는 원래 경로에 맡긴다", async () => {

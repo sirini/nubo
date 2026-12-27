@@ -1,6 +1,5 @@
 import type { AdminSkinInfo, AdminSkinType } from "~/types/admin"
 import type { Resp } from "~/types/common"
-import type { Component } from "vue"
 import { checkSkinManifest, type SkinManifest } from "~/utils/skinManifest"
 
 const defaults: Record<AdminSkinType, string> = {
@@ -25,9 +24,12 @@ const builtInBoardSkin = (entry: string) => {
   return "nubo-minimal-board"
 }
 
+const componentPaths = new Map(
+  Object.keys(components).map((path) => [path.slice(path.lastIndexOf("/skins/")), path]),
+)
+
 export const resolveSkinComponentPath = (skinKey: string, entry: string, fallbackEntry = entry) => {
-  const find = (key: string, filename: string) =>
-    Object.keys(components).find((path) => path.endsWith(`/skins/${key}/${filename}.vue`))
+  const find = (key: string, filename: string) => componentPaths.get(`/skins/${key}/${filename}.vue`)
   const builtIn = builtInBoardSkin(entry)
 
   // 1. 선택한 스킨의 종류별 엔트리를 가장 먼저 존중한다.
@@ -47,7 +49,7 @@ export const resolveSkinComponentPath = (skinKey: string, entry: string, fallbac
 export const resolveSkinComponent = (skinKey: string, entry: string, fallbackEntry = entry) => {
   const path = resolveSkinComponentPath(skinKey, entry, fallbackEntry)
   const loader = path ? components[path] : undefined
-  return loader ? defineAsyncComponent(loader as () => Promise<{ default: Component }>) : null
+  return path && loader ? asyncSkinComponent(path, loader) : null
 }
 
 const entryByType: Record<AdminSkinType, string[]> = {

@@ -1,3 +1,4 @@
+import type { Component } from "vue"
 import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 
@@ -93,20 +94,28 @@ export const getPreviewImage = (path: string): string => {
 }
 
 // 주어진 스킨 경로에서 스킨 폴더명들을 맵 형태로 반환
+// 한 번 받은 스킨은 다시 받는 과정 없이 바로 그린다.
+const skinComponents = new Map<string, Component>()
+export const asyncSkinComponent = (path: string, loader: () => Promise<unknown>) => {
+  let component = skinComponents.get(path)
+  if (!component) {
+    component = defineAsyncComponent(loader as () => Promise<{ default: Component }>)
+    skinComponents.set(path, component)
+  }
+  return component
+}
+
 export const getSkin = (
   modules: Record<string, () => Promise<unknown>>,
   selSkinName: MaybeRefOrGetter<string>,
   defSkinName: string,
 ) => {
-  const skinMap = Object.fromEntries(
-    Object.entries(modules).map(([path, loader]) => {
-      const name = path.split("/").slice(-2)[0]
-      return [name, loader]
-    }),
-  )
+  const paths = Object.keys(modules)
+  const find = (name: string) => paths.find((path) => path.split("/").at(-2) === name)
 
   return computed(() => {
-    const loader = skinMap[toValue(selSkinName)] ?? skinMap[defSkinName]
-    return loader ? defineAsyncComponent(loader) : null
+    const path = find(toValue(selSkinName)) ?? find(defSkinName)
+    const loader = path ? modules[path] : undefined
+    return path && loader ? asyncSkinComponent(path, loader) : null
   })
 }

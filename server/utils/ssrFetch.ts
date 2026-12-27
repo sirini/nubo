@@ -1,4 +1,5 @@
 import { parseCookies, type H3Event } from "h3"
+import { markRaw } from "vue"
 import { AUTH_KEY, CODE, REFRESH_KEY } from "~/types/common"
 import { contentChanges } from "./contentVersion"
 import { getJson } from "./goapi"
@@ -39,16 +40,36 @@ const loadShared = async (path: string, apiBase: string) => {
   return data
 }
 
-// 글 보기 화면은 글을 읽은 직후 첫 댓글들을 읽는다. 글과 함께 받아 두었다가 돌려준다. 댓글 스토어의 limit와 같아야 한다.
-const FIRST_COMMENTS = 20
-type FirstComments = { boardUid: number; comments: unknown[] }
+// 화면 하나가 곧이어 읽을 자료는 앞의 요청에 얹어 함께 받아 두었다가, 정확히 같은 조회가 오면 한 번 돌려준다.
+// 글 보기 다음의 첫 댓글들(댓글 스토어의 limit), 내 정보 다음의 알림(레이아웃의 알림 개수). 개수가 다르면 따로 읽을 뿐이다.
+const FIRST_COMMENTS = "20"
+const FIRST_NOTIFICATIONS = "10"
+type Ahead = Map<string, unknown>
 
-const takeFirstComments = (event: H3Event, query: URLSearchParams) => {
-  const saved = event.context.firstComments as { postUid: string; result: FirstComments } | undefined
-  if (saved?.postUid !== query.get("postUid") || String(saved?.result.boardUid) !== query.get("boardUid")) return
-  if (query.get("page") !== "1" || query.get("limit") !== String(FIRST_COMMENTS)) return
-  event.context.firstComments = undefined
-  return { success: true, error: "", code: 0, result: saved.result }
+const aheadKey = (path: string, query: URLSearchParams) =>
+  path === "/comment/list"
+    ? `comments ${["boardUid", "postUid", "page", "limit"].map((name) => query.get(name)).join(" ")}`
+    : path === "/home/noti/load" ? `notifications ${query.get("limit")}` : ""
+
+const takeAhead = (event: H3Event, key: string) => {
+  const ahead = event.context.ssrAhead as Ahead | undefined
+  if (!key || !ahead?.has(key)) return
+  const result = ahead.get(key)
+  ahead.delete(key)
+  return { success: true, error: "", code: 0, result }
+}
+
+const keepAhead = (event: H3Event, key: string, result: unknown) => {
+  const ahead = (event.context.ssrAhead ??= new Map()) as Ahead
+  ahead.set(key, result)
+}
+
+// 서버는 화면을 한 번만 그리므로 조회 결과의 값 하나하나를 반응형으로 감쌀 필요가 없다. 브라우저에는 이 표시가 가지 않는다.
+const plain = <T>(value: T): T => {
+  if (value === null || typeof value !== "object") return value
+  markRaw(value)
+  for (const item of Object.values(value)) if (item !== null && typeof item === "object") plain(item)
+  return value
 }
 
 /** 바로 읽을 수 없는 요청이면 undefined를 돌려준다. */
@@ -65,14 +86,13 @@ const direct = async (event: H3Event, path: string, options: Options, apiBase: s
     // 조회 수를 올리는 요청은 브라우저가 따로 보낸다.
     if (query.get("needUpdateHit") === "true") return
     query.set("needUpdateHit", "0")
-    query.set("comments", String(FIRST_COMMENTS))
+    query.set("comments", FIRST_COMMENTS)
   } else if (!DIRECT.test(path)) {
     return
   }
-  if (path === "/comment/list") {
-    const saved = takeFirstComments(event, query)
-    if (saved) return saved
-  }
+  if (path === "/auth/load") query.set("notifications", FIRST_NOTIFICATIONS)
+  const saved = takeAhead(event, aheadKey(path, query))
+  if (saved) return saved
   const token = cookies[AUTH_KEY]
   const peer = trustedRequestPeer(event)
   const { status, body } = await getJson(`${apiBase}${path}?${query}`, {
@@ -84,7 +104,12 @@ const direct = async (event: H3Event, path: string, options: Options, apiBase: s
   const data = JSON.parse(body)
   if (path === "/board/view" && data.result?.comments) {
     const { comments, ...result } = data.result
-    event.context.firstComments = { postUid: query.get("postUid"), result: comments }
+    keepAhead(event, `comments ${comments.boardUid} ${query.get("postUid")} 1 ${FIRST_COMMENTS}`, comments)
+    data.result = result
+  }
+  if (path === "/auth/load" && data.result?.notifications) {
+    const { notifications, ...result } = data.result
+    keepAhead(event, `notifications ${FIRST_NOTIFICATIONS}`, notifications)
     data.result = result
   }
   return data
@@ -97,7 +122,7 @@ export const directFetch = (event: H3Event, localBase: string, apiBase: string) 
       !options.onRequest && !options.onResponse && (options.method ?? "GET").toUpperCase() === "GET"
     if (simple) {
       const data = await direct(event, request, options, apiBase).catch(() => undefined)
-      if (data !== undefined) return data
+      if (data !== undefined) return plain(data)
     }
     return original(request, options)
   }
