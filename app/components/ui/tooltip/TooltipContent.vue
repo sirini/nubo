@@ -26,10 +26,12 @@ const emits = defineEmits<TooltipContentEmits>()
 
 const delegatedProps = reactiveOmit(props, "class")
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
+
+const ready = usePopupReady()
 </script>
 
 <template>
-  <TooltipPortal>
+  <TooltipPortal v-if="ready">
     <TooltipContent
       data-slot="tooltip-content"
       v-bind="{ ...forwarded, ...$attrs }"

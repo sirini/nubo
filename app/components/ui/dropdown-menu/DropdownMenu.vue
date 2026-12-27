@@ -6,14 +6,18 @@ const props = defineProps<DropdownMenuRootProps>()
 const emits = defineEmits<DropdownMenuRootEmits>()
 
 const forwarded = useForwardPropsEmits(props, emits)
+
+const ready = usePopupReady()
 </script>
 
 <template>
   <DropdownMenuRoot
+    v-if="ready"
     v-slot="slotProps"
     data-slot="dropdown-menu"
     v-bind="forwarded"
   >
     <slot v-bind="slotProps" ></slot>
   </DropdownMenuRoot>
+  <slot v-else :open="false" :close="() => {}"></slot>
 </template>

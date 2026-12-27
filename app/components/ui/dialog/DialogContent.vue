@@ -13,10 +13,12 @@ const emits = defineEmits<DialogContentEmits>()
 const delegatedProps = reactiveOmit(props, "class")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
+
+const ready = usePopupReady()
 </script>
 
 <template>
-  <DialogPortal>
+  <DialogPortal v-if="ready">
     <DialogOverlay />
     <DialogContent
       data-slot="dialog-content"

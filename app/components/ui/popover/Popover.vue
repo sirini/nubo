@@ -6,13 +6,17 @@ const props = defineProps<PopoverRootProps>()
 const emits = defineEmits<PopoverRootEmits>()
 
 const forwarded = useForwardPropsEmits(props, emits)
+
+const ready = usePopupReady()
 </script>
 
 <template>
   <PopoverRoot
+    v-if="ready"
     data-slot="popover"
     v-bind="forwarded"
   >
     <slot></slot>
   </PopoverRoot>
+  <slot v-else></slot>
 </template>

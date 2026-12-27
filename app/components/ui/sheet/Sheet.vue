@@ -5,13 +5,17 @@ const props = defineProps<DialogRootProps>()
 const emits = defineEmits<DialogRootEmits>()
 
 const forwarded = useForwardPropsEmits(props, emits)
+
+const ready = usePopupReady()
 </script>
 
 <template>
   <DialogRoot
+    v-if="ready"
     data-slot="sheet"
     v-bind="forwarded"
   >
     <slot ></slot>
   </DialogRoot>
+  <slot v-else></slot>
 </template>

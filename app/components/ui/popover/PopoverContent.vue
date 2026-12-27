@@ -21,10 +21,12 @@ const emits = defineEmits<PopoverContentEmits>()
 const delegatedProps = reactiveOmit(props, "class")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
+
+const ready = usePopupReady()
 </script>
 
 <template>
-  <PopoverPortal>
+  <PopoverPortal v-if="ready">
     <PopoverContent
       data-slot="popover-content"
       v-bind="{ ...forwarded, ...$attrs }"

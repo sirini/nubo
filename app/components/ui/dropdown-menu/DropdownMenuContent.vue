@@ -24,10 +24,12 @@ const emits = defineEmits<DropdownMenuContentEmits>()
 const delegatedProps = reactiveOmit(props, "class")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
+
+const ready = usePopupReady()
 </script>
 
 <template>
-  <DropdownMenuPortal>
+  <DropdownMenuPortal v-if="ready">
     <DropdownMenuContent
       data-slot="dropdown-menu-content"
       v-bind="{ ...$attrs, ...forwarded }"

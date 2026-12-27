@@ -5,13 +5,17 @@ const props = defineProps<TooltipRootProps>()
 const emits = defineEmits<TooltipRootEmits>()
 
 const forwarded = useForwardPropsEmits(props, emits)
+
+const ready = usePopupReady()
 </script>
 
 <template>
   <TooltipRoot
+    v-if="ready"
     data-slot="tooltip"
     v-bind="forwarded"
   >
     <slot ></slot>
   </TooltipRoot>
+  <slot v-else></slot>
 </template>

@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import type { AlertDialogTriggerProps } from "reka-ui"
-import { AlertDialogTrigger } from "reka-ui"
+import { AlertDialogTrigger, Primitive } from "reka-ui"
 
 const props = defineProps<AlertDialogTriggerProps>()
+
+const ready = usePopupReady()
 </script>
 
 <template>
-  <AlertDialogTrigger data-slot="alert-dialog-trigger" v-bind="props">
+  <AlertDialogTrigger v-if="ready" data-slot="alert-dialog-trigger" v-bind="props">
     <slot ></slot>
   </AlertDialogTrigger>
+  <Primitive v-else data-slot="alert-dialog-trigger" type="button" :as="props.as ?? 'button'" :as-child="props.asChild">
+    <slot></slot>
+  </Primitive>
 </template>

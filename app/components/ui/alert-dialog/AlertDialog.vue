@@ -6,10 +6,13 @@ const props = defineProps<AlertDialogProps>()
 const emits = defineEmits<AlertDialogEmits>()
 
 const forwarded = useForwardPropsEmits(props, emits)
+
+const ready = usePopupReady()
 </script>
 
 <template>
-  <AlertDialogRoot v-slot="slotProps" data-slot="alert-dialog" v-bind="forwarded">
+  <AlertDialogRoot v-if="ready" v-slot="slotProps" data-slot="alert-dialog" v-bind="forwarded">
     <slot v-bind="slotProps" ></slot>
   </AlertDialogRoot>
+  <slot v-else :open="false" :close="() => {}"></slot>
 </template>
