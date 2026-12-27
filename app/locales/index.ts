@@ -101,7 +101,21 @@ export const parseAcceptLanguage = (header?: string | null): SupportedLocale | n
   return null
 }
 
+// 같은 문구를 한 화면에서 수십 번 찾으므로 찾은 결과를 언어팩마다 기억한다. 언어팩은 읽은 뒤에 바뀌지 않는다.
+const found = new WeakMap<object, Map<string, string | null>>()
 const lookupDotPath = (messages: LocaleMessages | undefined, key: string): string | null => {
+  if (!messages) return null
+  let cache = found.get(messages)
+  if (!cache) found.set(messages, (cache = new Map()))
+  let text = cache.get(key)
+  if (text === undefined) {
+    text = findDotPath(messages, key)
+    if (cache.size < 5000) cache.set(key, text)
+  }
+  return text
+}
+
+const findDotPath = (messages: LocaleMessages, key: string): string | null => {
   const segments = key.split(".")
   let current: unknown = messages
   for (const segment of segments) {

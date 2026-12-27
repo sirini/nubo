@@ -53,6 +53,12 @@ const serverPatches: ServerPatch[] = [
 }
 function renderComponentWithVue(vnode, parentComponent = null, slotScopeId) {`,
       ],
+      [
+        "function ssrRenderComponent(comp, props = null, children = null, parentComponent = null, slotScopeId) {",
+        `function ssrRenderComponent(comp, props = null, children = null, parentComponent = null, slotScopeId) {
+  const direct = globalThis.__nuboRenderDirect && globalThis.__nuboRenderDirect(comp, props, children, parentComponent, slotScopeId);
+  if (direct) return direct;`,
+      ],
     ],
   },
   {
@@ -117,9 +123,10 @@ function createRouteRecordMatcher(record, parent, options) {
   },
   {
     // 화면 자료의 글자와 숫자 하나하나를 사용자 정의 변환기 여덟 개에 물어본다. 변환기는 객체만 다룬다.
+    // GOAPI가 준 자료는 평범한 객체와 배열뿐이므로(ssrFetch의 plain) 리액션 개수표 변환기에만 물어본다.
     name: "devalue",
     file: /\/devalue\/src\/stringify\.js/,
-    steps: [["for (const { key, fn } of custom) {", "if (type !== 'string' && type !== 'number' && type !== 'boolean') for (const { key, fn } of custom) {"]],
+    steps: [["for (const { key, fn } of custom) {", "if (type !== 'string' && type !== 'number' && type !== 'boolean') for (const { key, fn } of thing !== null && Object.hasOwn(thing, '__v_skip') ? custom.filter((item) => item.key === 'Reactions') : custom) {"]],
   },
 ]
 const serverPatchPlugin = () => {

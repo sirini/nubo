@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { normalizeReactionState, reactionAfterTransition, REACTION_STATE, REACTIONS } from "../../app/types/reaction"
+import { normalizeReactionState, packReactions, reactionAfterTransition, REACTION_STATE, REACTIONS, unpackReactions } from "../../app/types/reaction"
 import type { ReactionCounts } from "../../app/types/reaction"
 
 const counts = (partial: Partial<ReactionCounts>): ReactionCounts => ({
@@ -73,5 +73,26 @@ describe("reactionAfterTransition", () => {
   it("keeps the state unchanged when re-selecting the same reaction", () => {
     const state = { reactions: counts({ like: 3 }), myReaction: "like" as const }
     expect(reactionAfterTransition(state, "like")).toBe(state)
+  })
+})
+
+describe("reaction counts in the page data", () => {
+  it("restores exactly what was packed", () => {
+    for (const value of [counts({}), counts({ like: 3 }), counts({ like: 1, sad: 12, facepalm: 2 })]) {
+      const packed = packReactions(value)
+      expect(packed).toBeTruthy()
+      expect(unpackReactions(packed as string)).toEqual(value)
+    }
+    expect(packReactions(counts({ sad: 12 }))).toBe("sad12")
+  })
+
+  it("leaves other values alone", () => {
+    for (const value of [null, undefined, "like", 3, {}, { like: 1 }, { ...counts({}), more: 1 }, counts({ like: 0.5 }), counts({ like: -1 })]) {
+      expect(packReactions(value)).toBe(false)
+    }
+  })
+
+  it("gives every post its own counts", () => {
+    expect(unpackReactions("-")).not.toBe(unpackReactions("-"))
   })
 })

@@ -15,8 +15,33 @@ export type ReactionState = {
   myReaction: Reaction | null
 }
 
-const mapReactions = (count: (item: Reaction) => number) =>
-  Object.fromEntries(REACTIONS.map((item) => [item, count(item)])) as ReactionCounts
+const mapReactions = (count: (item: Reaction) => number) => {
+  const counts = {} as ReactionCounts
+  for (const item of REACTIONS) counts[item] = count(item)
+  return counts
+}
+
+/** 개수표를 "like3,sad1"처럼 줄인다. 하나도 없으면 "-". 개수표가 아니거나 모양이 다르면 false. */
+export const packReactions = (value: unknown): string | false => {
+  if (!value || typeof value !== "object" || !("facepalm" in value) || !("like" in value)) return false
+  const counts = value as ReactionCounts
+  if (Object.keys(counts).length !== REACTIONS.length) return false
+  const left: string[] = []
+  for (const item of REACTIONS) {
+    if (!Number.isSafeInteger(counts[item]) || counts[item] < 0) return false
+    if (counts[item]) left.push(item + counts[item])
+  }
+  return left.join() || "-"
+}
+
+export const unpackReactions = (text: string): ReactionCounts => {
+  const counts = emptyReactions()
+  for (const part of text.split(",")) {
+    const [, item, count] = part.match(/^([a-z]+)(\d+)$/) ?? []
+    if (item && item in counts) counts[item as Reaction] = Number(count)
+  }
+  return counts
+}
 
 export const emptyReactions = (): ReactionCounts => mapReactions(() => 0)
 

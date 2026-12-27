@@ -1,3 +1,6 @@
+import ReactionPicker from "~/components/reaction/ReactionPicker.vue"
+import ReactionSummary from "~/components/reaction/ReactionSummary.vue"
+import UserMemo from "~/components/user/UserMemo.vue"
 import { AvatarFallback as RekaAvatarFallback, AvatarImage as RekaAvatarImage, AvatarRoot, Primitive } from "reka-ui"
 import { Comment, Fragment, isVNode, mergeProps, type ComponentInternalInstance, type VNode } from "vue"
 import { ssrRenderAttrs, ssrRenderSlot, ssrRenderVNode } from "vue/server-renderer"
@@ -8,9 +11,11 @@ import { Dialog, DialogContent, DialogTrigger } from "~/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "~/components/ui/dropdown-menu"
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover"
 import { Sheet, SheetContent, SheetTrigger } from "~/components/ui/sheet"
+import { Toaster } from "~/components/ui/sonner"
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip"
 import { cn } from "~/composables/useUtils"
+import { REACTIONS, type ReactionState } from "~/types/reaction"
 
 /**
  * 자주 쓰는 작은 부품을 서버에서 컴포넌트 인스턴스 없이 바로 HTML로 쓴다.
@@ -209,28 +214,36 @@ const avatarParts = new Set<unknown>([AvatarImage, AvatarFallback, RekaAvatarIma
 
 const CLASS_PROP = new Set(["class"])
 // 태그 하나와 슬롯 하나로 된 표의 부품. 목록 화면은 칸이 글 수의 다섯 배다.
-const tableClasses = new Map<string, string>()
-const tablePart = (tag: string, name: string, base: string): FastRender => (push, props, slots, parent, scopes) => {
-  const extra = props.class
-  let value: string | undefined
-  if (extra === undefined || typeof extra === "string") {
-    const key = `${name}|${extra ?? ""}`
-    value = tableClasses.get(key)
-    if (value === undefined) {
-      if (tableClasses.size >= 1000) tableClasses.clear()
-      tableClasses.set(key, (value = cn(base, extra)))
-    }
-  } else value = cn(base, extra as string)
-  return renderPrimitive(push, tag, false, withAttrs({ "data-slot": name, class: value }, props, CLASS_PROP, scopes), slots, parent, 1)
+type TablePart = { tag: string; name: string; base: string; opened: Map<string, string> }
+const tableParts = new Map<unknown, TablePart>()
+const tablePart = (type: unknown, tag: string, name: string, base: string): [unknown, FastRender] => {
+  tableParts.set(type, { tag, name, base, opened: new Map() })
+  return [type, (push, props, slots, parent, scopes) =>
+    renderPrimitive(push, tag, false, withAttrs({ "data-slot": name, class: cn(base, props.class as string) }, props, CLASS_PROP, scopes), slots, parent, 1)]
+}
+/** class만 있는 흔한 칸은 여는 태그를 통째로 기억해 둔다. */
+const renderTablePart = (part: TablePart, props: Props | null, slots: Slots | null, parent: Parent): Buffer | undefined => {
+  for (const name in props) if (name !== "class" || typeof props[name] !== "string") return
+  const extra = (props?.class as string | undefined) ?? ""
+  let open = part.opened.get(extra)
+  if (open === undefined) {
+    if (part.opened.size >= 500) part.opened.clear()
+    part.opened.set(extra, (open = `<${part.tag}${ssrRenderAttrs({ "data-slot": part.name, class: cn(part.base, extra) })}>`))
+  }
+  const { buffer, push } = createBuffer()
+  push(open)
+  renderSlot(push, slots, parent)
+  push(`</${part.tag}>`)
+  return buffer
 }
 const CELL = "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]"
 
 const fast = new Map<unknown, FastRender>([
-  [TableHeader, tablePart("thead", "table-header", "[&_tr]:border-b")],
-  [TableBody, tablePart("tbody", "table-body", "[&_tr:last-child]:border-0")],
-  [TableRow, tablePart("tr", "table-row", "hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors")],
-  [TableHead, tablePart("th", "table-head", `text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap ${CELL}`)],
-  [TableCell, tablePart("td", "table-cell", `p-2 align-middle whitespace-nowrap ${CELL}`)],
+  tablePart(TableHeader, "thead", "table-header", "[&_tr]:border-b"),
+  tablePart(TableBody, "tbody", "table-body", "[&_tr:last-child]:border-0"),
+  tablePart(TableRow, "tr", "table-row", "hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors"),
+  tablePart(TableHead, "th", "table-head", `text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap ${CELL}`),
+  tablePart(TableCell, "td", "table-cell", `p-2 align-middle whitespace-nowrap ${CELL}`),
   [Primitive, primitive],
   [Button, button],
   [TooltipProvider, provider],
@@ -254,6 +267,66 @@ const fast = new Map<unknown, FastRender>([
   [RekaAvatarImage, avatarImage(false)],
   [RekaAvatarFallback, avatarFallback(false)],
 ])
+
+// 언어와 값이 같으면 언제나 같은 HTML이 나오는 부품은 Vue가 한 번 그린 것을 다시 쓴다.
+// 이름은 HTML에 영향을 주는 속성이다. 여기 없는 속성이 있거나 값이 단순하지 않으면 Vue가 그린다.
+// 부품이 쓰는 스타일과 스크립트도 화면에 실리도록 그릴 때 등록한 파일 이름을 함께 기억한다.
+type Repeated = { saved: Map<string, { html: string; modules: string[] }>; key: (props: Props) => string | undefined }
+type SsrApp = { $nuxt?: { payload: { state: Record<string, unknown> }; ssrContext?: { modules?: Set<string> } } }
+const plainKey = (props: Props, except: string[] = []) => {
+  let key = ""
+  for (const name in props) {
+    const value = props[name]
+    if (except.includes(name) || typeof value === "function") continue
+    if (value !== null && typeof value === "object") return
+    key += `\n${name}=${typeof value}:${value}`
+  }
+  return key
+}
+const reactionKey = (props: Props) => {
+  const state = props.state as ReactionState | undefined
+  const rest = plainKey(props, ["state"])
+  if (!state?.reactions || rest === undefined) return
+  let key = `${rest}\n${state.myReaction}`
+  for (const name of REACTIONS) if (state.reactions[name]) key += `,${name}${state.reactions[name]}`
+  return key
+}
+const repeated = new Map<unknown, Repeated>([
+  // 메모는 브라우저가 불러오므로(useUserMemoStore) 서버에서는 늘 비어 있다. 쓰는 단추가 나오는 자리만 Vue가 그린다.
+  [UserMemo, { saved: new Map(), key: (props) => (props.editable === undefined || props.editable === false ? "" : undefined) }],
+  [ReactionPicker, { saved: new Map(), key: reactionKey }],
+  [ReactionSummary, { saved: new Map(), key: reactionKey }],
+  [Toaster, { saved: new Map(), key: plainKey }],
+])
+
+const renderRepeated = ({ saved, key }: Repeated, vnode: VNode, parent: Parent, slotScopeId: string | undefined, render: Renderer) => {
+  const nuxt = (parent?.appContext.app as SsrApp | undefined)?.$nuxt
+  const locale = nuxt?.payload.state["$snubo-locale-state"]
+  const context = nuxt?.ssrContext
+  if (typeof locale !== "string" || !context?.modules || vnode.children) return
+  const own = key(vnode.props ?? {})
+  if (own === undefined) return
+  const id = `${locale}|${Object.keys(rootScopes(vnode, parent, slotScopeId) ?? {}).join(" ")}${own}`
+  const found = saved.get(id)
+  if (found) {
+    for (const file of found.modules) context.modules.add(file)
+    return [found.html]
+  }
+  const modules = context.modules
+  context.modules = new Set()
+  const added = context.modules
+  let parts: unknown[]
+  try {
+    parts = render(vnode, parent, slotScopeId).flat(Infinity)
+  } finally {
+    context.modules = modules
+    for (const file of added) modules.add(file)
+  }
+  if (!parts.every((part) => typeof part === "string")) return parts as Buffer
+  if (saved.size >= 500) saved.clear()
+  saved.set(id, { html: parts.join(""), modules: [...added] })
+  return [parts.join("")]
+}
 
 // 같은 아이콘은 같은 값이면 언제나 같은 SVG이므로 한 번만 그린다.
 const icons = new WeakMap<object, Map<string, string> | null>()
@@ -296,7 +369,10 @@ export const renderFast = (vnode: VNode, parent: Parent, slotScopeId: string | u
   if (cache) return renderIcon(cache, vnode, parent, slotScopeId, render)
 
   const draw = fast.get(type)
-  if (!draw) return
+  if (!draw) {
+    const same = repeated.get(type)
+    return same && renderRepeated(same, vnode, parent, slotScopeId, render)
+  }
   // 컴파일된 슬롯만 다룬다. 손으로 쓴 슬롯은 Vue가 정리한 뒤에 불러야 한다.
   if (children !== null && (typeof children !== "object" || Array.isArray(children) || !(children as Slots)._)) {
     return avatarParts.has(type) ? ["<!---->"] : undefined
@@ -304,4 +380,22 @@ export const renderFast = (vnode: VNode, parent: Parent, slotScopeId: string | u
   const { buffer, push } = createBuffer()
   if (draw(push, vnode.props ?? {}, children as Slots | null, parent, rootScopes(vnode, parent, slotScopeId))) return buffer
   if (avatarParts.has(type)) return ["<!---->"]
+}
+
+/**
+ * 컴파일된 템플릿이 부품을 그릴 때 부른다. vnode조차 만들지 않아도 되는 흔한 모양만 다룬다.
+ * scoped 스타일 표시가 붙을 수 있는 자리는 vnode를 만들어야 알 수 있으므로 원래대로 그린다.
+ */
+export const renderDirect = (type: unknown, props: Props | null, children: unknown, parent: Parent, slotScopeId: string | undefined): Buffer | undefined => {
+  if (slotScopeId || (parent?.type as { __scopeId?: string } | undefined)?.__scopeId) return
+  const part = tableParts.get(type)
+  if (part) {
+    if (children !== null && !(children as Slots)._) return
+    return renderTablePart(part, props, children as Slots | null, parent)
+  }
+  if (children || typeof type !== "function") return
+  const cache = iconCache(type)
+  const key = cache && iconKey(props, "|")
+  const saved = key && cache.get(key)
+  return saved ? [saved] : undefined
 }

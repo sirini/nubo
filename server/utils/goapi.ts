@@ -14,8 +14,20 @@ export const getJson = (url: string, headers: Record<string, string>, timeout = 
 export const postJson = (url: string, headers: Record<string, string>, body: unknown, timeout: number) =>
   send("POST", url, { ...headers, "content-type": "application/json" }, timeout, JSON.stringify(body))
 
+// Bun에서는 내장 fetch가 node:http보다 가볍다. 이미 압축 없이 받으므로 읽는 방법만 다르다.
+const sendWithFetch = async (method: string, url: string, headers: Record<string, string>, timeout: number, body?: string) => {
+  const response = await fetch(url, {
+    method,
+    headers: { accept: "application/json", "accept-encoding": "identity", ...headers },
+    body,
+    redirect: "manual",
+    signal: AbortSignal.timeout(timeout),
+  })
+  return { status: response.status, body: await response.text() }
+}
+
 const send = (method: string, url: string, headers: Record<string, string>, timeout: number, body?: string) =>
-  new Promise<{ status: number; body: string }>((resolve, reject) => {
+  process.versions.bun ? sendWithFetch(method, url, headers, timeout, body) : new Promise<{ status: number; body: string }>((resolve, reject) => {
     const secure = url.startsWith("https:")
     const outgoing = (secure ? secureRequest : request)(
       url,
