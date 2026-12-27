@@ -12,8 +12,10 @@ export const useReportStore = defineStore("report", () => {
 
   // 이미 신고된 건인지, 이미 내 블랙리스트에 추가되었는지 확인
   const loadReportStatus = async (target: number) => {
+    targetUserUid.value = target
+    // 로그인하지 않은 방문자에게는 신고·차단 기록이 없다. 물어보면 401 문구가 그대로 화면에 뜬다.
+    if (!useAuthStore().isLoggedIn) return
     try {
-      targetUserUid.value = target
       const response = await getReportStatus(target)
       if (!response.success || !response.result) {
         toast(`❌ 신고 여부 및 블랙 리스트 추가 등의 정보를 가져오지 못했습니다: ${response.error}`)
