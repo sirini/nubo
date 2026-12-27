@@ -1,5 +1,6 @@
 import ReactionPicker from "~/components/reaction/ReactionPicker.vue"
 import ReactionSummary from "~/components/reaction/ReactionSummary.vue"
+import StickerPicker from "~/components/sticker/StickerPicker.vue"
 import UserMemo from "~/components/user/UserMemo.vue"
 import { AvatarFallback as RekaAvatarFallback, AvatarImage as RekaAvatarImage, AvatarRoot, Primitive } from "reka-ui"
 import { Comment, Fragment, isVNode, mergeProps, type ComponentInternalInstance, type VNode } from "vue"
@@ -296,6 +297,8 @@ const repeated = new Map<unknown, Repeated>([
   [UserMemo, { saved: new Map(), key: (props) => (props.editable === undefined || props.editable === false ? "" : undefined) }],
   [ReactionPicker, { saved: new Map(), key: reactionKey }],
   [ReactionSummary, { saved: new Map(), key: reactionKey }],
+  // 내 이모티콘도 브라우저가 불러온다(useStickerStore).
+  [StickerPicker, { saved: new Map(), key: plainKey }],
   [Toaster, { saved: new Map(), key: plainKey }],
 ])
 

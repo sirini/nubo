@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/vue-3"
-import { defineStore } from "pinia"
+import { defineStore, skipHydrate } from "pinia"
 import type { AcceptableValue } from "reka-ui"
 import { ref } from "vue"
 import { toast } from "vue-sonner"
@@ -811,7 +811,8 @@ export const useEditorStore = defineStore("editor", () => {
     config,
     content,
     deal,
-    draftPost,
+    // 브라우저에 저장한 임시 글이다. 서버가 보낸 빈 값으로 덮어쓰지 않는다.
+    draftPost: skipHydrate(draftPost),
     editor,
     editorHeadings,
     editorRemoveAttachedInfo,
