@@ -3,7 +3,7 @@
     <div class="frame" :class="`skin-${skin}`">
       <div class="chrome" aria-hidden="true">
         <i></i><i></i><i></i>
-        <span>{{ t("bbsHub.demoUrl") }}</span>
+        <span>{{ url || t("bbsHub.demoUrl") }}</span>
       </div>
       <div class="page">
         <div class="head">
@@ -28,7 +28,7 @@
 <script setup lang="ts">
 import type { DemoBoard } from "./SetupDemo.vue"
 
-defineProps<{ name: string; boards: DemoBoard[]; skin: string }>()
+defineProps<{ name: string; boards: DemoBoard[]; skin: string; url?: string }>()
 const { t } = useI18n()
 </script>
 
