@@ -17,25 +17,16 @@ import type {
 
 export const useAuth = () => {
   const config = useRuntimeConfig()
+  const loadOnce = usePageData()
 
   // 사용자 정보를 기존 토큰 정보로 가져와서 반환
   const loadInitUserInfo = async () => {
-    const { data } = await useFetch<Resp<UserMyResult>>("/auth/load", {
-      $fetch: useSsrFetch(),
-      baseURL: config.public.apiBase,
-      method: "GET",
-    })
-    return data.value
+    return await loadOnce<Resp<UserMyResult>>("/auth/load")
   }
 
   // 다른 사용자의 공개된 정보를 가져와서 반환
   const loadInitOtherUserInfo = async (targetUserUid: number) => {
-    const { data } = await useFetch<Resp<UserInfoResult>>("/auth/user/info", {
-      baseURL: config.public.apiBase,
-      method: "GET",
-      query: { targetUserUid },
-    })
-    return data.value
+    return await loadOnce<Resp<UserInfoResult>>("/auth/user/info", { targetUserUid })
   }
 
   // 로그인 처리하기
@@ -182,13 +173,7 @@ export const useAuth = () => {
 
   // 사용자의 현재 작업별 권한 정보 가져오기
   const loadInitUserPermission = async (targetUserUid: number) => {
-    const { data } = await useFetch<Resp<UserPermissionManageParam>>("/auth/user/permission", {
-      baseURL: config.public.apiBase,
-      method: "GET",
-      query: { targetUserUid },
-    })
-
-    return data.value
+    return await loadOnce<Resp<UserPermissionManageParam>>("/auth/user/permission", { targetUserUid })
   }
 
   return {

@@ -13,16 +13,11 @@ import type { ReactionState } from "~/types/reaction"
 
 export const useComment = () => {
   const config = useRuntimeConfig()
+  const loadOnce = usePageData()
 
   // 댓글 목록 가져오기
   const loadInitCommentList = async (param: CommentListParam) => {
-    const { data } = await useFetch<Resp<CommentListResult>>("/comment/list", {
-      $fetch: useSsrFetch(),
-      baseURL: config.public.apiBase,
-      method: "GET",
-      query: param,
-    })
-    return data.value
+    return await loadOnce<Resp<CommentListResult>>("/comment/list", param)
   }
 
   // 댓글에 좋아요 남기기

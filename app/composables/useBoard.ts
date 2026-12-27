@@ -20,6 +20,7 @@ import type { TradeListResult, TradeViewResult } from "~/types/trade"
 
 export const useBoard = () => {
   const config = useRuntimeConfig()
+  const loadOnce = usePageData()
   const requestFetch = useRequestFetch()
 
   // 첨부파일 다운로드 하기
@@ -48,13 +49,7 @@ export const useBoard = () => {
 
   // 게시글 본문 내용 가져오기
   const loadInitBoardView = async (param: BoardViewParam) => {
-    const { data } = await useFetch<Resp<BoardViewResult | TradeViewResult>>("/board/view", {
-      $fetch: useSsrFetch(),
-      baseURL: config.public.apiBase,
-      method: "GET",
-      query: param,
-    })
-    return data.value
+    return await loadOnce<Resp<BoardViewResult | TradeViewResult>>("/board/view", param)
   }
 
   // 화면이 뜬 뒤에 다른 글의 내용을 읽을 때 쓴다. 조회수는 올리지 않는다.
@@ -77,13 +72,7 @@ export const useBoard = () => {
 
   // 게시글 목록 가져오기
   const loadInitBoardList = async (param: BoardListParam) => {
-    const { data } = await useFetch<Resp<BoardListResult | TradeListResult>>("/board/list", {
-      $fetch: useSsrFetch(),
-      baseURL: config.public.apiBase,
-      method: "GET",
-      query: param,
-    })
-    return data.value
+    return await loadOnce<Resp<BoardListResult | TradeListResult>>("/board/list", param)
   }
 
   // 다 찾지 못한 검색을 이어서 하기
@@ -97,15 +86,7 @@ export const useBoard = () => {
 
   // 특정 회원의 최근 (댓)글들 가져오기
   const loadInitUserLatestContent = async (targetUserUid: number, limit: number = 5) => {
-    const { data } = await useFetch<Resp<BoardWriterLatestContent>>("/board/user/latest", {
-      baseURL: config.public.apiBase,
-      method: "GET",
-      query: {
-        targetUserUid,
-        limit,
-      },
-    })
-    return data.value
+    return await loadOnce<Resp<BoardWriterLatestContent>>("/board/user/latest", { targetUserUid, limit })
   }
 
   // JWT 사용자가 선택한 게시판에 작성한 작품과 누적 성과 가져오기

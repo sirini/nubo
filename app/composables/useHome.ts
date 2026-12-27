@@ -10,6 +10,7 @@ import type {
 export const useHome = () => {
   const today = new Date().toISOString().slice(0, 10)
   const config = useRuntimeConfig()
+  const loadOnce = usePageData()
 
   // 방문 기록 추가하기
   const addVisitHistory = async (userUid?: number) => {
@@ -31,34 +32,17 @@ export const useHome = () => {
 
   // 홈 화면 메뉴 가져오기
   const loadInitHomeMenus = async () => {
-    const { data } = await useFetch<Resp<HomeSidebarGroupResult[]>>("/home/sidebar/links", {
-      $fetch: useSsrFetch(),
-      baseURL: config.public.apiBase,
-      method: "GET",
-    })
-    return data.value
+    return await loadOnce<Resp<HomeSidebarGroupResult[]>>("/home/sidebar/links")
   }
 
   // 홈 화면에서 (검색된 or 전체) 게시글들 목록 조회하기
   const loadInitPosts = async (param: HomeLatestPostsParams) => {
-    const { data } = await useFetch<Resp<HomePostItem[]>>("/home/latest", {
-      $fetch: useSsrFetch(),
-      baseURL: config.public.apiBase,
-      method: "GET",
-      query: param,
-    })
-    return data.value
+    return await loadOnce<Resp<HomePostItem[]>>("/home/latest", param)
   }
 
   // 홈 화면에서 게시판 ID로 게시글들을 조회하기
   const loadInitPostsById = async (id: string, limit: number) => {
-    const { data } = await useFetch<Resp<HomePostResult>>(`/home/latest/${id}`, {
-      $fetch: useSsrFetch(),
-      baseURL: config.public.apiBase,
-      method: "GET",
-      query: { limit },
-    })
-    return data.value
+    return await loadOnce<Resp<HomePostResult>>(`/home/latest/${id}`, { limit })
   }
 
   // 홈 화면에서 이전 게시글들을 더 가져오기. 단추를 누를 때마다 번호가 바뀌므로 화면 자료로 저장하지 않는다.
@@ -68,15 +52,7 @@ export const useHome = () => {
 
   // 홈 화면에서 나에게 온 알림 목록들 가져오기
   const loadMyNotifications = async (limit: number) => {
-    const { data } = await useFetch<Resp<NotificationItem[]>>("/home/noti/load", {
-      $fetch: useSsrFetch(),
-      baseURL: config.public.apiBase,
-      method: "GET",
-      query: {
-        limit,
-      },
-    })
-    return data.value
+    return await loadOnce<Resp<NotificationItem[]>>("/home/noti/load", { limit })
   }
 
   // 알림 하나를 읽음으로 처리하기
