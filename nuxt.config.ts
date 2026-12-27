@@ -36,6 +36,33 @@ const skinSitemaps = (): Record<string, (string | { path: string })[]> =>
       }),
   )
 
+// 서버에서 자주 그리는 작은 부품을 app/ssr/fastRender.ts가 먼저 그리게 한다.
+// Vue가 바뀌어 넣을 자리를 찾지 못하면 빌드는 그대로 되고 모든 부품을 Vue가 그린다.
+const fastRenderPlugin = () => {
+  const target = /function renderComponentVNode\(vnode, parentComponent = null, slotScopeId\) \{/
+  return {
+    name: "nubo:fast-render",
+    transform(code: string, id: string) {
+      if (!/@vue\/server-renderer\/dist\/server-renderer\.esm-bundler\.js/.test(id)) return
+      if (!target.test(code)) {
+        console.warn("[nubo] Vue 서버 렌더러의 모양이 바뀌어 빠른 부품 그리기를 끕니다.")
+        return
+      }
+      return {
+        code: code.replace(
+          target,
+          `function renderComponentVNode(vnode, parentComponent = null, slotScopeId) {
+  const renderFast = globalThis.__nuboRenderFast;
+  return (renderFast && renderFast(vnode, parentComponent, slotScopeId, renderComponentWithVue)) || renderComponentWithVue(vnode, parentComponent, slotScopeId);
+}
+function renderComponentWithVue(vnode, parentComponent = null, slotScopeId) {`,
+        ),
+        map: null,
+      }
+    },
+  }
+}
+
 export default defineNuxtConfig({
   srcDir: "app/",
   compatibilityDate: "2025-05-15",
@@ -171,6 +198,7 @@ export default defineNuxtConfig({
 
   // 업로드 폴더 경로 설정
   nitro: {
+    rollupConfig: { plugins: [fastRenderPlugin()] },
     // 스크립트와 스타일을 빌드할 때 압축해 둔다. 앞단 Nginx에 압축 설정이 없어도 4분의 1 크기로 나간다.
     compressPublicAssets: { gzip: true, brotli: true },
     publicAssets:

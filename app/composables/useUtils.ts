@@ -18,7 +18,20 @@ const displayDateTime = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23",
 })
 
-const dateParts = (timestamp: number) =>
+// 한국은 1989년부터 줄곧 UTC+9다. 그 뒤의 시각은 더하기만으로 구한다. Intl은 목록 한 쪽에서도 꽤 느리다.
+const FIXED_OFFSET_SINCE = Date.UTC(1989, 0, 1)
+const FIXED_OFFSET = 9 * 60 * 60 * 1000
+
+const dateParts = (timestamp: number) => {
+  if (timestamp < FIXED_OFFSET_SINCE || timestamp > 253_402_300_799_999 - FIXED_OFFSET || !Number.isFinite(timestamp)) return intlDateParts(timestamp)
+  const text = new Date(timestamp + FIXED_OFFSET).toISOString()
+  return {
+    year: text.slice(0, 4), month: text.slice(5, 7), day: text.slice(8, 10),
+    hour: text.slice(11, 13), minute: text.slice(14, 16), second: text.slice(17, 19),
+  }
+}
+
+const intlDateParts = (timestamp: number) =>
   Object.fromEntries(displayDateTime.formatToParts(timestamp).map(({ type, value }) => [type, value])) as
     Record<"year" | "month" | "day" | "hour" | "minute" | "second", string>
 

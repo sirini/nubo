@@ -22,6 +22,8 @@
   `/board/tag/recent`, `/home/nubo`는 GOAPI 직접 노출 또는 현재 UI 비사용 경로다.
 - `POST /board/hit` (`{id, postUid}`)는 조회 수만 올린다. 읽을 수 없는 글은 세지 않고, 글을 보여 줄 때 처리한 포인트를 다시 처리하지
   않는다. 웹은 화면이 뜬 뒤 이 경로를 쓴다. `GET /board/view`의 `needUpdateHit`은 앱처럼 조회와 기록을 한 번에 하는 곳을 위해 남긴다.
+- `GET /board/view?comments=<개수>`는 글을 읽을 수 있을 때 첫 댓글들을 `result.comments`(`/comment/list`의 결과와 같은 모양)에 함께
+  준다. 없으면 `/comment/list`를 따로 조회한다. Nitro가 화면을 그릴 때 쓴다.
 - `GET /home/content-version?boot=<이름>&since=<번호>`는 Nitro만 쓰는 내부 경로다. envelope 없이
   `{boot, seq, reset?, changes?: [{seq, board?, post?}]}`를 준다. `board`와 `post`가 있으면 그 글과 그 게시판의 목록만,
   없으면 무엇이든 바뀌었을 수 있다는 뜻이다. `reset`이면 기록이 모자라므로 저장한 것을 모두 버린다. Nitro는 관련된 변경이

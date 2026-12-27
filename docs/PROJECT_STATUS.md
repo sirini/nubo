@@ -94,6 +94,8 @@
 - 비회원 화면은 웹 서버가 메모리에 저장했다가 다시 쓴다(`server/middleware/page-cache.ts`). 로그인 쿠키가 있는 요청은 저장하지도, 저장한 화면으로 답하지도 않는다. 그 화면에 보이는 글이나 게시판이 바뀌거나 30초가 지나면 새로 그린다(`server/utils/contentVersion.ts`). 글쓴이의 다른 글처럼 곁들여 보이는 내용은 최대 30초 늦을 수 있다. 용량은 `NUBO_PAGE_CACHE_MB`(기본 64, 0이면 끔)로 정한다.
 - Nuxt/Nitro의 `swr`·`isr`는 쓰지 않는다. 시간으로만 만료되고, 켠 경로에서는 로그인 쿠키를 지운 채 그려 회원에게도 비회원 화면이 나간다.
 - GOAPI는 게시판 설정과 권한 기준을 메모리에 두고 쓴다(`internal/changes`). 설정을 바꾸는 요청이 처리되는 동안에는 쓰지 않고 끝나면 비운다. DB를 직접 고치면 최대 10초 뒤에 반영된다. 조회 수는 2초마다 모아서 저장한다.
+- 서버는 버튼, 아이콘, 아바타, 닫힌 팝업의 여는 버튼을 Vue 컴포넌트로 만들지 않고 바로 HTML로 쓴다(`app/ssr/fastRender.ts`). 이 부품의 템플릿을 바꾸면 여기도 함께 바꾼다. 결과는 Vue가 그린 것과 같아야 하며 `NUBO_FAST_RENDER=0`으로 끄고 비교할 수 있다.
+- 본문은 `sanitizeSimpleHtml`이 먼저 확인하고, 단순하고 바르게 닫힌 글이 아니면 DOMPurify가 정제한다. 두 결과는 같아야 한다.
 - 화면을 그릴 때의 조회는 `useSsrFetch()`로 GOAPI를 바로 읽는다. 새 조회를 추가하면 `server/utils/ssrFetch.ts`의 목록에도 넣는다.
 
 ## Open findings

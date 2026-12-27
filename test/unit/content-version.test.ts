@@ -51,16 +51,18 @@ describe("변경 기록에 따른 화면 번호", () => {
 
 describe("화면을 그릴 때의 직접 조회", () => {
   let server: Server, base = "", seen: { url: string; auth?: string }[] = [], seq = 1, status = 200
-  const fetcher = (cookie = "") => (request: string, options: Record<string, unknown>) =>
-    directFetch({ node: { req: { headers: { cookie }, socket: {} } }, headers: new Headers({ cookie }), context: {} } as unknown as H3Event, "/api", base)(
-      request, options, async () => "원래 경로")
+  const fetcher = (cookie = "") => {
+    const event = { node: { req: { headers: { cookie }, socket: {} } }, headers: new Headers({ cookie }), context: {} } as unknown as H3Event
+    return (request: string, options: Record<string, unknown>) => directFetch(event, "/api", base)(request, options, async () => "원래 경로")
+  }
 
   beforeAll(async () => {
     server = createServer((req, res) => {
       if (req.url?.startsWith("/goapi/home/content-version")) return res.end(JSON.stringify({ boot: "x", seq, reset: true }))
       seen.push({ url: req.url || "", auth: req.headers.authorization })
       res.statusCode = status
-      res.end(JSON.stringify({ success: true, result: [{ name: "메뉴" }] }))
+      const withComments = req.url?.includes("comments=20")
+      res.end(JSON.stringify({ success: true, result: withComments ? { post: 3, comments: { boardUid: 1, comments: ["첫 댓글"] } } : [{ name: "메뉴" }] }))
     })
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/goapi`
@@ -86,7 +88,20 @@ describe("화면을 그릴 때의 직접 조회", () => {
     await fetcher(`${AUTH_KEY}=one`)("/board/view", options)
     await fetcher()("/board/view", options)
     expect(seen.map((request) => request.auth)).toEqual(["Bearer one", undefined])
-    expect(seen[0]!.url).toBe("/goapi/board/view?id=free&postUid=3&needUpdateHit=0")
+    expect(seen[0]!.url).toBe("/goapi/board/view?id=free&postUid=3&needUpdateHit=0&comments=20")
+  })
+
+  it("글과 함께 받은 첫 댓글은 같은 화면의 같은 글에만 한 번 쓴다", async () => {
+    const read = fetcher()
+    const list = (query: Record<string, unknown>) => read("/comment/list", { baseURL: "/api", query: { boardUid: 1, postUid: 3, userUid: 0, page: 1, limit: 20, ...query } })
+    expect(await read("/board/view", { baseURL: "/api", query: { id: "free", postUid: 3 } })).toEqual({ success: true, result: { post: 3 } })
+    await list({ postUid: 4 })
+    await list({ page: 2 })
+    expect(seen).toHaveLength(3)
+    expect(await list({})).toEqual({ success: true, error: "", code: 0, result: { boardUid: 1, comments: ["첫 댓글"] } })
+    expect(seen).toHaveLength(3)
+    await list({})
+    expect(seen).toHaveLength(4)
   })
 
   it("오류, 조회 수, 쓰기, 모르는 주소는 원래 경로에 맡긴다", async () => {

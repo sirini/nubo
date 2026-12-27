@@ -39,6 +39,18 @@ const loadShared = async (path: string, apiBase: string) => {
   return data
 }
 
+// 글 보기 화면은 글을 읽은 직후 첫 댓글들을 읽는다. 글과 함께 받아 두었다가 돌려준다. 댓글 스토어의 limit와 같아야 한다.
+const FIRST_COMMENTS = 20
+type FirstComments = { boardUid: number; comments: unknown[] }
+
+const takeFirstComments = (event: H3Event, query: URLSearchParams) => {
+  const saved = event.context.firstComments as { postUid: string; result: FirstComments } | undefined
+  if (saved?.postUid !== query.get("postUid") || String(saved?.result.boardUid) !== query.get("boardUid")) return
+  if (query.get("page") !== "1" || query.get("limit") !== String(FIRST_COMMENTS)) return
+  event.context.firstComments = undefined
+  return { success: true, error: "", code: 0, result: saved.result }
+}
+
 /** 바로 읽을 수 없는 요청이면 undefined를 돌려준다. */
 const direct = async (event: H3Event, path: string, options: Options, apiBase: string): Promise<unknown> => {
   const cookies = parseCookies(event)
@@ -53,8 +65,13 @@ const direct = async (event: H3Event, path: string, options: Options, apiBase: s
     // 조회 수를 올리는 요청은 브라우저가 따로 보낸다.
     if (query.get("needUpdateHit") === "true") return
     query.set("needUpdateHit", "0")
+    query.set("comments", String(FIRST_COMMENTS))
   } else if (!DIRECT.test(path)) {
     return
+  }
+  if (path === "/comment/list") {
+    const saved = takeFirstComments(event, query)
+    if (saved) return saved
   }
   const token = cookies[AUTH_KEY]
   const peer = trustedRequestPeer(event)
@@ -63,7 +80,14 @@ const direct = async (event: H3Event, path: string, options: Options, apiBase: s
     ...(peer ? { "X-Real-IP": peer } : {}),
   })
   // 로그인 갱신과 오류 처리는 원래 경로가 맡는다.
-  return status === 200 ? JSON.parse(body) : undefined
+  if (status !== 200) return
+  const data = JSON.parse(body)
+  if (path === "/board/view" && data.result?.comments) {
+    const { comments, ...result } = data.result
+    event.context.firstComments = { postUid: query.get("postUid"), result: comments }
+    data.result = result
+  }
+  return data
 }
 
 export const directFetch = (event: H3Event, localBase: string, apiBase: string) =>
