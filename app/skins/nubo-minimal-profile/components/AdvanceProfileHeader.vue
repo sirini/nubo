@@ -27,61 +27,11 @@
       </div>
 
       <div v-if="isMe" class="flex shrink-0 flex-wrap gap-2">
-        <Sheet>
-          <SheetTrigger as-child>
-            <Button variant="outline" class="cursor-pointer gap-2">
-              <UserRoundPenIcon class="size-4" />{{ t("profile.editProfile") }}
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="right" class="w-full overflow-y-auto px-4 sm:max-w-sm sm:px-6">
-            <SheetHeader class="text-left">
-              <SheetTitle>{{ t("profile.editProfile") }}</SheetTitle>
-              <SheetDescription>{{ t("profile.editProfileDesc") }}</SheetDescription>
-            </SheetHeader>
-            <div class="grid gap-4 py-6">
-              <div class="mb-3 flex flex-col items-center gap-4">
-                <Avatar class="size-28 border-2 border-primary/10">
-                  <AvatarImage :src="editProfile.profile" :alt="t('profile.previewAlt')" />
-                  <AvatarFallback>{{ editProfile.nickname.substring(0, 2) }}</AvatarFallback>
-                </Avatar>
-                <input ref="fileInputRef" type="file" class="hidden" accept="image/*" @change="changeProfileImage" />
-                <Button type="button" variant="secondary" size="sm" class="cursor-pointer" @click="selectProfileImage">{{ t("profile.changePhoto") }}</Button>
-              </div>
-              <div v-if="myEmail" class="space-y-1">
-                <p class="text-sm font-medium">{{ t("profile.loginEmail") }}</p>
-                <p class="break-all text-sm">{{ myEmail }}</p>
-                <p class="text-xs leading-5 text-muted-foreground">{{ t("profile.loginEmailHint") }}</p>
-              </div>
-              <Label for="advance-password1">{{ t("profile.newPassword") }}</Label>
-              <Input id="advance-password1" v-model="editProfile.password1" type="password" autocomplete="new-password" :placeholder="t('profile.newPasswordPlaceholder')" />
-              <Label for="advance-password2">{{ t("profile.newPasswordConfirm") }}</Label>
-              <Input id="advance-password2" v-model="editProfile.password2" type="password" autocomplete="new-password" />
-              <template v-if="editProfile.password1 || editProfile.password2">
-                <Label for="advance-current-password">{{ t("profile.currentPassword") }}</Label>
-                <Input id="advance-current-password" v-model="editProfile.currentPassword" type="password" autocomplete="current-password" />
-                <p class="text-xs leading-5 text-muted-foreground">
-                  {{ t("profile.currentPasswordHint") }}
-                  <NuxtLink to="/auth/reset-password" class="font-medium text-foreground underline underline-offset-4">{{ t("auth.forgotPassword") }}</NuxtLink>
-                </p>
-              </template>
-              <Label for="advance-nickname">{{ t("profile.nickname") }}</Label>
-              <Input id="advance-nickname" v-model="editProfile.nickname" />
-              <Label for="advance-signature">{{ t("profile.signature") }}</Label>
-              <Textarea id="advance-signature" v-model="editProfile.signature" class="h-28 resize-none" />
-              <div class="space-y-2 border-t border-border/70 pt-3">
-                <Label>{{ t("locale.label") }}</Label>
-                <LocaleSwitcher variant="inline" />
-              </div>
-              <UserNaverLink />
-            </div>
-            <SheetFooter>
-              <Button class="w-full cursor-pointer gap-2" @click="updateMyProfile">
-                <Spinner v-if="isLoading" />
-                <CheckCircle2Icon v-else class="size-4" />{{ t("profile.saveChanges") }}
-              </Button>
-            </SheetFooter>
-          </SheetContent>
-        </Sheet>
+        <ProfileEditSheet>
+          <Button variant="outline" class="cursor-pointer gap-2">
+            <UserRoundPenIcon class="size-4" />{{ t("profile.editProfile") }}
+          </Button>
+        </ProfileEditSheet>
         <Button variant="outline" class="cursor-pointer gap-2" as-child>
           <NuxtLink to="/auth/logout"><LogOutIcon class="size-4" />{{ t("account.logout") }}</NuxtLink>
         </Button>
@@ -99,40 +49,16 @@
     </CardContent>
   </Card>
 
-  <AlertDialog v-model:open="isOpenBlockDialog">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>{{ isBlockedByMe ? t("profile.unblockConfirmTitle") : t("profile.blockConfirmTitle") }}</AlertDialogTitle>
-        <AlertDialogDescription>
-          {{ isBlockedByMe ? t("profile.unblockConfirmDesc") : t("profile.blockConfirmDesc") }}
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>{{ t("common.cancel") }}</AlertDialogCancel>
-        <AlertDialogAction @click="confirmBlockChange">{{ isBlockedByMe ? t("profile.unblock") : t("profile.block") }}</AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ProfileBlockDialog v-model:open="isOpenBlockDialog" />
 </template>
 
 <script setup lang="ts">
-import { BanIcon, CalendarDaysIcon, CheckCircle2Icon, CoinsIcon, GraduationCapIcon, LogOutIcon, ShieldCheckIcon, SirenIcon, UserRoundCheckIcon, UserRoundPenIcon } from "lucide-vue-next"
-import LocaleSwitcher from "~/components/common/LocaleSwitcher.vue"
+import { BanIcon, CalendarDaysIcon, CoinsIcon, GraduationCapIcon, LogOutIcon, ShieldCheckIcon, SirenIcon, UserRoundCheckIcon, UserRoundPenIcon } from "lucide-vue-next"
+import ProfileBlockDialog from "~/components/profile/ProfileBlockDialog.vue"
+import ProfileEditSheet from "~/components/profile/ProfileEditSheet.vue"
 import { useNuboProfileContext } from "~/providers/contexts/profile"
 
 const { t } = useI18n()
-const { changeProfileImage, changeUserBlock, editProfile, isBlockedByMe, isLoading, isMe, myEmail, myPoint, openReportForm, profileUser, updateMyProfile } = useNuboProfileContext()
-const fileInputRef = ref<HTMLInputElement | null>(null)
+const { isBlockedByMe, isMe, myPoint, openReportForm, profileUser } = useNuboProfileContext()
 const isOpenBlockDialog = ref(false)
-
-const selectProfileImage = () => {
-  if (!fileInputRef.value) return
-  fileInputRef.value.value = ""
-  fileInputRef.value.click()
-}
-
-const confirmBlockChange = async () => {
-  await changeUserBlock()
-  isOpenBlockDialog.value = false
-}
 </script>

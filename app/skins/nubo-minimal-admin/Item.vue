@@ -5,6 +5,14 @@
       <p class="max-w-3xl text-xs leading-relaxed text-muted-foreground">{{ t("adminItem.desc") }}</p>
     </div>
 
+    <section v-if="ready && enabled !== null" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border border-border/80 bg-card p-5">
+      <div class="min-w-0 flex-1 basis-72 space-y-1">
+        <Label for="item-enabled" class="text-sm font-semibold">{{ t("adminItem.enabled") }}</Label>
+        <p class="max-w-3xl text-xs leading-5 text-muted-foreground">{{ enabled ? t("adminItem.enabledOnDesc") : t("adminItem.enabledOffDesc") }}</p>
+      </div>
+      <Switch id="item-enabled" :model-value="enabled" :disabled="busy" @update:model-value="setEnabled" />
+    </section>
+
     <ItemGuide v-if="ready" :open="!hasAnyItem" />
 
     <section class="space-y-4 rounded-xl border border-border/80 bg-card p-5">
@@ -169,7 +177,41 @@ defineOptions({ name: "NuboMinimalAdminItem" })
 const LIMIT = 24
 const { t } = useI18n()
 const api = useItem()
-const { kinds, loadKinds } = useItemKinds()
+// 메뉴와 글쓰기가 쓰는 공개 목록. 관리 화면에서 바꾼 뒤 다시 불러 화면에 바로 반영한다.
+const { loadKinds: loadPublicKinds } = useItemKinds()
+// 기능을 꺼 둔 동안에도 종류를 고칠 수 있도록 관리용 목록을 따로 받는다.
+const kinds = ref<ItemKind[]>([])
+const enabled = ref<boolean | null>(null)
+const loadKinds = async (_force = true) => {
+  try {
+    const response = await api.loadAdminKinds()
+    if (response.success) kinds.value = response.result ?? []
+  } catch {
+    // 이 API가 없는 예전 GOAPI에서는 공개 목록을 쓴다.
+    const response = await api.loadKinds().catch(() => null)
+    if (response?.success) kinds.value = response.result ?? []
+  }
+  await loadPublicKinds(true)
+}
+const loadSetting = async () => {
+  try {
+    const response = await api.loadSetting()
+    enabled.value = response.success ? response.result.enabled : null
+  } catch {
+    enabled.value = null
+  }
+}
+const setEnabled = async (next: boolean) => {
+  let saved: boolean | null = null
+  const ok = await run(async () => {
+    const response = await api.saveSetting(next)
+    if (response.success) saved = response.result.enabled
+    return response
+  }, next ? t("adminItem.enabledOn") : t("adminItem.enabledOff"))
+  if (!ok || saved === null) return
+  enabled.value = saved
+  await loadPublicKinds(true)
+}
 const busy = ref(false)
 const status = ref<ItemStatus>(ITEM_STATUS.ACTIVE)
 const keyword = ref("")
@@ -222,7 +264,7 @@ const load = () =>
     }
     return response
   })
-const reload = () => Promise.all([load(), loadKinds(true)])
+const reload = () => Promise.all([load(), loadKinds(true), loadSetting()])
 onMounted(async () => {
   await reload()
   ready.value = true

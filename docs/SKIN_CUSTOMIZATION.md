@@ -29,14 +29,24 @@
 
 ### 함께 제공하는 스킨 세트
 
-기본 미니멀 계열 외에 성격이 뚜렷한 네 세트가 들어 있습니다. 레이아웃이 색과 글꼴을 정하므로 **레이아웃부터 바꾸고** 나머지를 고르세요. 세트에 없는 화면(로그인, 프로필 등)은 미니멀 스킨이 새 레이아웃의 색으로 표시됩니다.
+기본 미니멀 계열 외에 성격이 뚜렷한 네 세트가 들어 있습니다. 레이아웃이 색과 글꼴을 정하므로 **레이아웃부터 바꾸고** 나머지를 고르세요. 관리 화면의 스킨 관리에 있는 "한 계열로 맞추기"는 레이아웃과 이름 앞부분이 같은 스킨(`nubo-bbs-*`)을 한 번에 고릅니다.
 
-| 세트 | 어울리는 곳 | 스킨 |
+| 세트 | 어울리는 곳 | 화면 스킨 | 그 밖의 스킨 |
+| :--- | :--- | :--- | :--- |
+| **블록** | 여러 종류의 게시판을 함께 쓰는 커뮤니티 | `nubo-block-layout`, `nubo-block-home`, `nubo-block-board`, `nubo-block-blog` | 없음 (미니멀 스킨이 블록의 색으로 표시됩니다) |
+| **전시실** | 사진 커뮤니티 | `nubo-exhibit-layout`, `nubo-exhibit-home`, `nubo-exhibit-gallery` | 없음 |
+| **폴리오** | 사진을 크게 보여 주고 촬영 값을 읽는 사진 커뮤니티 | `nubo-folio-layout`, `nubo-folio-home`, `nubo-folio-gallery` | `nubo-folio-login`, `nubo-folio-profile`, `nubo-folio-privacy`, `nubo-folio-error`, `nubo-folio-admin` |
+| **파란 화면** | 글이 많은 게시판 커뮤니티, 개발 도구 소개 | `nubo-bbs-layout`, `nubo-bbs-home`, `nubo-bbs-board` | `nubo-bbs-login`, `nubo-bbs-profile`, `nubo-bbs-privacy`, `nubo-bbs-error`, `nubo-bbs-admin` |
+
+폴리오와 파란 화면은 방문자가 보는 화면부터 운영자만 보는 관리 화면까지 한 가지 디자인 언어로 이어집니다. 이 스킨들은 틀만 새로 그리고 기능은 함께 쓰는 부품에서 가져오므로, 새 계열을 만들 때도 같은 방법을 쓰면 됩니다.
+
+| 스킨 | 스킨이 그리는 것 | 가져다 쓰는 부품 |
 | :--- | :--- | :--- |
-| **블록** | 여러 종류의 게시판을 함께 쓰는 커뮤니티 | `nubo-block-layout`, `nubo-block-home`, `nubo-block-board`, `nubo-block-blog` |
-| **전시실** | 사진 커뮤니티 | `nubo-exhibit-layout`, `nubo-exhibit-home`, `nubo-exhibit-gallery` |
-| **폴리오** | 사진을 크게 보여 주고 촬영 값을 읽는 사진 커뮤니티 | `nubo-folio-layout`, `nubo-folio-home`, `nubo-folio-gallery` |
-| **파란 화면** | 글이 많은 게시판 커뮤니티, 개발 도구 소개 | `nubo-bbs-layout`, `nubo-bbs-home`, `nubo-bbs-board` |
+| 인증 (`Login`, `Join`, `Logout`, `ResetPassword`, `ChangePassword`) | 제목과 둘레 | `~/components/auth/Auth*Form.vue`, 가입 단계는 `useJoinFlow()` |
+| 프로필 (`Profile.vue`) | 이름, 소개, 단추가 있는 머리 부분 | `~/components/profile/ProfileEditSheet.vue`, `ProfileBlockDialog.vue`, `ProfileTabs.vue`와 `User*Card`, `ItemShelf` |
+| 정책 (`Privacy.vue`) | 문서 둘레와 제목 모양 | `~/components/legal/LegalDocument.vue`. 약관·개인정보처리방침·면책 고지가 모두 이 스킨으로 열리며 어느 문서인지는 `kind` prop으로 받습니다 |
+| 오류 (`Error.vue`) | 화면 전체 | 레이아웃 밖에서 열리므로 색과 글꼴을 파일 안에서 직접 정합니다 |
+| 관리 화면 (`Admin.vue`) | 메뉴와 머리줄 | 메뉴는 `useAdminMenu(menu)`. `Dashboard.vue` 같은 메뉴별 화면이 없으면 미니멀 스킨의 화면이 열립니다 |
 
 `nubo-block-hub-home`은 블록 홈에 NUBO 소개를 얹은 nubohub.org용 홈입니다. 홈 스킨 폴더에 `Install.vue`가 있으면 `/install` 주소와 메뉴가 생기고, 없으면 404입니다. 블록 레이아웃은 메뉴 순서대로 게시판에 짙은 회색·중간 회색·옅은 회색·파랑을 배정하고, 스킨은 이를 `--board`(현재 게시판)와 `--board-<게시판 id>` 변수로 읽습니다.
 
@@ -44,6 +54,8 @@
 
 세트마다 고유한 장치가 있습니다.
 
+- **폴리오 (그 밖의 화면)**: 로그인과 가입은 카드 대신 파인더의 프레임 선 안에 두고 가입 단계를 눈금 위의 빨간 지표로 가리킵니다. 프로필은 작가 소개 쪽, 정책은 판권 쪽, 오류는 빈 컷 한 장, 관리 화면의 현재 메뉴는 빨간 지표입니다.
+- **파란 화면 (그 밖의 화면)**: 로그인과 프로필 머리 부분은 파란 화면 상자, 오류는 화면 전체가 파란 화면이며 `1`·`2`로 이동합니다. 관리 화면의 메뉴는 번호 메뉴이고 현재 메뉴는 노란 커서 막대입니다. 모서리는 모두 각지게 둡니다(`--radius: 0`).
 - **폴리오**: 사진 둘레를 흰 종이, 회색 벽, 암실로 바꿉니다(머리말의 단추나 `L` 키, `nubo-folio-wall` 쿠키와 `<html data-folio-wall>`). 유채색은 `--dot` 하나이며 현재 메뉴, 촬영 값, 좋아요만 가리킵니다. 갤러리 목록은 `크게`와 `밀착 인화`를 고르고, 사진 보기에서는 `I`로 정보를 접고 `J`·`K`로 앞뒤 글을 엽니다.
 - **파란 화면**: 밝은 화면에서는 머리말과 소개 영역만 파랗고, 어두운 화면에서는 전체가 파랗습니다. 파란 영역 안에 다른 요소를 넣으려면 `.bbs-screen`을 붙입니다. `/`나 `Ctrl+K`로 여는 명령줄은 번호, `go <게시판>`, 검색어를 받습니다(`app/utils/bbsCommand.ts`). 게시판 목록은 `j`·`k`·`Enter`로 읽습니다. 제목 글꼴 Galmuri11은 11px의 배수(22, 33, 44)로만 씁니다.
 

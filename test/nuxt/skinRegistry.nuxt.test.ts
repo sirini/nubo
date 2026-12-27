@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { resolveSkinComponentPath, useSkins } from "../../app/composables/useSkins"
+import { skinSetsOf } from "~/utils/skinSet"
 
 describe("built-in skin registry", () => {
   it("loads every configured default from a valid manifest", () => {
@@ -51,6 +52,24 @@ describe("built-in skin registry", () => {
     expect(resolveSkinComponentPath("nubo-bbs-board", "DefaultView", "DefaultView")).toMatch(
       /\/skins\/nubo-minimal-board\/DefaultView\.vue$/,
     )
+  })
+
+  it("gives the folio and blue screen families every kind of screen", () => {
+    const { installed } = useSkins()
+    const sets = skinSetsOf(installed.value)
+    for (const family of ["nubo-folio-", "nubo-bbs-"]) {
+      const set = sets.find((item) => item.prefix === family)
+      for (const type of ["layout", "home", "profile", "login", "privacy", "error", "admin"] as const) {
+        expect(set?.members[type], `${family}${type}`).toBe(`${family}${type}`)
+      }
+    }
+    // 관리 화면 스킨은 틀만 갖고, 각 메뉴의 화면은 기본 스킨에서 가져온다.
+    expect(resolveSkinComponentPath("nubo-bbs-admin", "Admin")).toMatch(/\/skins\/nubo-bbs-admin\/Admin\.vue$/)
+    for (const entry of ["Login", "Join", "Logout", "ResetPassword", "ChangePassword"]) {
+      for (const key of ["nubo-folio-login", "nubo-bbs-login"]) {
+        expect(resolveSkinComponentPath(key, entry)).toMatch(new RegExp(`/skins/${key}/${entry}\\.vue$`))
+      }
+    }
   })
 
   it("registers the block and exhibit skin sets with their own entries", () => {

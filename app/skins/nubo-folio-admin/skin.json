@@ -1,0 +1,11 @@
+{
+  "key": "nubo-folio-admin",
+  "name": "폴리오 관리화면 스킨",
+  "version": "1.0.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "무채색 지면에 가는 선으로 나눈 관리 화면입니다. 지금 있는 메뉴는 빨간 지표가 가리킵니다",
+  "preview": "preview.png",
+  "features": ["빨간 지표 메뉴", "모바일 메뉴 창", "흰 종이 / 회색 벽 / 암실"],
+  "min_nubo_version": "1.3.1"
+}

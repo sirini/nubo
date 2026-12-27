@@ -2,8 +2,7 @@
   <section class="flex min-h-[calc(100dvh-57px)] items-center justify-center px-4 py-12">
     <div class="w-full max-w-sm rounded-xl border border-border/80 bg-card p-7 sm:p-8">
       <header class="mb-6">
-        <p class="nubo-kicker">Signed out</p>
-        <h1 class="mt-2 text-2xl font-semibold tracking-[-0.03em] text-foreground">
+        <h1 class="text-2xl font-semibold tracking-[-0.03em] text-foreground">
           {{ t("auth.logoutTitle") }}
         </h1>
         <p class="mt-2 text-sm leading-6 text-muted-foreground">

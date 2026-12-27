@@ -63,7 +63,7 @@
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <div class="rounded-xl border border-border/80 bg-card p-4">
-        <p class="nubo-kicker">Posts</p>
+        <p class="nubo-kicker">{{ t("admin.statPosts") }}</p>
         <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
           {{ num(statPost.total) }}
         </p>
@@ -71,7 +71,7 @@
       </div>
 
       <div class="rounded-xl border border-border/80 bg-card p-4">
-        <p class="nubo-kicker">Comments</p>
+        <p class="nubo-kicker">{{ t("admin.statComments") }}</p>
         <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
           {{ num(statReply.total) }}
         </p>
@@ -79,7 +79,7 @@
       </div>
 
       <div class="rounded-xl border border-border/80 bg-card p-4">
-        <p class="nubo-kicker">Members</p>
+        <p class="nubo-kicker">{{ t("admin.statMembers") }}</p>
         <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
           {{ num(statUser.total) }}
         </p>
@@ -87,7 +87,7 @@
       </div>
 
       <div class="rounded-xl border border-border/80 bg-card p-4">
-        <p class="nubo-kicker">Visits</p>
+        <p class="nubo-kicker">{{ t("admin.statVisits") }}</p>
         <p class="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
           {{ num(statVisit.total) }}
         </p>
@@ -97,19 +97,19 @@
 
     <div class="grid gap-3 sm:grid-cols-3">
       <div class="rounded-xl border border-border/80 bg-surface/50 px-4 py-3.5">
-        <p class="nubo-kicker">Images</p>
+        <p class="nubo-kicker">{{ t("admin.statImages") }}</p>
         <p class="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
           {{ num(statImage.total) }}
         </p>
       </div>
       <div class="rounded-xl border border-border/80 bg-surface/50 px-4 py-3.5">
-        <p class="nubo-kicker">Files</p>
+        <p class="nubo-kicker">{{ t("admin.statFiles") }}</p>
         <p class="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
           {{ num(statFile.total) }}
         </p>
       </div>
       <div class="rounded-xl border border-border/80 bg-surface/50 px-4 py-3.5">
-        <p class="nubo-kicker">Upload Storage</p>
+        <p class="nubo-kicker">{{ t("admin.statStorage") }}</p>
         <p class="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
           {{ formatBytes(statUploadUsage) }}
         </p>
@@ -188,7 +188,7 @@
           >
             <div class="min-w-0">
               <p class="truncate text-sm text-foreground">
-                {{ recoverChars(stripTags(comment.content)) }}
+                {{ commentSummary(comment.content, { sticker: t("comment.summarySticker"), photo: t("comment.summaryPhoto") }) }}
               </p>
               <p class="nubo-meta mt-0.5 truncate">
                 {{ recoverChars(comment.writer.name) }} · {{ date(comment.date) }}

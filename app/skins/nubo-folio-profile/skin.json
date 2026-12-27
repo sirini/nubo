@@ -1,0 +1,11 @@
+{
+  "key": "nubo-folio-profile",
+  "name": "폴리오 프로필 스킨",
+  "version": "1.0.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "사진집의 작가 소개 쪽처럼 이름은 명조로, 레벨과 가입일은 각인 글꼴로 적습니다",
+  "preview": "preview.png",
+  "features": ["작가 소개 쪽", "각인 글꼴 정보", "흰 종이 / 회색 벽 / 암실"],
+  "min_nubo_version": "1.3.1"
+}

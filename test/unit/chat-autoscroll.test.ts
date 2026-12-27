@@ -15,9 +15,9 @@ describe("direct message auto scroll", () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 640, behavior: "smooth" })
   })
 
-  it("wires the built-in minimal profile skin to the shared last-message watcher", () => {
+  it("wires the shared profile conversation to the last-message watcher", () => {
     const sources = [
-      "app/skins/nubo-minimal-profile/components/AdvanceProfileConversation.vue",
+      "app/components/profile/ProfileConversation.vue",
     ].map((path) => readFileSync(resolve(process.cwd(), path), "utf8"))
 
     for (const source of sources) {

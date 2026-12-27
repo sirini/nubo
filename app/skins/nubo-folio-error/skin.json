@@ -1,0 +1,11 @@
+{
+  "key": "nubo-folio-error",
+  "name": "폴리오 오류 스킨",
+  "version": "1.0.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "없는 주소와 오류를 빈 컷 한 장으로 알립니다. 필름 가장자리의 숫자가 오류 번호입니다",
+  "preview": "preview.png",
+  "features": ["빈 컷", "필름 가장자리 번호", "밝은 화면 / 암실"],
+  "min_nubo_version": "1.3.1"
+}

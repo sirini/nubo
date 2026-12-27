@@ -64,6 +64,8 @@ const [{ data }] = await Promise.all([
   }),
   loadKinds(),
 ])
+// 아이템 기능을 끈 사이트에서는 이 주소가 없다.
+if (data.value && !data.value.success) throw createError({ statusCode: 404, statusMessage: "Not Found", fatal: true })
 const items = computed(() => (data.value?.success ? (data.value.result?.items ?? []) : []))
 const pageCount = computed(() => Math.max(1, Math.ceil((data.value?.result?.total ?? 0) / LIMIT)))
 

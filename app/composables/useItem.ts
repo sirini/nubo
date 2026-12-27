@@ -40,6 +40,14 @@ export const useItem = () => {
     requestItem: (param: ItemRequestParam) => reqPost<Resp<Item>>("/item/request", param),
 
     // 관리 화면
+    loadAdminKinds: () => reqGet<Resp<ItemKind[]>>("/admin/item/kinds", {}),
+    loadSetting: () => reqGet<Resp<{ enabled: boolean }>>("/admin/item/setting", {}),
+    saveSetting: (enabled: boolean) =>
+      $fetch<Resp<{ enabled: boolean }>>("/admin/item/setting", {
+        baseURL: config.public.apiBase,
+        method: "PUT",
+        body: { enabled },
+      }),
     loadAdminItems: (param: ItemListParam) =>
       reqGet<Resp<ItemListResult>>("/admin/item/list", param),
     saveItem: (param: ItemSaveParam) => reqPost<Resp<Item>>("/admin/item/save", param),

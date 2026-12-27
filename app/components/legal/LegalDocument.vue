@@ -1,8 +1,8 @@
 <template>
-  <article class="mx-auto w-full max-w-4xl px-4 py-10 sm:px-8 sm:py-14">
+  <article class="nubo-legal mx-auto w-full max-w-4xl px-4 py-10 sm:px-8 sm:py-14">
     <header class="border-b border-border pb-7">
       <p class="mb-3 text-sm text-muted-foreground">{{ config.public.title }} · {{ t("legal.servicePolicy") }}</p>
-      <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">{{ document.title }}</h1>
+      <h1 class="nubo-legal-title text-2xl font-semibold tracking-tight sm:text-3xl">{{ document.title }}</h1>
       <p v-if="!archived" class="mt-4 leading-7 text-muted-foreground">{{ document.intro }}</p>
       <p class="mt-4 text-sm text-muted-foreground">{{ t("legal.effectiveDate") }}: <time :datetime="archived ? previous?.date : document.effective">{{ archived ? previous?.date : document.effective }}</time></p>
       <nav :aria-label="t('legal.servicePolicy')" class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">

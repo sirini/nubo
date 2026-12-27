@@ -1,0 +1,11 @@
+{
+  "key": "nubo-bbs-login",
+  "name": "파란 화면 인증 스킨",
+  "version": "1.0.0",
+  "author": "sirini",
+  "website": "https://nubohub.org",
+  "description": "PC통신 접속 화면처럼 파란 화면 안에서 로그인하고 가입합니다",
+  "preview": "preview.png",
+  "features": ["파란 접속 화면", "로그인·가입·비밀번호 찾기", "밝은 화면 / 파란 화면"],
+  "min_nubo_version": "1.3.1"
+}

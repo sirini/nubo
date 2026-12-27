@@ -15,12 +15,12 @@
         </div>
 
         <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5" :aria-label="t('admin.menuAria')">
-          <div v-for="group in menuGroups" :key="group.title" class="space-y-1">
+          <div v-for="group in menuGroups" :key="group.key" class="space-y-1">
             <p class="nubo-kicker px-2.5 pb-1">{{ group.title }}</p>
             <NuxtLink
               v-for="item in group.items"
               :key="item.value"
-              :to="adminMenuPaths[item.value]"
+              :to="item.to"
               class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
               :class="
                 menu === item.value
@@ -67,11 +67,11 @@
                   </SheetDescription>
                 </SheetHeader>
                 <nav class="space-y-5 p-4">
-                  <div v-for="group in menuGroups" :key="group.title" class="space-y-1">
+                  <div v-for="group in menuGroups" :key="group.key" class="space-y-1">
                     <p class="nubo-kicker px-2.5 pb-1">{{ group.title }}</p>
                     <SheetClose v-for="item in group.items" :key="item.value" as-child>
                       <NuxtLink
-                        :to="adminMenuPaths[item.value]"
+                        :to="item.to"
                         class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
                         :class="
                           menu === item.value
@@ -116,77 +116,14 @@
 </template>
 
 <script setup lang="ts">
-import {
-  ArrowUpRightIcon,
-  AwardIcon,
-  CogIcon,
-  ExternalLinkIcon,
-  FileTextIcon,
-  LayoutDashboardIcon,
-  MailIcon,
-  MenuIcon,
-  MessageCircleWarningIcon,
-  PackageIcon,
-  PaletteIcon,
-  ShieldCheckIcon,
-  SlidersHorizontalIcon,
-  SmilePlusIcon,
-  SparklesIcon,
-  UsersIcon,
-} from "lucide-vue-next"
+import { ArrowUpRightIcon, CogIcon, ExternalLinkIcon, MenuIcon } from "lucide-vue-next"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
-import {
-  ADMIN_AI,
-  ADMIN_BADGE,
-  ADMIN_BOARD,
-  ADMIN_DASHBOARD,
-  ADMIN_ITEM,
-  ADMIN_MAIL,
-  ADMIN_REPORT,
-  ADMIN_SKIN,
-  ADMIN_STICKER,
-  ADMIN_SYSTEM,
-  ADMIN_USER,
-} from "~/types/admin"
-import { adminMenuPaths } from "~/utils/adminRoutes"
 
 defineOptions({ name: "NuboMinimalAdmin" })
 
 const config = useRuntimeConfig()
 const { t } = useI18n()
 const { panel, menu } = useNuboAdminContext()
-
-const menuGroups = computed(() => [
-  {
-    title: "Overview",
-    items: [{ label: t("admin.menuDashboard"), value: ADMIN_DASHBOARD, icon: LayoutDashboardIcon }],
-  },
-  {
-    title: "Community",
-    items: [
-      { label: t("admin.menuBoard"), value: ADMIN_BOARD, icon: FileTextIcon },
-      { label: t("admin.menuUser"), value: ADMIN_USER, icon: UsersIcon },
-      { label: t("admin.menuBadge"), value: ADMIN_BADGE, icon: AwardIcon },
-      { label: t("admin.menuReport"), value: ADMIN_REPORT, icon: MessageCircleWarningIcon },
-      { label: t("adminItem.title"), value: ADMIN_ITEM, icon: PackageIcon },
-      { label: t("adminSticker.title"), value: ADMIN_STICKER, icon: SmilePlusIcon },
-      { label: t("admin.menuMail"), value: ADMIN_MAIL, icon: MailIcon },
-    ],
-  },
-  {
-    title: "System",
-    items: [
-      { label: t("admin.menuSystem"), value: ADMIN_SYSTEM, icon: SlidersHorizontalIcon },
-      { label: t("admin.menuAi"), value: ADMIN_AI, icon: SparklesIcon },
-      { label: t("admin.menuLogs"), value: "Logs" as const, icon: ShieldCheckIcon },
-      { label: t("admin.menuSkin"), value: ADMIN_SKIN, icon: PaletteIcon },
-    ],
-  },
-])
-
-const activeLabel = computed(
-  () =>
-    menuGroups.value.flatMap((group) => group.items).find((item) => item.value === menu.value)?.label ||
-    t("admin.menuDashboard"),
-)
+const { groups: menuGroups, active } = useAdminMenu(menu)
+const activeLabel = computed(() => active.value.label)
 </script>

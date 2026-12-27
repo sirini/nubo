@@ -8,7 +8,7 @@
  *   .bbs-screen  밝은 화면에서도 그 안쪽을 파란 화면으로 바꾸는 영역
  */
 :root[data-nubo-theme="bbs"] {
-  --radius: 0.25rem;
+  --radius: 0rem;
   --font-display: "Galmuri11", "Pretendard Variable", sans-serif;
 
   --bbs-screen: #1d2bc6;
