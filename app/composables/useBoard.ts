@@ -67,11 +67,11 @@ export const useBoard = () => {
   }
 
   // 조회수 기록은 초기 SSR 데이터와 별도 요청으로 처리합니다.
-  const recordBoardViewHit = async (param: BoardViewParam) => {
-    return await $fetch<Resp<BoardViewResult | TradeViewResult>>("/board/view", {
+  const recordBoardViewHit = async (id: string, postUid: number) => {
+    return await $fetch<Resp<null>>("/board/hit", {
       baseURL: config.public.apiBase,
-      method: "GET",
-      query: { ...param, needUpdateHit: true },
+      method: "POST",
+      body: { id, postUid },
     })
   }
 

@@ -88,12 +88,7 @@ export const useBoardStore = defineStore("board", () => {
   }
 
   const recordViewHit = async (id: string, postUid: number) => {
-    const response = await recordBoardViewHit({
-      id,
-      postUid,
-      latestLimit: latestLimit.value,
-      needUpdateHit: true,
-    })
+    const response = await recordBoardViewHit(id, postUid)
     return response.success
   }
 
