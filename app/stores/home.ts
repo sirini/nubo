@@ -20,6 +20,8 @@ export const useHomeStore = defineStore("home", () => {
     markMyNotificationRead,
     markAllMyNotificationsRead,
   } = useHome()
+  const keepSearching = useContinuedSearch()
+  let searchMore: AbortController | undefined
   const bunch = ref<number>(20)
   const error = ref<unknown>(null)
   const initialized = ref<boolean>(false)
@@ -35,6 +37,8 @@ export const useHomeStore = defineStore("home", () => {
     return labels
   })
   const isLastPost = ref<boolean>(false)
+  // 아직 살펴보지 않은 오래된 글이 있다. continueSearch로 이어서 찾는다.
+  const isSearching = ref<boolean>(false)
   const isLanding = ref<boolean>(true)
   const posts = ref<HomePostItem[]>([])
   const sinceUid = ref<number>(0)
@@ -75,9 +79,31 @@ export const useHomeStore = defineStore("home", () => {
       return
     }
 
-    if (opts?.reset) sinceUid.value = 0
+    if (opts?.reset) {
+      sinceUid.value = 0
+      isLastPost.value = false
+    }
     mergePosts(response.result ?? [])
+    isSearching.value = !!response.searching
     initialized.value = true
+  }
+
+  // 다 찾지 못한 검색을 이어서 하기
+  const continueSearch = async (signal: AbortSignal) => {
+    if (!isSearching.value) return
+    const param = { sinceUid: sinceUid.value, bunch: bunch.value, option: option.value, keyword: keyword.value }
+    const before = posts.value.length
+    await keepSearching(
+      () => posts.value.length - (param.sinceUid ? before : 0),
+      async () => {
+        const response = await loadMorePosts(param, signal)
+        if (signal.aborted || !response.success) return false
+        mergePosts(response.result)
+        isSearching.value = !!response.searching
+        return isSearching.value
+      },
+      signal,
+    )
   }
 
   // 지정된 게시판 ID로 게시글들 가져오기
@@ -122,6 +148,16 @@ export const useHomeStore = defineStore("home", () => {
       return
     }
     mergePosts(response.result)
+    isSearching.value = !!response.searching
+    if (isSearching.value) {
+      searchMore?.abort()
+      searchMore = new AbortController()
+      await continueSearch(searchMore.signal)
+    }
+    if (posts.value.at(-1)?.uid === last) {
+      isLastPost.value = true
+      return
+    }
     toast(`✅ 이전 게시글들을 가져왔습니다`)
   }
 
@@ -200,11 +236,13 @@ export const useHomeStore = defineStore("home", () => {
     optionLabels,
     isLanding,
     isLastPost,
+    isSearching,
     posts,
     sinceUid,
     notifications,
 
     getInitLatestPosts,
+    continueSearch,
     getInitLatestPostsById,
     getInitMenus,
     loadMore,

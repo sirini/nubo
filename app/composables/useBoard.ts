@@ -86,6 +86,15 @@ export const useBoard = () => {
     return data.value
   }
 
+  // 다 찾지 못한 검색을 이어서 하기
+  const continueBoardList = async (param: BoardListParam, signal: AbortSignal) => {
+    return await $fetch<Resp<BoardListResult | TradeListResult>>("/board/list", {
+      baseURL: config.public.apiBase,
+      query: param,
+      signal,
+    })
+  }
+
   // 특정 회원의 최근 (댓)글들 가져오기
   const loadInitUserLatestContent = async (targetUserUid: number, limit: number = 5) => {
     const { data } = await useFetch<Resp<BoardWriterLatestContent>>("/board/user/latest", {
@@ -165,6 +174,7 @@ export const useBoard = () => {
     loadBoardView,
     recordBoardViewHit,
     loadInitBoardList,
+    continueBoardList,
     loadInitUserLatestContent,
     loadMyStudio,
     like,

@@ -24,6 +24,7 @@ export const useBoardStore = defineStore("board", () => {
     loadInitBoardView,
     recordBoardViewHit,
     loadInitBoardList,
+    continueBoardList,
     loadMoveTargets,
     movePost,
     reaction,
@@ -32,6 +33,7 @@ export const useBoardStore = defineStore("board", () => {
     removePost,
   } = useBoard()
   const trade = useTradeStore()
+  const keepSearching = useContinuedSearch()
   const error = ref<unknown>(null)
   const latestLimit = ref<number>(5)
   const isLoading = ref<boolean>(false)
@@ -109,9 +111,13 @@ export const useBoardStore = defineStore("board", () => {
       toast(`❌ 게시글 목록을 가져오지 못했습니다: ${apiErrorText(response?.error, t)}`)
       return
     }
+    showList(response.result)
+  }
+
+  const showList = (loaded: BoardListResult | TradeListResult) => {
     let normalized: BoardListResult
-    if (response.result.config.type === BOARD.TRADE) {
-      const result = response.result as TradeListResult
+    if (loaded.config.type === BOARD.TRADE) {
+      const result = loaded as TradeListResult
       trade.setList([...result.notices, ...result.posts])
       normalized = {
         ...result,
@@ -119,7 +125,7 @@ export const useBoardStore = defineStore("board", () => {
         posts: result.posts.map((item) => item.post),
       }
     } else {
-      normalized = response.result as BoardListResult
+      normalized = loaded as BoardListResult
     }
     normalized.notices.map((notice) => {
       notice.title = recoverChars(notice.title)
@@ -132,6 +138,22 @@ export const useBoardStore = defineStore("board", () => {
       Object.assign(post, normalizeReactionState(post))
     })
     list.value = normalized
+  }
+
+  // 다 찾지 못한 검색을 이어서 하기
+  const continueSearch = async (id: string, signal: AbortSignal) => {
+    if (!list.value.isSearching) return
+    const param = { ...trade.filterQuery, id, option: option.value, keyword: keyword.value, page: page.value }
+    await keepSearching(
+      () => list.value.posts.length,
+      async () => {
+        const response = await continueBoardList(param, signal)
+        if (signal.aborted || !response.success) return false
+        showList(response.result)
+        return !!response.result.isSearching
+      },
+      signal,
+    )
   }
 
   // 첨부파일 다운로드하기
@@ -370,6 +392,7 @@ export const useBoardStore = defineStore("board", () => {
     getInitView,
     recordViewHit,
     getInitList,
+    continueSearch,
     downloadFile,
     originalImageUrl,
     setPostReaction,

@@ -239,6 +239,8 @@ export type BoardListResult = {
   posts: BoardListItem[]
   blackList: number[]
   isAdmin: boolean
+  // 아직 살펴보지 않은 오래된 글이 있다. 같은 요청을 다시 보내면 이어서 찾은 결과를 받는다. 이전 GOAPI에는 없다.
+  isSearching?: boolean
 }
 
 // JWT 사용자의 작품 스튜디오 정렬 방식

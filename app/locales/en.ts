@@ -505,6 +505,8 @@ export const en = {
     comments: "Comments",
     readingTime: "{min} min read",
     noPosts: "No posts yet.",
+    searchStillLooking: "Still searching. Looking through older posts.",
+    searchContinues: "Looking for more in older posts.",
     noArticlesTitle: "No articles yet",
     noArticlesDesc: "Be the first to write an article.",
     noBlogPosts: "No published posts yet.",

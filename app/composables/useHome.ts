@@ -61,15 +61,9 @@ export const useHome = () => {
     return data.value
   }
 
-  // 홈 화면에서 이전 게시글들을 더 가져오기
-  const loadMorePosts = async (param: HomeLatestPostsParams) => {
-    const { data } = await useFetch<Resp<HomePostItem[]>>("/home/latest", {
-      $fetch: useSsrFetch(),
-      baseURL: config.public.apiBase,
-      method: "GET",
-      query: param,
-    })
-    return data.value
+  // 홈 화면에서 이전 게시글들을 더 가져오기. 단추를 누를 때마다 번호가 바뀌므로 화면 자료로 저장하지 않는다.
+  const loadMorePosts = async (param: HomeLatestPostsParams, signal?: AbortSignal) => {
+    return await $fetch<Resp<HomePostItem[]>>("/home/latest", { baseURL: config.public.apiBase, query: param, signal })
   }
 
   // 홈 화면에서 나에게 온 알림 목록들 가져오기

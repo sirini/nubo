@@ -502,6 +502,8 @@ export const ko = {
     comments: "댓글",
     readingTime: "{min}분 읽기",
     noPosts: "등록된 게시글이 없습니다.",
+    searchStillLooking: "아직 찾는 중입니다. 오래된 글까지 살펴보고 있습니다.",
+    searchContinues: "오래된 글에서 더 찾고 있습니다.",
     noArticlesTitle: "등록된 소식이 아직 없습니다",
     noArticlesDesc: "첫 번째 기사를 작성해 보세요.",
     noBlogPosts: "아직 발행된 글이 없습니다.",

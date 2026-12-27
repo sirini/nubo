@@ -39,5 +39,13 @@ board.keyword = decodeURIComponent(keyword.value)
 
 await board.getInitList(boardId.value, route.query)
 
+const event = useRequestEvent()
+// 덜 찾은 화면은 다른 방문자에게 다시 보내지 않는다.
+if (event && board.list.isSearching) event.context.unfinishedPage = true
+
+const search = new AbortController()
+onMounted(() => void board.continueSearch(boardId.value, search.signal))
+onBeforeUnmount(() => search.abort())
+
 provide(nuboListKey, useListProvider())
 </script>

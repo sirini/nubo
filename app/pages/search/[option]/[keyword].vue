@@ -26,5 +26,13 @@ if (!useNuxtApp().isHydrating || !home.initialized) {
   await home.getInitLatestPosts({ reset: true })
 }
 
+const event = useRequestEvent()
+// 덜 찾은 화면은 다른 방문자에게 다시 보내지 않는다.
+if (event && home.isSearching) event.context.unfinishedPage = true
+
+const search = new AbortController()
+onMounted(() => void home.continueSearch(search.signal))
+onBeforeUnmount(() => search.abort())
+
 provide(nuboHomeKey, useHomeProvider())
 </script>
