@@ -95,6 +95,7 @@
 - Nuxt/Nitro의 `swr`·`isr`는 쓰지 않는다. 시간으로만 만료되고, 켠 경로에서는 로그인 쿠키를 지운 채 그려 회원에게도 비회원 화면이 나간다.
 - GOAPI는 게시판 설정과 권한 기준을 메모리에 두고 쓴다(`internal/changes`). 설정을 바꾸는 요청이 처리되는 동안에는 쓰지 않고 끝나면 비운다. DB를 직접 고치면 최대 10초 뒤에 반영된다. 조회 수는 2초마다 모아서 저장한다.
 - 서버는 버튼, 아이콘, 아바타, 닫힌 팝업의 여는 버튼을 Vue 컴포넌트로 만들지 않고 바로 HTML로 쓴다(`app/ssr/fastRender.ts`). 이 부품의 템플릿을 바꾸면 여기도 함께 바꾼다. 결과는 Vue가 그린 것과 같아야 하며 `NUBO_FAST_RENDER=0`으로 끄고 비교할 수 있다.
+- 서버 빌드에서만 Vue 서버 렌더러, Pinia, Vue Router, devalue의 반복 작업을 줄인다(`nuxt.config.ts`의 `serverPatches`). 라이브러리를 올린 뒤 빌드 기록에 “모양이 바뀌어”라는 경고가 있으면 그 자리를 새 코드에 맞춘다. 그대로 두어도 느려질 뿐 동작은 같다.
 - 본문은 `sanitizeSimpleHtml`이 먼저 확인하고, 단순하고 바르게 닫힌 글이 아니면 DOMPurify가 정제한다. 두 결과는 같아야 한다.
 - 화면을 그릴 때의 조회는 `useSsrFetch()`로 GOAPI를 바로 읽는다. 새 조회를 추가하면 `server/utils/ssrFetch.ts`의 목록에도 넣는다.
 

@@ -36,32 +36,93 @@ const skinSitemaps = (): Record<string, (string | { path: string })[]> =>
       }),
   )
 
-// 서버에서 자주 그리는 작은 부품을 app/ssr/fastRender.ts가 먼저 그리게 한다.
-// Vue가 바뀌어 넣을 자리를 찾지 못하면 빌드는 그대로 되고 모든 부품을 Vue가 그린다.
-const fastRenderPlugin = () => {
-  const target = /function renderComponentVNode\(vnode, parentComponent = null, slotScopeId\) \{/
-  return {
-    name: "nubo:fast-render",
-    transform(code: string, id: string) {
-      if (!/@vue\/server-renderer\/dist\/server-renderer\.esm-bundler\.js/.test(id)) return
-      if (!target.test(code)) {
-        console.warn("[nubo] Vue 서버 렌더러의 모양이 바뀌어 빠른 부품 그리기를 끕니다.")
-        return
-      }
-      return {
-        code: code.replace(
-          target,
-          `function renderComponentVNode(vnode, parentComponent = null, slotScopeId) {
+// 서버에서 화면을 그릴 때만 라이브러리의 반복 작업을 줄인다. 결과는 원래와 같다.
+// 고칠 자리는 정확히 한 번 나와야 한다. 라이브러리의 모양이 바뀌면 경고하고 그 라이브러리는 원래대로 둔다.
+type ServerPatch = { name: string; file: RegExp; steps: [from: string, to: string][] }
+const serverPatches: ServerPatch[] = [
+  {
+    // 작은 UI 부품은 컴포넌트를 만들지 않고 HTML을 바로 적는다(app/ssr/fastRender.ts). 모르는 것은 Vue가 그린다.
+    name: "Vue 서버 렌더러",
+    file: /@vue\/server-renderer\/dist\/server-renderer\.esm-bundler\.js/,
+    steps: [
+      [
+        "function renderComponentVNode(vnode, parentComponent = null, slotScopeId) {",
+        `function renderComponentVNode(vnode, parentComponent = null, slotScopeId) {
   const renderFast = globalThis.__nuboRenderFast;
   return (renderFast && renderFast(vnode, parentComponent, slotScopeId, renderComponentWithVue)) || renderComponentWithVue(vnode, parentComponent, slotScopeId);
 }
 function renderComponentWithVue(vnode, parentComponent = null, slotScopeId) {`,
-        ),
-        map: null,
-      }
+      ],
+    ],
+  },
+  {
+    // 저장소의 값을 반응형 프록시에 한 번, 원본에 한 번 넣는다. 서버는 화면을 다시 그리지 않으므로 원본에만 넣는다.
+    name: "Pinia",
+    file: /\/pinia\/dist\/pinia\.m?js/,
+    steps: [
+      ["assign(store, setupStore);\n\tassign(toRaw(store), setupStore);", "assign(toRaw(store), setupStore);"],
+      ["pinia.state.value[$id][key] = prop;", "(isRef(prop) ? toRaw(pinia.state.value[$id]) : pinia.state.value[$id])[key] = prop;"],
+    ],
+  },
+  {
+    // 요청마다 라우터를 새로 만들면서 모든 주소 규칙을 다시 해석한다. 해석한 결과는 바뀌지 않으므로 다시 쓴다.
+    name: "Vue Router",
+    file: /\/vue-router\/dist\/.*\.m?js/,
+    steps: [
+      [
+        "function createRouteRecordMatcher(record, parent, options) {\n\tconst parser = tokensToParser(tokenizePath(record.path), options);",
+        `const nuboParsers = new Map();
+function nuboParser(path, options) {
+  const key = JSON.stringify([path, options.strict, options.start, options.end, options.sensitive]);
+  let parser = nuboParsers.get(key);
+  if (!parser) {
+    parser = tokensToParser(tokenizePath(path), options);
+    if (nuboParsers.size < 1000) nuboParsers.set(key, parser);
+  }
+  return assign({}, parser);
+}
+function createRouteRecordMatcher(record, parent, options) {
+	const parser = nuboParser(record.path, options);`,
+      ],
+    ],
+  },
+  {
+    // 화면 자료의 글자와 숫자 하나하나를 사용자 정의 변환기 여덟 개에 물어본다. 변환기는 객체만 다룬다.
+    name: "devalue",
+    file: /\/devalue\/src\/stringify\.js/,
+    steps: [["for (const { key, fn } of custom) {", "if (type !== 'string' && type !== 'number' && type !== 'boolean') for (const { key, fn } of custom) {"]],
+  },
+]
+const serverPatchPlugin = () => {
+  const applied = new Set<string>()
+  return {
+    name: "nubo:server-patches",
+    transform(code: string, id: string) {
+      const patch = serverPatches.find(({ file }) => file.test(id))
+      if (!patch) return
+      if (patch.steps.some(([from]) => code.split(from).length !== 2)) return
+      applied.add(patch.name)
+      return { code: patch.steps.reduce((result, [from, to]) => result.replace(from, () => to), code), map: null }
+    },
+    buildEnd() {
+      for (const { name } of serverPatches) if (!applied.has(name)) console.warn(`[nubo] ${name}의 모양이 바뀌어 원래 방식으로 둡니다.`)
     },
   }
 }
+
+// 여러 화면이 나눠 쓰는 아이콘이 파일 하나씩이 되지 않게 한 파일로 모은다. Nuxt가 정한 묶음은 그대로 둔다.
+// 다른 작은 부품까지 묶으면 그 부품이 쓰는 큰 코드를 모든 화면이 받게 되므로 아이콘만 묶는다.
+const iconChunkPlugin = () => ({
+  name: "nubo:icon-chunk",
+  enforce: "post" as const,
+  applyToEnvironment: (environment: { name: string }) => environment.name === "client",
+  outputOptions(options: { codeSplitting?: unknown }) {
+    const current = options.codeSplitting
+    if (!current || typeof current !== "object" || !("groups" in current) || !Array.isArray(current.groups)) return
+    const icons = { name: "icons", test: /lucide-vue-next.*icons/, minShareCount: 3 }
+    return { ...options, codeSplitting: { ...current, groups: [...current.groups, icons] } }
+  },
+})
 
 export default defineNuxtConfig({
   srcDir: "app/",
@@ -120,7 +181,7 @@ export default defineNuxtConfig({
   // UI 스타일
   css: ["~/assets/css/theme.css", "~/assets/css/tailwind.css", "~/assets/css/font.css"],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), iconChunkPlugin()],
     optimizeDeps: {
       include: [
         "clsx",
@@ -198,7 +259,8 @@ export default defineNuxtConfig({
 
   // 업로드 폴더 경로 설정
   nitro: {
-    rollupConfig: { plugins: [fastRenderPlugin()] },
+    externals: { inline: ["pinia", "vue-router", "devalue"] },
+    rollupConfig: { plugins: [serverPatchPlugin()] },
     // 스크립트와 스타일을 빌드할 때 압축해 둔다. 앞단 Nginx에 압축 설정이 없어도 4분의 1 크기로 나간다.
     compressPublicAssets: { gzip: true, brotli: true },
     publicAssets:
