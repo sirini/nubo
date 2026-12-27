@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest"
+import { beforeAll, describe, expect, it } from "vitest"
 import {
   LOCALE_MESSAGES,
   LOCALE_REGISTRY,
+  loadLocale,
   matchSupportedLocale,
   parseAcceptLanguage,
   resolveMessage,
@@ -21,6 +22,8 @@ const collectKeys = (obj: Record<string, unknown>, prefix = ""): string[] => {
 }
 
 describe("i18n locale core", () => {
+  beforeAll(() => Promise.all(LOCALE_REGISTRY.map((item) => loadLocale(item.code))))
+
   it("matches exact and primary language subtags", () => {
     expect(matchSupportedLocale("ko")).toBe("ko")
     expect(matchSupportedLocale("ko-KR")).toBe("ko")

@@ -1,6 +1,6 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime"
 import { defineComponent, h, nextTick } from "vue"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import LegalLinks from "../../app/components/legal/LegalLinks.vue"
 
 describe("reactive i18n switching", () => {
@@ -40,8 +40,8 @@ describe("reactive i18n switching", () => {
     expect(wrapper.text()).toContain("개인정보처리방침")
 
     await wrapper.get('[data-testid="switch-en"]').trigger("click")
-    await nextTick()
-    expect(wrapper.text()).toContain("Terms of Service")
+    // 처음 고른 언어는 언어팩을 받은 뒤에 바뀐다.
+    await vi.waitFor(() => expect(wrapper.text()).toContain("Terms of Service"))
     expect(wrapper.text()).toContain("Privacy Policy")
 
     await wrapper.get('[data-testid="switch-ko"]').trigger("click")

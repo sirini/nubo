@@ -1,5 +1,4 @@
-import { en } from "./en"
-import { ko, type LocaleMessagesSchema } from "./ko"
+import type { LocaleMessagesSchema } from "./ko"
 import type { DeepStringRecord, DotPath, LocaleDefinition } from "./types"
 
 export type LocaleMessages = DeepStringRecord<LocaleMessagesSchema>
@@ -8,7 +7,7 @@ export type MessageKey = DotPath<LocaleMessagesSchema>
 /**
  * 지원하는 언어팩 레지스트리.
  * 새 언어(예: ja, zh-CN)를 추가할 때는 해당 메시지 파일을 추가하고
- * 아래 배열과 LOCALE_MESSAGES 맵에 등록하면 자동으로 스위처와 SSR 감지에 반영됩니다.
+ * 아래 배열과 localeLoaders에 등록하면 자동으로 스위처와 SSR 감지에 반영됩니다.
  */
 export const LOCALE_REGISTRY = [
   {
@@ -31,9 +30,16 @@ export type SupportedLocale = (typeof LOCALE_REGISTRY)[number]["code"]
 
 export const DEFAULT_LOCALE: SupportedLocale = "ko"
 
-export const LOCALE_MESSAGES: Record<SupportedLocale, LocaleMessages> = {
-  ko,
-  en,
+// 언어팩은 크므로 브라우저는 지금 쓰는 언어만 받는다. loadLocale로 읽은 뒤에 쓸 수 있다.
+const localeLoaders: Record<SupportedLocale, () => Promise<LocaleMessages>> = {
+  ko: () => import("./ko").then((module) => module.ko),
+  en: () => import("./en").then((module) => module.en),
+}
+
+export const LOCALE_MESSAGES: Partial<Record<SupportedLocale, LocaleMessages>> = {}
+
+export const loadLocale = async (code: SupportedLocale) => {
+  LOCALE_MESSAGES[code] ??= await localeLoaders[code]()
 }
 
 export const SUPPORTED_LOCALE_CODES: readonly SupportedLocale[] = LOCALE_REGISTRY.map(
@@ -95,7 +101,7 @@ export const parseAcceptLanguage = (header?: string | null): SupportedLocale | n
   return null
 }
 
-const lookupDotPath = (messages: LocaleMessages, key: string): string | null => {
+const lookupDotPath = (messages: LocaleMessages | undefined, key: string): string | null => {
   const segments = key.split(".")
   let current: unknown = messages
   for (const segment of segments) {
@@ -119,7 +125,7 @@ export const interpolateMessage = (
 }
 
 /**
- * 현재 로케일 -> en -> ko 순으로 안전하게 메시지를 조회하고 파라미터를 치환합니다.
+ * 현재 로케일 -> en -> ko 순으로(읽어 둔 언어만) 안전하게 메시지를 조회하고 파라미터를 치환합니다.
  */
 export const resolveMessage = (
   locale: SupportedLocale,

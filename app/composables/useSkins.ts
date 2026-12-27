@@ -1,7 +1,7 @@
 import type { AdminSkinInfo, AdminSkinType } from "~/types/admin"
 import type { Resp } from "~/types/common"
 import type { Component } from "vue"
-import { z } from "zod"
+import { checkSkinManifest, type SkinManifest } from "~/utils/skinManifest"
 
 const defaults: Record<AdminSkinType, string> = {
   layout: "nubo-minimal-layout",
@@ -16,24 +16,6 @@ const defaults: Record<AdminSkinType, string> = {
 
 const manifests = import.meta.glob("~/skins/*/skin.json", { eager: true, import: "default" })
 const components = import.meta.glob("~/skins/*/*.vue")
-const manifestSchema = z.object({
-  key: z.string().regex(/^[a-z0-9_-]{3,80}$/),
-  name: z.string().min(1),
-  version: z.string().regex(/^\d+\.\d+\.\d+$/),
-  author: z.string().min(1),
-  website: z.string().url(),
-  description: z.string().min(1),
-  preview: z.string().min(1),
-  screenshots: z.array(z.string().min(1)).max(9).optional(),
-  features: z.array(z.string()),
-  // 홈 스킨이 pages/에 둔 화면 가운데 메뉴에 보일 것
-  menu: z.array(z.object({ path: z.string().regex(/^\/[\w/-]+$/), label: z.record(z.string(), z.string().min(1)) })).optional(),
-  // 사이트맵에 넣을 홈 스킨 화면의 주소. 제목을 함께 적으면 /llms.txt에도 나온다.
-  sitemap: z
-    .array(z.union([z.string().regex(/^\/[\w/-]+$/), z.object({ path: z.string().regex(/^\/[\w/-]+$/), title: z.string().min(1), text: z.string().optional() })]))
-    .optional(),
-  min_nubo_version: z.string().regex(/^\d+\.\d+\.\d+$/),
-})
 
 const builtInBoardSkin = (entry: string) => {
   if (entry.startsWith("Blog")) return "nubo-minimal-blog"
@@ -85,9 +67,9 @@ const versionAtLeast = (current: string, minimum: string) => {
 
 const readRegistry = (currentVersion: string) => Object.entries(manifests).map(([path, value]) => {
   const directoryKey = path.split("/").slice(-2)[0] || ""
-  const parsed = manifestSchema.safeParse(value)
-  if (!parsed.success) return { path, issues: [`manifest 형식 오류: ${parsed.error.issues[0]?.message || "알 수 없는 오류"}`], skins: [] as AdminSkinInfo[] }
-  const manifest = parsed.data
+  const problem = checkSkinManifest(value)
+  if (problem) return { path, issues: [`manifest 형식 오류: ${problem}`], skins: [] as AdminSkinInfo[] }
+  const manifest = value as SkinManifest
   const issues: string[] = []
   if (manifest.key !== directoryKey) issues.push(`key(${manifest.key})와 폴더명(${directoryKey})이 다릅니다`)
   if (!versionAtLeast(currentVersion, manifest.min_nubo_version)) issues.push(`NUBO ${manifest.min_nubo_version} 이상이 필요합니다`)

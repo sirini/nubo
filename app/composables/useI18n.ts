@@ -2,6 +2,7 @@ import {
   DEFAULT_LOCALE,
   LOCALE_REGISTRY,
   getLocaleDefinition,
+  loadLocale,
   matchSupportedLocale,
   resolveMessage,
   type MessageKey,
@@ -38,6 +39,9 @@ export const useI18n = () => {
     const matched = matchSupportedLocale(nextLocale)
     if (!matched) return false
 
+    // 언어팩을 받지 못하면 지금 언어를 그대로 쓴다.
+    const ready = await loadLocale(matched).then(() => true, () => false)
+    if (!ready) return false
     locale.value = matched
     localeCookie.value = matched
 
@@ -63,6 +67,7 @@ export const useI18n = () => {
   const syncLocaleFromUser = async (userLocale?: string | null) => {
     const serverMatched = matchSupportedLocale(userLocale)
     if (serverMatched) {
+      await loadLocale(serverMatched)
       locale.value = serverMatched
       localeCookie.value = serverMatched
       return
