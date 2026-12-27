@@ -161,8 +161,18 @@ export default defineNuxtConfig({
     "@vueuse/nuxt",
   ],
 
+  hooks: {
+    // Nuxt는 앞으로 쓸지도 모를 화면의 스크립트까지 모두 미리 받게 하는 링크를 페이지마다 200개 넘게 넣는다.
+    // 다른 화면의 스크립트는 링크가 보이거나 누를 때 받으므로, 지금 화면에 필요한 것만 남긴다.
+    "build:manifest"(manifest) {
+      for (const item of Object.values(manifest)) item.prefetch = false
+    },
+  },
+
   // 업로드 폴더 경로 설정
   nitro: {
+    // 스크립트와 스타일을 빌드할 때 압축해 둔다. 앞단 Nginx에 압축 설정이 없어도 4분의 1 크기로 나간다.
+    compressPublicAssets: { gzip: true, brotli: true },
     publicAssets:
       process.env.NODE_ENV === "development"
         ? [

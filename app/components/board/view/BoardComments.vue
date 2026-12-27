@@ -84,11 +84,13 @@
 <script setup lang="ts">
 import { LoaderCircleIcon } from "lucide-vue-next"
 import CommentNode from "~/components/comment/CommentNode.vue"
-import NuboTiptapEditor from "~/components/editor/NuboTiptapEditor.vue"
 import StickerPicker from "~/components/sticker/StickerPicker.vue"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { useNuboViewContext } from "~/providers/contexts/view"
 import { buildCommentTree } from "~/types/comment"
+
+// 편집기는 크므로 댓글을 쓸 수 있는 회원에게만 따로 받게 한다.
+const NuboTiptapEditor = defineAsyncComponent(() => import("~/components/editor/NuboTiptapEditor.vue"))
 
 const { t } = useI18n()
 const { content } = useNuboEditorContext()
