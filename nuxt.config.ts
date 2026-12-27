@@ -119,7 +119,17 @@ function nuboParser(path, options) {
 function createRouteRecordMatcher(record, parent, options) {
 	const parser = nuboParser(record.path, options);`,
       ],
+      [
+        "const matcher = options.matcher || createRouterMatcher(options.routes, options);",
+        "const matcher = options.matcher || (globalThis.__nuboMatcher ??= createRouterMatcher(options.routes, options));",
+      ],
     ],
+  },
+  {
+    // 주소 규칙을 요청끼리 함께 쓰므로 화면이 등록하는 '떠나기 전에' 함수를 담아 두지 않는다. 서버에서는 화면을 떠나는 일이 없다.
+    name: "Vue Router의 이동 확인",
+    file: /\/vue-router\/dist\/.*\.m?js/,
+    steps: [["function registerGuard(activeRecordRef, name, guard) {", "function registerGuard(activeRecordRef, name, guard) {\n\treturn;"]],
   },
   {
     // 화면 자료의 글자와 숫자 하나하나를 사용자 정의 변환기 여덟 개에 물어본다. 변환기는 객체만 다룬다.
@@ -134,9 +144,8 @@ const serverPatchPlugin = () => {
   return {
     name: "nubo:server-patches",
     transform(code: string, id: string) {
-      const patch = serverPatches.find(({ file }) => file.test(id))
+      const patch = serverPatches.find(({ file, steps }) => file.test(id) && steps.every(([from]) => code.split(from).length === 2))
       if (!patch) return
-      if (patch.steps.some(([from]) => code.split(from).length !== 2)) return
       applied.add(patch.name)
       return { code: patch.steps.reduce((result, [from, to]) => result.replace(from, () => to), code), map: null }
     },
