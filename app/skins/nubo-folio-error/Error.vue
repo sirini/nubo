@@ -68,7 +68,7 @@ const goBack = () => {
   background: var(--paper);
   color: var(--ink);
 }
-:global(.dark) .folio-error {
+:global(.dark .folio-error) {
   --paper: #0e0e0e;
   --ink: #ebebeb;
   --dim: #a2a2a2;
