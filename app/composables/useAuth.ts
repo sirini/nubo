@@ -21,6 +21,7 @@ export const useAuth = () => {
   // 사용자 정보를 기존 토큰 정보로 가져와서 반환
   const loadInitUserInfo = async () => {
     const { data } = await useFetch<Resp<UserMyResult>>("/auth/load", {
+      $fetch: useSsrFetch(),
       baseURL: config.public.apiBase,
       method: "GET",
     })

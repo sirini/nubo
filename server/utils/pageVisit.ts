@@ -1,6 +1,6 @@
 import { getCookie, getRequestURL, type H3Event } from "h3"
-import { $fetch } from "ofetch"
 import { AUTH_KEY } from "~/types/common"
+import { postJson } from "./goapi"
 import { trustedRequestPeer } from "./requestPeer"
 
 // GOAPI가 느려져도 보내지 못한 기록이 끝없이 쌓이지 않게 한다.
@@ -26,24 +26,19 @@ export const recordPageVisit = async (event: H3Event) => {
   const pathname = getRequestURL(event).pathname
   const base = config.app?.baseURL?.replace(/\/$/, "") || ""
   const path = base && pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : pathname === base ? "/" : pathname
-  const record = (access?: string) => $fetch(`${config.apiBaseInternal}/home/page-visit`, {
-    method: "POST",
-    timeout: 2500,
-    retry: 0,
-    headers: {
+  const record = async (access?: string) => {
+    const { status } = await postJson(`${config.apiBaseInternal}/home/page-visit`, {
       ...(access ? { Authorization: `Bearer ${access}` } : {}),
       ...(peer ? { "X-Real-IP": peer } : {}),
-    },
-    body: { path },
-  })
+    }, { path }, 2500)
+    return status
+  }
   recording++
   try {
-    try { await record(token) }
-    catch (error) {
-      // An expired or invalid session is an anonymous document access until reauthenticated.
-      if (!token || (error as { statusCode?: number }).statusCode !== 401) throw error
-      await record()
-    }
+    let status = await record(token)
+    // An expired or invalid session is an anonymous document access until reauthenticated.
+    if (token && status === 401) status = await record()
+    if (status !== 200) warnFailure()
   } catch {
     // Recording outages must not prevent ordinary visitors from opening pages.
     warnFailure()

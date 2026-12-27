@@ -20,9 +20,10 @@
   GOAPI는 비밀값 없는 구조화 경고로 남기되 Web 기동을 막지 않으며, 지속 상태는 `/ready`와 `/version`이 판단한다.
 - OAuth request/callback 6개, Android Google OAuth·토큰 갱신, Android 푸시 디바이스 등록·해제, RSS,
   `/board/tag/recent`, `/home/nubo`는 GOAPI 직접 노출 또는 현재 UI 비사용 경로다.
-- `GET /home/content-version`은 Nitro만 쓰는 내부 경로다. envelope 없이 짧은 문자열을 주며, 보이는 내용을 바꿀 수 있는
-  요청이 끝날 때마다 값이 달라진다. Nitro는 값이 같은 동안에만 저장한 비회원 화면을 다시 쓰고, 이 경로가 없는
-  예전 GOAPI에서는 화면을 저장하지 않는다.
+- `GET /home/content-version?boot=<이름>&since=<번호>`는 Nitro만 쓰는 내부 경로다. envelope 없이
+  `{boot, seq, reset?, changes?: [{seq, board?, post?}]}`를 준다. `board`와 `post`가 있으면 그 글과 그 게시판의 목록만,
+  없으면 무엇이든 바뀌었을 수 있다는 뜻이다. `reset`이면 기록이 모자라므로 저장한 것을 모두 버린다. Nitro는 관련된 변경이
+  없는 동안에만 저장한 비회원 화면과 메뉴·스킨 설정을 다시 쓰고, 이 경로가 없는 예전 GOAPI에서는 아무것도 저장하지 않는다.
 
 ## 공통 JSON 응답
 

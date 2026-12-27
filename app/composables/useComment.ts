@@ -17,6 +17,7 @@ export const useComment = () => {
   // 댓글 목록 가져오기
   const loadInitCommentList = async (param: CommentListParam) => {
     const { data } = await useFetch<Resp<CommentListResult>>("/comment/list", {
+      $fetch: useSsrFetch(),
       baseURL: config.public.apiBase,
       method: "GET",
       query: param,

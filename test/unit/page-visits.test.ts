@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import type { H3Event } from "h3"
 
 const mocks = vi.hoisted(() => ({ fetch: vi.fn(), cookie: "session-token" }))
-vi.mock("ofetch", () => ({ $fetch: mocks.fetch }))
+vi.mock("../../server/utils/goapi", () => ({ postJson: mocks.fetch }))
 vi.mock("h3", () => ({ getCookie: () => mocks.cookie, getRequestURL: () => new URL("https://example.org/board/news/12?secret=hidden") }))
 vi.mock("../../server/utils/requestPeer", () => ({ trustedRequestPeer: () => "192.0.2.5" }))
 type RenderHook = (response: { statusCode?: number }, context: { event: H3Event }) => unknown
@@ -16,18 +16,16 @@ afterEach(() => mocks.fetch.mockReset())
 
 describe("server document access recording", () => {
   it("records the document without URL queries and forwards only validated network identity and session", async () => {
-    mocks.fetch.mockResolvedValue({ success: true })
+    mocks.fetch.mockResolvedValue({ status: 200, body: "{}" })
     await render({ statusCode: 200 }, { event: { method: "GET" } as H3Event })
-    expect(mocks.fetch).toHaveBeenCalledWith("http://backend/goapi/home/page-visit", expect.objectContaining({
-      method: "POST", body: { path: "/board/news/12" },
-      headers: { Authorization: "Bearer session-token", "X-Real-IP": "192.0.2.5" }, retry: 0,
-    }))
+    expect(mocks.fetch).toHaveBeenCalledExactlyOnceWith("http://backend/goapi/home/page-visit",
+      { Authorization: "Bearer session-token", "X-Real-IP": "192.0.2.5" }, { path: "/board/news/12" }, 2500)
   })
   it("retains anonymous access when the supplied session has expired", async () => {
-    mocks.fetch.mockRejectedValueOnce({ statusCode: 401 }).mockResolvedValueOnce({ success: true })
+    mocks.fetch.mockResolvedValueOnce({ status: 401, body: "" }).mockResolvedValueOnce({ status: 200, body: "{}" })
     await render({ statusCode: 200 }, { event: { method: "GET" } as H3Event })
     await vi.waitFor(() => expect(mocks.fetch).toHaveBeenCalledTimes(2))
-    expect(mocks.fetch.mock.calls[1]?.[1].headers).toEqual({ "X-Real-IP": "192.0.2.5" })
+    expect(mocks.fetch.mock.calls[1]?.[1]).toEqual({ "X-Real-IP": "192.0.2.5" })
   })
   it("leaves non-document failures and HEAD requests uncounted", async () => {
     await render({ statusCode: 404 }, { event: { method: "GET" } as H3Event })

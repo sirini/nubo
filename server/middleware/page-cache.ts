@@ -1,5 +1,5 @@
 import type { H3Event } from "h3"
-import { contentVersion } from "../utils/contentVersion"
+import { contentChanges } from "../utils/contentVersion"
 import { pageCache, pageCacheKey, type CachedPage, type PageCacheContext } from "../utils/pageCache"
 import { recordPageVisit } from "../utils/pageVisit"
 import { DEFAULT_LOCALE, matchSupportedLocale } from "~/locales"
@@ -36,8 +36,10 @@ export default defineEventHandler(async (event) => {
     matchSupportedLocale(String(config.public.defaultLocale || "")) ?? DEFAULT_LOCALE,
   )
   if (!key) return
-  const version = await contentVersion(config.apiBaseInternal)
-  if (!version) return
+  const changes = await contentChanges(config.apiBaseInternal)
+  if (!changes) return
+  const base = (config.app.baseURL || "/").replace(/\/$/, "")
+  const version = changes.versionOf((event.path.split("?")[0] || "/").slice(base.length) || "/")
 
   const cached = pageCache.get(key, version) ?? (await pageCache.waiting(key, version))
   if (cached) return send(event, cached)

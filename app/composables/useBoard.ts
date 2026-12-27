@@ -49,6 +49,7 @@ export const useBoard = () => {
   // 게시글 본문 내용 가져오기
   const loadInitBoardView = async (param: BoardViewParam) => {
     const { data } = await useFetch<Resp<BoardViewResult | TradeViewResult>>("/board/view", {
+      $fetch: useSsrFetch(),
       baseURL: config.public.apiBase,
       method: "GET",
       query: param,
@@ -77,6 +78,7 @@ export const useBoard = () => {
   // 게시글 목록 가져오기
   const loadInitBoardList = async (param: BoardListParam) => {
     const { data } = await useFetch<Resp<BoardListResult | TradeListResult>>("/board/list", {
+      $fetch: useSsrFetch(),
       baseURL: config.public.apiBase,
       method: "GET",
       query: param,

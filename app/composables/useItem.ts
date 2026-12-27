@@ -18,11 +18,12 @@ import type {
 export const useItem = () => {
   const config = useRuntimeConfig()
   const { reqGet, reqPost } = useApi()
+  const requestFetch = useSsrFetch()
   const remove = (url: string, uid: number) =>
     $fetch<Resp<null>>(url, { baseURL: config.public.apiBase, method: "DELETE", body: { uid } })
 
   return {
-    loadKinds: () => reqGet<Resp<ItemKind[]>>("/item/kinds", {}),
+    loadKinds: () => requestFetch<Resp<ItemKind[]>>("/item/kinds", { baseURL: config.public.apiBase }),
     loadItems: (param: ItemListParam) => reqGet<Resp<ItemListResult>>("/item/list", param),
     loadItem: (slug: string) => reqGet<Resp<ItemViewResult>>("/item/view", { slug }),
     loadItemPosts: (itemUid: number, section: ItemSection, sinceUid = 0, bunch = 12) =>

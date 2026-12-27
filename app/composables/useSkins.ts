@@ -107,6 +107,7 @@ const skinRegistry = (currentVersion: string) => {
 
 export const useSkins = () => {
   const config = useRuntimeConfig()
+  const requestFetch = useSsrFetch()
   // 버전 누락은 호환성 문제를 숆기지 않도록 최소 버전으로 취급해 issues로 드러낸다.
   const currentVersion = String(config?.public?.version || "0.0.0")
   const settings = useState<Record<AdminSkinType, string>>("skin-settings", () => ({ ...defaults }))
@@ -118,7 +119,7 @@ export const useSkins = () => {
   const loadSettings = async () => {
     if (loaded.value) return
     try {
-      const response = await $fetch<Resp<Partial<Record<AdminSkinType, string>>>>("/skin/settings", {
+      const response = await requestFetch<Resp<Partial<Record<AdminSkinType, string>>>>("/skin/settings", {
         baseURL: config.public.apiBase,
       })
       if (response.success) {

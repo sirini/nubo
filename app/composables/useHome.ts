@@ -32,6 +32,7 @@ export const useHome = () => {
   // 홈 화면 메뉴 가져오기
   const loadInitHomeMenus = async () => {
     const { data } = await useFetch<Resp<HomeSidebarGroupResult[]>>("/home/sidebar/links", {
+      $fetch: useSsrFetch(),
       baseURL: config.public.apiBase,
       method: "GET",
     })
@@ -41,6 +42,7 @@ export const useHome = () => {
   // 홈 화면에서 (검색된 or 전체) 게시글들 목록 조회하기
   const loadInitPosts = async (param: HomeLatestPostsParams) => {
     const { data } = await useFetch<Resp<HomePostItem[]>>("/home/latest", {
+      $fetch: useSsrFetch(),
       baseURL: config.public.apiBase,
       method: "GET",
       query: param,
@@ -51,6 +53,7 @@ export const useHome = () => {
   // 홈 화면에서 게시판 ID로 게시글들을 조회하기
   const loadInitPostsById = async (id: string, limit: number) => {
     const { data } = await useFetch<Resp<HomePostResult>>(`/home/latest/${id}`, {
+      $fetch: useSsrFetch(),
       baseURL: config.public.apiBase,
       method: "GET",
       query: { limit },
@@ -61,6 +64,7 @@ export const useHome = () => {
   // 홈 화면에서 이전 게시글들을 더 가져오기
   const loadMorePosts = async (param: HomeLatestPostsParams) => {
     const { data } = await useFetch<Resp<HomePostItem[]>>("/home/latest", {
+      $fetch: useSsrFetch(),
       baseURL: config.public.apiBase,
       method: "GET",
       query: param,
@@ -71,6 +75,7 @@ export const useHome = () => {
   // 홈 화면에서 나에게 온 알림 목록들 가져오기
   const loadMyNotifications = async (limit: number) => {
     const { data } = await useFetch<Resp<NotificationItem[]>>("/home/noti/load", {
+      $fetch: useSsrFetch(),
       baseURL: config.public.apiBase,
       method: "GET",
       query: {
