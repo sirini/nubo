@@ -45,3 +45,6 @@ __pycache__/
 
 # Private runtime operational records
 security-logs/
+
+# 코딩 도구가 잠시 만드는 작업 폴더
+.claude/worktrees/
