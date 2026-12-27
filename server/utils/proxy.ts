@@ -9,6 +9,7 @@ import {
   setHeader,
   type H3Event,
 } from "h3"
+import { markContentChanged } from "./contentVersion"
 import { trustedRequestPeer } from "./requestPeer"
 import { createHash } from "node:crypto"
 import { $fetch as ofetch } from "ofetch"
@@ -60,7 +61,7 @@ const refreshAccessToken = (refreshUrl: string, cookie: string) => {
   return request
 }
 
-const sessionExpired = (event: H3Event) => {
+export const sessionExpired = (event: H3Event) => {
   setResponseStatus(event, 401)
   return { success: false, error: "Session Expired", code: CODE.EXPIRED, result: null }
 }
@@ -125,6 +126,9 @@ export const safeProxyRequest = async (event: H3Event, targetUrl: string) => {
       return sessionExpired(event)
     }
   }
+
+  // 저장해 둔 화면을 바로 새로 그리게 한다. 무엇이 바뀌었는지는 GOAPI가 센다.
+  if (method !== "GET" && method !== "HEAD") markContentChanged()
 
   // 최종 결과 세팅
   setResponseStatus(event, response.status)

@@ -74,6 +74,37 @@ const entryByType: Record<AdminSkinType, string[]> = {
   error: ["Error.vue"], board: ["DefaultList.vue", "BoardList.vue", "GalleryList.vue", "BlogList.vue", "TradeList.vue", "DealList.vue"],
 }
 
+const versionAtLeast = (current: string, minimum: string) => {
+  const left = current.replace(/^v/, "").split(".").map(Number)
+  const right = minimum.replace(/^v/, "").split(".").map(Number)
+  for (let i = 0; i < 3; i++) {
+    if ((left[i] || 0) !== (right[i] || 0)) return (left[i] || 0) > (right[i] || 0)
+  }
+  return true
+}
+
+const readRegistry = (currentVersion: string) => Object.entries(manifests).map(([path, value]) => {
+  const directoryKey = path.split("/").slice(-2)[0] || ""
+  const parsed = manifestSchema.safeParse(value)
+  if (!parsed.success) return { path, issues: [`manifest 형식 오류: ${parsed.error.issues[0]?.message || "알 수 없는 오류"}`], skins: [] as AdminSkinInfo[] }
+  const manifest = parsed.data
+  const issues: string[] = []
+  if (manifest.key !== directoryKey) issues.push(`key(${manifest.key})와 폴더명(${directoryKey})이 다릅니다`)
+  if (!versionAtLeast(currentVersion, manifest.min_nubo_version)) issues.push(`NUBO ${manifest.min_nubo_version} 이상이 필요합니다`)
+  const skins = (Object.keys(entryByType) as AdminSkinType[])
+    .filter((type) => entryByType[type].some((entry) => Object.keys(components).some((componentPath) => componentPath.endsWith(`/skins/${directoryKey}/${entry}`))))
+    .map((type) => ({ ...manifest, key: directoryKey, type }))
+  if (!skins.length) issues.push("지원되는 Vue 엔트리 파일이 없습니다")
+  return { path, issues, skins: issues.length ? [] : skins }
+})
+
+// 설치된 스킨은 실행 중에 바뀌지 않는다. 요청마다 모든 manifest를 다시 검사하지 않고 한 번만 읽는다.
+let registry: { version: string; items: ReturnType<typeof readRegistry> } | undefined
+const skinRegistry = (currentVersion: string) => {
+  if (registry?.version !== currentVersion) registry = { version: currentVersion, items: readRegistry(currentVersion) }
+  return registry.items
+}
+
 export const useSkins = () => {
   const config = useRuntimeConfig()
   // 버전 누락은 호환성 문제를 숆기지 않도록 최소 버전으로 취급해 issues로 드러낸다.
@@ -81,32 +112,8 @@ export const useSkins = () => {
   const settings = useState<Record<AdminSkinType, string>>("skin-settings", () => ({ ...defaults }))
   const loaded = useState("skin-settings-loaded", () => false)
 
-  const versionAtLeast = (current: string, minimum: string) => {
-    const left = current.replace(/^v/, "").split(".").map(Number)
-    const right = minimum.replace(/^v/, "").split(".").map(Number)
-    for (let i = 0; i < 3; i++) {
-      if ((left[i] || 0) !== (right[i] || 0)) return (left[i] || 0) > (right[i] || 0)
-    }
-    return true
-  }
-
-  const registry = computed(() => Object.entries(manifests).map(([path, value]) => {
-    const directoryKey = path.split("/").slice(-2)[0] || ""
-    const parsed = manifestSchema.safeParse(value)
-    if (!parsed.success) return { path, issues: [`manifest 형식 오류: ${parsed.error.issues[0]?.message || "알 수 없는 오류"}`], skins: [] as AdminSkinInfo[] }
-    const manifest = parsed.data
-    const issues: string[] = []
-    if (manifest.key !== directoryKey) issues.push(`key(${manifest.key})와 폴더명(${directoryKey})이 다릅니다`)
-    if (!versionAtLeast(currentVersion, manifest.min_nubo_version)) issues.push(`NUBO ${manifest.min_nubo_version} 이상이 필요합니다`)
-    const skins = (Object.keys(entryByType) as AdminSkinType[])
-      .filter((type) => entryByType[type].some((entry) => Object.keys(components).some((componentPath) => componentPath.endsWith(`/skins/${directoryKey}/${entry}`))))
-      .map((type) => ({ ...manifest, key: directoryKey, type }))
-    if (!skins.length) issues.push("지원되는 Vue 엔트리 파일이 없습니다")
-    return { path, issues, skins: issues.length ? [] : skins }
-  }))
-
-  const installed = computed<AdminSkinInfo[]>(() => registry.value.flatMap((item) => item.skins))
-  const manifestIssues = computed(() => registry.value.flatMap((item) => item.issues.map((issue) => `${item.path}: ${issue}`)))
+  const installed = computed<AdminSkinInfo[]>(() => skinRegistry(currentVersion).flatMap((item) => item.skins))
+  const manifestIssues = computed(() => skinRegistry(currentVersion).flatMap((item) => item.issues.map((issue) => `${item.path}: ${issue}`)))
 
   const loadSettings = async () => {
     if (loaded.value) return
