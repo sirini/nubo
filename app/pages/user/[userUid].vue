@@ -7,6 +7,9 @@ import { toast } from "vue-sonner"
 import { nuboProfileKey } from "~/providers/contexts/profile"
 import { useProfileProvider } from "~/providers/profile"
 
+// 프로필은 지금까지도 회원만 볼 수 있었다(비회원은 401 오류 문구와 함께 로그인으로 보내졌다). 같은 동작을 오류 없이 한다.
+definePageMeta({ middleware: "auth" as never })
+
 const { settings } = useSkins()
 const { t } = useI18n()
 const route = useRoute()
