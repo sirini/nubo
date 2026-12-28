@@ -19,6 +19,8 @@ export type SignupStatus = {
   mode: SignupMode
   mailConfigured: boolean
   oauthRegistrationAllowed: boolean
+  // 다른 게시판 프로그램에서 옮겨 온 회원이 예전 아이디로도 로그인할 수 있다.
+  importedLogin?: boolean
 }
 
 export type SignupInvite = {

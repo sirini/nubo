@@ -70,6 +70,8 @@ export type CommentResult = {
   parentUid: number
   depth: number
   postUid: number
+  // 비밀 댓글이라 읽을 수 없는 사람에게 내용을 가렸다.
+  hidden?: boolean
 }
 
 // 댓글(답글) 작성 후 화면에 반영할 때 필요한 기본값 정의

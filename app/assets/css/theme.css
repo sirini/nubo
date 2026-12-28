@@ -138,4 +138,11 @@
 body {
   font-family: var(--font-nubo);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  /* 띄어쓰기 없이 긴 제목이나 주소가 화면을 옆으로 밀어내지 않게 한다. */
+  overflow-wrap: break-word;
+}
+
+/* 크기를 숫자로 적은 영상도 좁은 화면에 맞춘다. */
+.nubo iframe {
+  max-width: 100%;
 }

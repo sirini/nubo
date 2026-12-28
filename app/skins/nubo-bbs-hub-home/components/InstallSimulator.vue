@@ -257,7 +257,9 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 </script>
 
 <style scoped>
+/* relative: 숨은 글자가 이 줄 밖으로 나가 페이지 폭을 늘리지 않게 한다. */
 .rail {
+  position: relative;
   display: flex;
   overflow-x: auto;
   border: 2px solid var(--foreground);

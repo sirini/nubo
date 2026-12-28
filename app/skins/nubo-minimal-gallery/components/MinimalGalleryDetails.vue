@@ -76,7 +76,7 @@
         </div>
       </dl>
 
-      <BoardImageDescription :description="currentImage?.description ?? ''" />
+      <BoardImageDescription :description="currentImage?.description ?? ''" :written="currentImage?.written" />
 
       <div v-if="view.post.content" class="nubo text-sm leading-7 text-foreground/90">
         <!-- eslint-disable-next-line vue/no-v-html -- 게시글 HTML은 provider에서 정제된 값을 사용합니다. -->

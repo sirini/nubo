@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import { BUN_STEPS } from "../../app/skins/nubo-bbs-hub-home/data/bun"
+import { GNUBOARD_CONTACT, GNUBOARD_STEPS } from "../../app/skins/nubo-bbs-hub-home/data/gnuboard"
 import { SPEED_CASES, speedRatio } from "../../app/skins/nubo-bbs-hub-home/data/speed"
 import { PIXEL_ICONS, pixelPath } from "../../app/utils/pixelIcons"
 
@@ -32,6 +33,14 @@ describe("bun option", () => {
     const guide = read("docs/GETTING_STARTED.md")
     for (const step of BUN_STEPS) expect(guide).toContain(step.code)
     expect(JSON.parse(read("package.json")).scripts["start:bun"]).toBeTruthy()
+  })
+})
+
+describe("gnuboard import", () => {
+  it("teaches the same commands and contact as the guide", () => {
+    const guide = read("docs/GNUBOARD5_IMPORT.md")
+    for (const step of GNUBOARD_STEPS) expect(guide).toContain(`\n${step.code}\n`)
+    expect(guide).toContain(GNUBOARD_CONTACT)
   })
 })
 

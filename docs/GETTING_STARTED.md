@@ -66,6 +66,8 @@ cd nubo
 NUBO_ENV_FILE=.env.goapi ./bin/goapi install
 ```
 
+> **그누보드5를 운영하고 있었나요?** 여기까지 마친 다음 [회원과 글을 옮겨 올 수 있습니다(베타)](GNUBOARD5_IMPORT.md).
+
 `goapi install`은 **멱등(idempotent)**하게 설계되어 있습니다. 이미 만들어진 테이블이나 회원·게시글 데이터는 건드리지 않고 새로 추가된 컬럼이나 테이블만 안전하게 반영합니다.
 
 ---

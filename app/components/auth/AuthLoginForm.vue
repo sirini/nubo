@@ -11,12 +11,12 @@
   <form class="space-y-4" @submit="login">
     <FormField v-slot="{ componentField }" name="email">
       <FormItem>
-        <FormLabel class="text-xs font-medium text-muted-foreground">{{ t("auth.email") }}</FormLabel>
+        <FormLabel class="text-xs font-medium text-muted-foreground">{{ importedLogin ? t("auth.emailOrOldId") : t("auth.email") }}</FormLabel>
         <FormControl>
           <Input
-            type="email"
-            placeholder="name@example.com"
-            autocomplete="email"
+            :type="importedLogin ? 'text' : 'email'"
+            :placeholder="importedLogin ? undefined : 'name@example.com'"
+            :autocomplete="importedLogin ? 'username' : 'email'"
             v-bind="componentField"
           />
         </FormControl>
@@ -139,12 +139,15 @@ const { t } = useI18n()
 const route = useRoute()
 const { oauthGoogleUrl, oauthNaverUrl, oauthKakaoUrl, login } = useNuboLoginContext()
 const { getSignupStatus } = useAuth()
+const importedLogin = useImportedLogin()
 const signupStatus = ref<import("~/types/auth").SignupStatus | null>(null)
 
 onMounted(async () => {
   try {
     const response = await getSignupStatus()
-    if (response.success) signupStatus.value = response.result
+    if (!response.success) return
+    signupStatus.value = response.result
+    importedLogin.value = Boolean(response.result.importedLogin)
   } catch {
     signupStatus.value = null
   }

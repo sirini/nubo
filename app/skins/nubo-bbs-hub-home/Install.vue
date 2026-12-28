@@ -43,6 +43,7 @@
           </ol>
 
           <BunOption id="bun" class="mt-16 scroll-mt-20" />
+          <GnuboardOption id="gnuboard" class="mt-12 scroll-mt-20" />
 
           <div class="bbs-window mt-12 p-6 sm:p-10">
             <h2 class="bbs-pixel break-keep text-[22px] font-bold leading-snug">{{ t("hub.nextTitle") }}</h2>
@@ -61,6 +62,7 @@
 <script setup lang="ts">
 import type { MessageKey } from "~/locales"
 import BunOption from "./components/BunOption.vue"
+import GnuboardOption from "./components/GnuboardOption.vue"
 import CommandBlock from "./components/CommandBlock.vue"
 import InstallSimulator from "./components/InstallSimulator.vue"
 import { installNotes } from "./data/installNotes"

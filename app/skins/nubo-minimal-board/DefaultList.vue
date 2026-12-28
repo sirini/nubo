@@ -64,7 +64,7 @@
                 <PinIcon class="mx-auto size-3.5 text-muted-foreground" />
               </TableCell>
 
-              <TableCell class="min-w-0 whitespace-normal py-3">
+              <TableCell class="w-full max-w-0 whitespace-normal py-3">
                 <div class="flex min-w-0 flex-col gap-1">
                   <div class="flex min-w-0 items-center gap-2">
                     <span
@@ -136,7 +136,7 @@
                 </span>
               </TableCell>
 
-              <TableCell class="min-w-0 whitespace-normal py-3">
+              <TableCell class="w-full max-w-0 whitespace-normal py-3">
                 <div class="flex min-w-0 flex-col gap-1">
                   <div class="flex min-w-0 items-center gap-2">
                     <span

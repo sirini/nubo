@@ -76,6 +76,7 @@
             <BoardImageDescription
               v-if="image.description"
               :description="image.description"
+              :written="image.written"
               class="mt-2"
             />
           </figure>

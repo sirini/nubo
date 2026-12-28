@@ -8,14 +8,17 @@ export const useLoginProvider = (): NuboLoginContext => {
   const route = useRoute()
   const auth = useAuthStore()
   const join = useJoinStore()
+  const importedLogin = useImportedLogin()
 
   const loginSchema = toTypedSchema(
     z.object({
       email: z
         .string()
-        .min(5, "이메일 주소는 5글자 이상이어야 합니다.")
-        .email("유효한 이메일 주소가 아닙니다."),
-      password: z.string().min(8, "비밀번호는 8글자 이상이어야 합니다."),
+        .trim()
+        .min(1, "이메일 주소를 입력해 주세요.")
+        .refine((value) => importedLogin.value || z.string().email().safeParse(value).success, "유효한 이메일 주소가 아닙니다."),
+      // 다른 게시판에서 옮겨 온 회원의 비밀번호는 지금 규칙보다 짧을 수 있다. 맞는지는 서버가 확인한다.
+      password: z.string().min(1, "비밀번호를 입력해 주세요."),
     }),
   )
 

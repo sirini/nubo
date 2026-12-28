@@ -80,8 +80,13 @@
               />
             </div>
 
+            <p v-if="comment.status === STATUS.SECRET" class="flex items-center gap-1.5 pt-2 text-xs text-muted-foreground">
+              <LockIcon class="size-3.5 shrink-0" aria-hidden="true" />
+              {{ comment.hidden ? t("comment.secretHidden") : t("comment.secret") }}
+            </p>
             <!-- eslint-disable vue/no-v-html -- 댓글 HTML은 useSanitize()로 정제합니다. -->
             <div
+              v-if="!comment.hidden"
               class="nubo nubo-comment pt-2 text-sm leading-7 text-foreground"
               v-html="html"
             ></div>
@@ -94,7 +99,7 @@
                   size="sm"
                   class="text-muted-foreground hover:text-foreground cursor-pointer"
                   :disabled="!isLoggedIn"
-                  @click="setReplyComment(comment.uid, comment.content)"
+                  @click="setReplyComment(comment.uid, comment.hidden ? '' : comment.content)"
                 >
                   <MessageSquareIcon class="mr-1.5 h-3 w-3" />
                   <span class="text-xs">{{ t("comment.replyAction") }}</span>
@@ -166,6 +171,7 @@ import {
   EraserIcon,
   FlagIcon,
   HeartHandshakeIcon,
+  LockIcon,
   MessageSquareIcon,
   ShredderIcon,
 } from "lucide-vue-next"
@@ -173,6 +179,7 @@ import { toast } from "vue-sonner"
 import ReportDialog from "~/components/moderation/ReportDialog.vue"
 import type { CommentNode as CommentNodeType } from "~/types/comment"
 import { useNuboViewContext } from "~/providers/contexts/view"
+import { STATUS } from "~/types/board"
 import { REPORT_TARGET } from "~/types/moderation"
 
 const { t } = useI18n()

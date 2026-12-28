@@ -42,6 +42,12 @@
           <HubFeatures />
         </section>
 
+        <section class="bbs-window mb-16 px-5 py-10 sm:mb-24 sm:px-12 sm:py-12" aria-labelledby="hub-gnuboard">
+          <h2 id="hub-gnuboard" class="bbs-pixel break-keep text-[22px] font-bold leading-snug sm:text-[33px]">{{ t("bbsHub.g5HomeTitle") }}</h2>
+          <p class="mt-4 max-w-[40em] break-keep text-lg leading-8 text-muted-foreground">{{ t("bbsHub.g5HomeBody") }}</p>
+          <Button size="lg" variant="outline" class="mt-7 h-12 px-6 text-base font-bold" as-child><NuxtLink to="/install#gnuboard">{{ t("bbsHub.g5HomeAction") }}</NuxtLink></Button>
+        </section>
+
         <section class="grid gap-x-16 gap-y-12 border-t-2 border-foreground py-16 sm:py-24 lg:grid-cols-2">
           <div aria-labelledby="hub-own">
             <h2 id="hub-own" class="bbs-pixel break-keep text-[22px] font-bold leading-snug sm:text-[33px]">{{ t("hub.ownTitle") }}</h2>

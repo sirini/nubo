@@ -90,6 +90,8 @@ export type BoardAttachedImage = {
   thumbnail: BoardThumbnail
   exif: BoardExif
   description: string
+  // AI가 아니라 사람이 쓴 설명
+  written?: boolean
 }
 
 // 레벨 타입 정의
