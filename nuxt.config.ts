@@ -1,3 +1,4 @@
+import { copyFile } from "node:fs/promises"
 import tailwindcss from "@tailwindcss/vite"
 import { readdirSync, readFileSync } from "node:fs"
 import { resolve } from "pathe"
@@ -306,6 +307,9 @@ export default defineNuxtConfig({
   nitro: {
     externals: { inline: ["pinia", "vue-router", "devalue"] },
     rollupConfig: { plugins: [serverPatchPlugin()] },
+    hooks: {
+      compiled: (nitro) => copyFile("scripts/start-web.mjs", resolve(nitro.options.output.serverDir, "start.mjs")),
+    },
     // 스크립트와 스타일을 빌드할 때 압축해 둔다. 앞단 Nginx에 압축 설정이 없어도 4분의 1 크기로 나간다.
     compressPublicAssets: { gzip: true, brotli: true },
     publicAssets:
