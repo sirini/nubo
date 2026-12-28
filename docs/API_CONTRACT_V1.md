@@ -503,4 +503,5 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - **메일 속 링크**: `GET /auth/newsletter?token=`과 `POST /auth/newsletter` `{token, granted}`. 로그인하지 않아도 되며 소식 받기만 바꾼다.
 - **관리자**: `GET·PUT /admin/system/notice`(소식 메일), `PUT /admin/system/legal` `{kind, version, effective}`(시행일, 빈 값이면 예약 취소), `GET /admin/user/consent/:uid`.
 - `/skin/settings`에 `legalInstalled`, `legalSchedule`(JSON 문자열), 소식 메일을 켠 사이트에서만 `newsletterIntro`가 더해진다.
+- **앱이 읽는 약관 정보**: 웹 `GET /api/legal/versions`(공개, `Resp` 포장 없음)는 `{terms:{current, reagree, announcement}, privacy:{current, announcement}, mailReady, newsletterIntro}`를 준다. `current`는 지금 시행 중인 문서의 날짜로, 동의를 남길 때 쓴다. `announcement`는 예정되었거나 시행한 지 30일이 안 된 변경 `{version, effective, started, change, notice:{ko,en}}`이고 없으면 `null`이다. 마지막 약관 동의가 `reagree`보다 앞서면 글을 쓸 때 다시 동의를 받는다(빈 값이면 해당 없음). `mailReady`가 거짓이면 연락받을 메일을, `newsletterIntro`가 비어 있으면 소식 받기를 묻지 않는다. 시행일을 읽지 못하면 503이며 앱은 동의 기록만 건너뛴다. 개인정보 처리 현황을 주는 `/api/legal/status`와는 다른 조회다.
 - 단체 메일을 준비하면(`/admin/mail/campaign/:uid/prepare`) 전체 회원이 아니라 소식 받기에 동의한 회원만 대상이 된다.

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import type { ConsentRecord } from "../../app/types/consent"
 import { kstDate, legalVersions, needsTermsAgreement, parseLegalSchedule, resolveLegal } from "../../app/utils/legalVersions"
-import { canAskNewsletter, noticeAllowed, pickPolicyNotice, seenByMember } from "../../app/utils/siteNotice"
+import { canAskNewsletter, noticeAllowed, pickPolicyNotice, publicLegalVersions, seenByMember } from "../../app/utils/siteNotice"
 
 const NEW = "2026-12-28"
 const existing = { installed: "", schedule: {} }
@@ -88,5 +88,29 @@ describe("site notice", () => {
   it("stays away from writing, signing in and the documents themselves", () => {
     for (const path of ["/admin/mail", "/auth/login", "/terms", "/board/free/write", "/board/free/12/edit", "/newsletter"]) expect(noticeAllowed(path)).toBe(false)
     for (const path of ["/", "/board/free", "/board/free/12", "/user/3"]) expect(noticeAllowed(path)).toBe(true)
+  })
+})
+
+describe("policy versions for the mobile apps", () => {
+  const settings = { installed: "", schedule: both }
+
+  it("announces the scheduled documents while the current ones stay in force", () => {
+    const before = publicLegalVersions(settings, "소식을 보내 드려요", "2027-01-02")
+    expect(before.terms).toMatchObject({ current: "2026-12-25", reagree: "", announcement: { version: NEW, effective: "2027-01-08", started: false, change: "minor" } })
+    expect(before.terms.announcement?.notice.ko).toBeTruthy()
+    // 새 방침을 시행하기 전에는 메일 정보를 묻지 않는다.
+    expect([before.mailReady, before.newsletterIntro]).toEqual([false, ""])
+  })
+
+  it("opens the mail questions once the new privacy policy is in force", () => {
+    const after = publicLegalVersions(settings, "소식을 보내 드려요", "2027-01-08")
+    expect(after.privacy).toMatchObject({ current: NEW, announcement: { started: true } })
+    expect([after.mailReady, after.newsletterIntro]).toEqual([true, "소식을 보내 드려요"])
+    expect(publicLegalVersions(settings, "", "2027-02-08").privacy.announcement).toBeNull()
+  })
+
+  it("stays quiet when the site has not scheduled anything", () => {
+    const status = publicLegalVersions(existing, "", "2027-01-02")
+    expect([status.terms.current, status.terms.announcement, status.privacy.announcement]).toEqual(["2026-12-25", null, null])
   })
 })

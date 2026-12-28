@@ -1,6 +1,4 @@
-import { type LegalKind, parseLegalSchedule, resolveLegal } from "~/utils/legalVersions"
-
-export const MAIL_POLICY_VERSION = "2026-12-28"
+import { type LegalKind, MAIL_POLICY_VERSION, parseLegalSchedule, resolveLegal } from "~/utils/legalVersions"
 
 /** 모든 화면이 읽는 약관 시행일과 소식 메일 안내. 스킨 설정과 함께 한 번에 받는다. */
 export const useSiteNotices = () => {

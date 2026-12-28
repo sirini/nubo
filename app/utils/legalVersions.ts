@@ -49,6 +49,9 @@ export const legalVersions: Record<LegalKind, { version: string; change: LegalCh
   ],
 }
 
+/** 연락받을 메일과 소식 받기를 적은 개인정보처리방침. 이 문서를 시행한 뒤에만 그 정보를 받는다. */
+export const MAIL_POLICY_VERSION = "2026-12-28"
+
 // 시행일을 사이트마다 정하기 전에 나온 마지막 문서. 여기까지는 문서 날짜가 곧 시행일이다.
 const LAST_UNSCHEDULED = "2026-12-25"
 
