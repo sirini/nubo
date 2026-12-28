@@ -27,7 +27,7 @@
         class="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
         <img
-          :src="getPreviewImage(item.cover)"
+          v-bind="coverImage(item.cover, '(min-width: 640px) 30rem, 100vw')"
           :alt="recoverChars(item.title)"
           :data-photo-uid="item.uid"
           loading="lazy"

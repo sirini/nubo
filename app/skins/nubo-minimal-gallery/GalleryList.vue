@@ -92,7 +92,7 @@
             >
               <img
                 v-if="post.cover"
-                :src="getPreviewImage(post.cover)"
+                v-bind="coverImage(post.cover, PHOTO_SIZES)"
                 :alt="recoverChars(post.title)"
                 :loading="index < 4 ? 'eager' : 'lazy'"
                 :fetchpriority="index < 2 ? 'high' : undefined"
@@ -208,7 +208,9 @@ import { SEARCH, STATUS } from "~/types/board"
 const { t } = useI18n()
 const { config, isAdmin, isLoggedIn, keyword, option, page, posts, searchPost, setPagingUrl, totalPostCount } =
   useNuboListContext()
-usePriorityImage(() => posts.value.slice(0, 2).map((post) => post.cover && getPreviewImage(post.cover)))
+// 사진이 화면에서 차지하는 폭. 미리 받는 사진과 그리는 사진이 같아야 하므로 함께 쓴다.
+const PHOTO_SIZES = "(min-width: 1280px) 18rem, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+usePriorityImage(() => posts.value.slice(0, 2).map((post) => coverImage(post.cover, PHOTO_SIZES)))
 const pageCount = computed(() =>
   Math.max(1, Math.ceil(totalPostCount.value / Math.max(1, config.value.rowCount))),
 )

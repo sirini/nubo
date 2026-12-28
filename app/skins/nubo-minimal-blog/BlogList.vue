@@ -55,7 +55,7 @@
       >
         <img
           v-if="featuredPost.cover"
-          :src="getPreviewImage(featuredPost.cover)"
+          v-bind="coverImage(featuredPost.cover, '(min-width: 768px) 34rem, 100vw')"
           :alt="recoverChars(featuredPost.title)"
           class="aspect-16/10 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
         />
@@ -179,7 +179,7 @@
           class="group block overflow-hidden rounded-lg bg-media"
         >
           <img
-            :src="getPreviewImage(post.cover)"
+            v-bind="coverImage(post.cover, '(min-width: 640px) 11.5rem, 100vw')"
             :alt="recoverChars(post.title)"
             loading="lazy"
             class="aspect-16/10 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"

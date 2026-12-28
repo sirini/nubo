@@ -9,7 +9,7 @@
             <span class="folio-engrave block text-sm text-muted-foreground">{{ t("folioSkin.recentCount", { count: person.photos.length }) }}</span>
           </span>
           <span class="flex shrink-0 gap-1" aria-hidden="true">
-            <img v-for="photo in person.photos.slice(0, 3)" :key="photo.uid" :src="getPreviewImage(photo.cover)" alt="" loading="lazy" class="size-14 bg-media object-cover" />
+            <img v-for="photo in person.photos.slice(0, 3)" :key="photo.uid" v-bind="coverImage(photo.cover, '3.5rem')" alt="" loading="lazy" class="size-14 bg-media object-cover" />
           </span>
         </NuxtLink>
       </li>

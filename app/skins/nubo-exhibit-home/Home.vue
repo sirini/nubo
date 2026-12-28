@@ -30,7 +30,7 @@
           class="group mx-auto block w-fit max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-8 focus-visible:ring-offset-background"
         >
           <img
-            :src="getPreviewImage(post.cover)"
+            v-bind="coverImage(post.cover, '(min-width: 768px) 30rem, 100vw')"
             :alt="recoverChars(post.title)"
             loading="lazy"
             class="mx-auto max-h-[60dvh] max-w-full object-contain shadow-[0_2px_3px_rgb(0_0_0/0.25),0_12px_24px_-12px_rgb(0_0_0/0.4)]"

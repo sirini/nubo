@@ -14,7 +14,7 @@
       <NuxtLink :to="`/board/${item.id}/${item.uid}`" class="group block focus-visible:outline-none">
         <span class="folio-frame">
           <img
-            :src="getPreviewImage(item.cover)"
+            v-bind="coverImage(item.cover, '(min-width: 640px) 30rem, 100vw')"
             :alt="recoverChars(item.title)"
             :data-photo-uid="item.uid"
             loading="lazy"

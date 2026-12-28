@@ -27,7 +27,7 @@
           class="group relative block size-full min-h-36 overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <img
-            :src="getPreviewImage(post.cover)"
+            v-bind="coverImage(post.cover, '(min-width: 640px) 25vw, 50vw')"
             :alt="recoverChars(post.title)"
             loading="lazy"
             class="absolute inset-0 size-full object-cover"
@@ -64,7 +64,7 @@
         >
           <img
             v-if="lead.cover"
-            :src="getPreviewImage(lead.cover)"
+            v-bind="coverImage(lead.cover, '(min-width: 1024px) 40rem, 100vw')"
             :alt="recoverChars(lead.title)"
             loading="lazy"
             class="aspect-2/1 w-full bg-media object-cover"
@@ -105,7 +105,7 @@
             <span class="block overflow-hidden rounded bg-media" :class="section.items.length > 2 ? 'aspect-4/3' : 'aspect-16/9'">
               <img
                 v-if="post.cover || firstImage(post.content)"
-                :src="getPreviewImage(post.cover || firstImage(post.content))"
+                v-bind="coverImage(post.cover || firstImage(post.content), '(min-width: 640px) 20rem, 50vw')"
                 alt=""
                 loading="lazy"
                 class="size-full object-cover"

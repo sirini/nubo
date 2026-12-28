@@ -47,7 +47,7 @@
       aria-hidden="true"
     >
       <img
-        :src="getPreviewImage(post.cover)"
+        v-bind="coverImage(post.cover, '8rem')"
         alt=""
         loading="lazy"
         class="size-full object-cover"

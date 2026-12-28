@@ -94,6 +94,20 @@ export const getPreviewImage = (path: string): string => {
   return path.replace(/(\/upload\/thumbnails\/(?:[^/]+\/)*)t([0-9a-f]{8}\.(?:webp|avif))(?=$|[?#])/, "$1f$2")
 }
 
+export interface CoverImage {
+  srcset?: string
+  sizes?: string
+  src: string
+}
+
+// 목록에 놓는 사진. 두 크기(가로 512px와 2048px)를 모두 알려 브라우저가 화면에 필요한 것만 받게 한다.
+// sizes에는 사진이 화면에서 차지하는 폭을 적는다. 크게 보여 주는 사진에는 getPreviewImage를 쓴다.
+// Safari가 src를 먼저 받지 않도록 src를 마지막에 둔다.
+export const coverImage = (path: string, sizes: string): CoverImage => {
+  const large = getPreviewImage(path)
+  return large === path ? { src: path } : { srcset: `${path} 512w, ${large} 2048w`, sizes, src: large }
+}
+
 // 주어진 스킨 경로에서 스킨 폴더명들을 맵 형태로 반환
 // 한 번 받은 스킨은 다시 받는 과정 없이 바로 그린다.
 const skinComponents = new Map<string, Component>()

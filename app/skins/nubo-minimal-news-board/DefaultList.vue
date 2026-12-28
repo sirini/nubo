@@ -57,7 +57,7 @@
       <NuxtLink :to="postUrl(leadPost.uid)" class="group block overflow-hidden rounded-xl bg-media">
         <img
           v-if="leadPost.cover"
-          :src="getPreviewImage(leadPost.cover)"
+          v-bind="coverImage(leadPost.cover, '(min-width: 768px) 46rem, 100vw')"
           :alt="recoverChars(leadPost.title)"
           loading="eager"
           class="aspect-16/10 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
@@ -150,7 +150,7 @@
           <div class="aspect-16/10 overflow-hidden rounded-lg bg-media">
             <img
               v-if="post.cover"
-              :src="getPreviewImage(post.cover)"
+              v-bind="coverImage(post.cover, '(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw')"
               :alt="recoverChars(post.title)"
               :loading="index < 3 ? 'eager' : 'lazy'"
               class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"

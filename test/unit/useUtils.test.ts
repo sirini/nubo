@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   date,
   dateFull,
+  coverImage,
   getPreviewImage,
   getReadingTime,
   num,
@@ -39,6 +40,16 @@ describe("content display utilities", () => {
     expect(recoverChars("&quot;it&#x27;s&quot; &#34;it&#39;s&#34;")).toBe("\"it's\" \"it's\"")
     expect(getReadingTime(content, 10)).toBe(2)
     expect(getReadingTime("", 10)).toBe(1)
+  })
+
+  it("offers both sizes of a cover so the browser downloads only what it needs", () => {
+    expect(coverImage("/upload/thumbnails/2026/08/t6f03ef8b.webp", "20rem")).toEqual({
+      srcset: "/upload/thumbnails/2026/08/t6f03ef8b.webp 512w, /upload/thumbnails/2026/08/f6f03ef8b.webp 2048w",
+      sizes: "20rem",
+      src: "/upload/thumbnails/2026/08/f6f03ef8b.webp",
+    })
+    expect(coverImage("https://example.com/photo.jpg", "20rem")).toEqual({ src: "https://example.com/photo.jpg" })
+    expect(coverImage("", "20rem")).toEqual({ src: "" })
   })
 
   it("maps list thumbnails to full preview images without losing query strings", () => {

@@ -50,7 +50,7 @@
         class="group block overflow-hidden rounded-lg bg-media sm:w-36"
       >
         <img
-          :src="getPreviewImage(post.cover)"
+          v-bind="coverImage(post.cover, '(min-width: 640px) 9rem, 100vw')"
           :alt="recoverChars(post.title)"
           loading="lazy"
           class="aspect-4/3 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"

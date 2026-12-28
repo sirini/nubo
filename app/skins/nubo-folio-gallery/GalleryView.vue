@@ -70,7 +70,7 @@
             @click="imgIdx = idx"
           >
             <img
-              :src="getPreviewImage(image.thumbnail.small || image.thumbnail.large)"
+              v-bind="coverImage(image.thumbnail.small || image.thumbnail.large, '4rem')"
               :alt="t('gallery.thumbAlt', { title: recoverChars(view.post.title), index: idx + 1 })"
               class="size-full object-cover"
             />
@@ -275,7 +275,7 @@ const previewSource = computed(() =>
     ? getPreviewImage(currentImage.value.thumbnail.large)
     : getPreviewImage(view.value.post.cover),
 )
-usePriorityImage(() => [previewSource.value])
+usePriorityImage(() => [{ src: previewSource.value }])
 const currentAlt = computed(
   () => t("board.imageAlt", { title: recoverChars(view.value.post.title), index: imgIdx.value + 1 }),
 )

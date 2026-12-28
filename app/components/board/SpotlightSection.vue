@@ -7,7 +7,7 @@
           :to="`/board/${post.id}/${post.uid}`"
           class="group flex h-full items-center gap-4 rounded-xl border border-border/80 bg-card p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <img v-if="post.cover" :src="getPreviewImage(post.cover)" alt="" loading="lazy" class="size-16 shrink-0 rounded-md bg-media object-cover" />
+          <img v-if="post.cover" v-bind="coverImage(post.cover, '4rem')" alt="" loading="lazy" class="size-16 shrink-0 rounded-md bg-media object-cover" />
           <span class="min-w-0">
             <span class="line-clamp-2 font-medium leading-snug group-hover:underline">{{ recoverChars(post.title) }}</span>
             <span class="nubo-meta mt-1 block truncate">{{ recoverChars(post.writer.name) }} · {{ date(post.submitted) }}</span>

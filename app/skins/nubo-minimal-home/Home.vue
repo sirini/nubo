@@ -97,7 +97,7 @@
         >
           <div class="aspect-4/3 overflow-hidden rounded-lg bg-media">
             <img
-              :src="getPreviewImage(photo.cover)"
+              v-bind="coverImage(photo.cover, '(min-width: 640px) 24rem, 100vw')"
               :alt="recoverChars(photo.title)"
               :loading="index === 0 ? 'eager' : 'lazy'"
               class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"

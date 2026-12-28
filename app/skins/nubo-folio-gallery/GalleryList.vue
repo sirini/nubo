@@ -44,7 +44,7 @@
         >
           <span v-if="post.cover" class="folio-frame">
             <img
-              :src="getPreviewImage(post.cover)"
+              v-bind="coverImage(post.cover, PHOTO_SIZES)"
               :alt="recoverChars(post.title)"
               :data-photo-uid="post.uid"
               :loading="index < 6 ? 'eager' : 'lazy'"
@@ -121,7 +121,9 @@ const MODES: { value: Density; label: MessageKey; icon: Component }[] = [
 const route = useRoute()
 const { t } = useI18n()
 const { config, isAdmin, isLoggedIn, keyword, option, page, posts, searchPost, setPagingUrl, totalPostCount } = useNuboListContext()
-usePriorityImage(() => posts.value.slice(0, 2).map((post) => post.cover && getPreviewImage(post.cover)))
+// 사진이 화면에서 차지하는 폭. 미리 받는 사진과 그리는 사진이 같아야 하므로 함께 쓴다.
+const PHOTO_SIZES = "(min-width: 640px) 30rem, 100vw"
+usePriorityImage(() => posts.value.slice(0, 2).map((post) => coverImage(post.cover, PHOTO_SIZES)))
 
 // 밀착 인화처럼 작게 한꺼번에 훑어볼지, 한 장씩 크게 볼지를 기억한다. 서버에서도 같은 모양으로 그린다.
 const saved = useCookie<string | null>("nubo-folio-density", { maxAge: 60 * 60 * 24 * 365, path: "/", sameSite: "lax" })

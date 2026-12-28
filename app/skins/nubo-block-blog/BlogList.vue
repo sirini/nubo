@@ -49,7 +49,7 @@
           aria-hidden="true"
         >
           <img
-            :src="getPreviewImage(featuredPost.cover)"
+            v-bind="coverImage(featuredPost.cover, '(min-width: 768px) 40rem, 100vw')"
             alt=""
             class="aspect-4/3 size-full object-cover"
           />
@@ -97,7 +97,7 @@
       >
         <img
           v-if="post.cover"
-          :src="getPreviewImage(post.cover)"
+          v-bind="coverImage(post.cover, '(min-width: 1024px) 23rem, (min-width: 640px) 50vw, 100vw')"
           alt=""
           loading="lazy"
           class="aspect-16/10 w-full bg-media object-cover"

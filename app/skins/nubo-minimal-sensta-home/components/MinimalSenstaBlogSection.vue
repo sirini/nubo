@@ -50,7 +50,7 @@
         <div class="overflow-hidden rounded-lg bg-media">
           <img
             v-if="post.cover"
-            :src="getPreviewImage(post.cover)"
+            v-bind="coverImage(post.cover, '9.5rem')"
             :alt="recoverChars(post.title)"
             loading="lazy"
             class="size-full min-h-28 object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"

@@ -32,7 +32,7 @@
           </span>
           <img
             v-if="post.cover"
-            :src="getPreviewImage(post.cover)"
+            v-bind="coverImage(post.cover, '6rem')"
             alt=""
             loading="lazy"
             class="aspect-3/2 w-24 shrink-0 bg-media object-cover"

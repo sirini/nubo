@@ -14,7 +14,7 @@
         <NuxtLink :to="`/board/${post.id}/${post.uid}`" class="group block focus-visible:outline-none">
           <span class="folio-frame">
             <img
-              :src="getPreviewImage(post.cover)"
+              v-bind="coverImage(post.cover, '(min-width: 640px) 30rem, 100vw')"
               :alt="recoverChars(post.title)"
               loading="lazy"
               class="h-[36dvh] max-h-[26rem] min-h-52 w-auto max-w-[86vw] bg-media object-cover group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-ring"
