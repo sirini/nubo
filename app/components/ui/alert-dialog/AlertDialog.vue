@@ -7,7 +7,7 @@ const emits = defineEmits<AlertDialogEmits>()
 
 const forwarded = useForwardPropsEmits(props, emits)
 
-const ready = usePopupReady()
+const ready = usePopupRoot("alert-dialog")
 </script>
 
 <template>

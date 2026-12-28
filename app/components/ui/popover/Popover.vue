@@ -7,7 +7,7 @@ const emits = defineEmits<PopoverRootEmits>()
 
 const forwarded = useForwardPropsEmits(props, emits)
 
-const ready = usePopupReady()
+const ready = usePopupRoot("popover")
 </script>
 
 <template>

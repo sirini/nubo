@@ -7,7 +7,7 @@ const emits = defineEmits<DialogRootEmits>()
 
 const forwarded = useForwardPropsEmits(props, emits)
 
-const ready = usePopupReady()
+const ready = usePopupRoot("dialog")
 </script>
 
 <template>

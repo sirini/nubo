@@ -3,7 +3,7 @@ import { TooltipTrigger, type TooltipTriggerProps, Primitive } from 'reka-ui'
 
 const props = defineProps<TooltipTriggerProps>()
 
-const ready = usePopupReady()
+const ready = usePopupReady("tooltip")
 </script>
 
 <template>

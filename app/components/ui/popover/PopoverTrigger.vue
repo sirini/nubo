@@ -4,7 +4,7 @@ import { PopoverTrigger, Primitive } from "reka-ui"
 
 const props = defineProps<PopoverTriggerProps>()
 
-const ready = usePopupReady()
+const ready = usePopupReady("popover")
 </script>
 
 <template>

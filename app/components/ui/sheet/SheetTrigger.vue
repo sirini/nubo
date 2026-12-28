@@ -3,7 +3,7 @@ import { DialogTrigger, type DialogTriggerProps, Primitive } from 'reka-ui'
 
 const props = defineProps<DialogTriggerProps>()
 
-const ready = usePopupReady()
+const ready = usePopupReady("sheet")
 </script>
 
 <template>

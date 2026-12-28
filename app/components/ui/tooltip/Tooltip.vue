@@ -6,7 +6,7 @@ const emits = defineEmits<TooltipRootEmits>()
 
 const forwarded = useForwardPropsEmits(props, emits)
 
-const ready = usePopupReady()
+const ready = usePopupRoot("tooltip")
 </script>
 
 <template>

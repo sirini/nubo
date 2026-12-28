@@ -7,7 +7,7 @@ const emits = defineEmits<DropdownMenuRootEmits>()
 
 const forwarded = useForwardPropsEmits(props, emits)
 
-const ready = usePopupReady()
+const ready = usePopupRoot("dropdown-menu")
 </script>
 
 <template>

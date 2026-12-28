@@ -4,7 +4,7 @@ import { PopoverAnchor, Primitive } from "reka-ui"
 
 const props = defineProps<PopoverAnchorProps>()
 
-const ready = usePopupReady()
+const ready = usePopupReady("popover")
 </script>
 
 <template>

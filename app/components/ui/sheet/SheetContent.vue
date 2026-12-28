@@ -31,7 +31,7 @@ const delegatedProps = reactiveOmit(props, "class", "side")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
-const ready = usePopupReady()
+const ready = usePopupReady("sheet")
 </script>
 
 <template>

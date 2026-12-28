@@ -4,7 +4,7 @@ import { DialogTrigger, Primitive } from "reka-ui"
 
 const props = defineProps<DialogTriggerProps>()
 
-const ready = usePopupReady()
+const ready = usePopupReady("dialog")
 </script>
 
 <template>

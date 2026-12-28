@@ -6,7 +6,7 @@ const props = defineProps<DropdownMenuTriggerProps>()
 
 const forwardedProps = useForwardProps(props)
 
-const ready = usePopupReady()
+const ready = usePopupReady("dropdown-menu")
 </script>
 
 <template>

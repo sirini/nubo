@@ -22,7 +22,7 @@ const delegatedProps = reactiveOmit(props, "class")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
-const ready = usePopupReady()
+const ready = usePopupReady("popover")
 </script>
 
 <template>

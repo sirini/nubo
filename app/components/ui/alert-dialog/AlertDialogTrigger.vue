@@ -4,7 +4,7 @@ import { AlertDialogTrigger, Primitive } from "reka-ui"
 
 const props = defineProps<AlertDialogTriggerProps>()
 
-const ready = usePopupReady()
+const ready = usePopupReady("alert-dialog")
 </script>
 
 <template>
