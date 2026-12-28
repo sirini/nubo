@@ -71,6 +71,9 @@ node --env-file=/etc/nubo/nubo.env /opt/nubo/current/web/.output/server/index.mj
 RSS. Node's built-in `--env-file` does not expand `${OTHER_VARIABLE}` references, so its environment
 file must contain final values as shown above.
 
+Node.js is the default runtime. Servers whose CPU supports SSE4.2 can run the same build on Bun; see
+[`BUN_RUNTIME.md`](BUN_RUNTIME.md).
+
 For a subpath deployment, set `NUXT_APP_BASE_URL=/sample/`. Nuxt routes and built assets then live
 below `/sample/`, and NUBO derives its same-origin browser proxy as `/sample/api` unless an explicit
 `NUXT_PUBLIC_API_BASE` overrides it. The reverse proxy must preserve that prefix when forwarding to

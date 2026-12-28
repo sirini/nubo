@@ -39,6 +39,7 @@ TMUX_WINDOW="${NUBO_TMUX_WINDOW:-frontend}"
 DEPLOY_PORT="${NUBO_DEPLOY_PORT:-3000}"
 REMOTE_BRANCH="${NUBO_DEPLOY_REMOTE_BRANCH:-}"
 OVERLAY_PATHS="${NUBO_DEPLOY_OVERLAY_PATHS:-}"
+WEB_RUNTIME="${NUBO_DEPLOY_RUNTIME:-node}"
 SKIP_BUILD=0
 SYNC_ONLY=0
 SKIP_GIT_SYNC=0
@@ -59,6 +60,8 @@ Options:
   --window <name>            Remote tmux window name (default: frontend)
   --port <port>              Localhost port for remote health check (default: 3000)
   --remote-branch <branch>   Before build, fast-forward remote main and merge into <branch>
+  --runtime <node|bun>       Runtime of the production server (default: node). Bun needs a CPU
+                             with SSE4.2; the server falls back to Node when Bun cannot run
   --overlay-paths <paths>    Comma-separated remote paths (e.g. app/skins/custom-home)
                              to overlay into a temporary local build workspace before building
   --skip-git-sync            Skip remote git main/branch merge even if --remote-branch is set
@@ -74,6 +77,7 @@ You can save defaults in a gitignored `.env.deploy` (or `.env.deploy.<site>`) fi
   NUBO_DEPLOY_PORT=3000
   NUBO_DEPLOY_REMOTE_BRANCH=internal
   NUBO_DEPLOY_OVERLAY_PATHS=app/skins/custom-home
+  NUBO_DEPLOY_RUNTIME=node
 EOF
 }
 
@@ -104,6 +108,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --remote-branch)
       REMOTE_BRANCH="${2:?missing value for --remote-branch}"
+      shift 2
+      ;;
+    --runtime)
+      WEB_RUNTIME="${2:?missing value for --runtime}"
       shift 2
       ;;
     --overlay-paths)
@@ -137,6 +145,11 @@ done
 if [[ -z "$DEPLOY_HOST" || -z "$DEPLOY_DIR" ]]; then
   echo "Error: --host (NUBO_DEPLOY_HOST) and --dir (NUBO_DEPLOY_DIR) are required." >&2
   usage >&2
+  exit 1
+fi
+
+if [[ "$WEB_RUNTIME" != node && "$WEB_RUNTIME" != bun ]]; then
+  echo "Error: --runtime (NUBO_DEPLOY_RUNTIME) must be node or bun." >&2
   exit 1
 fi
 
@@ -262,18 +275,25 @@ fi
 
 # Step 4: Swap .output atomically, restart only the frontend tmux window, health-check with auto-rollback
 echo "==> Swapping .output and restarting tmux ${TMUX_SESSION}:${TMUX_WINDOW} on ${DEPLOY_HOST}..."
-ssh -o BatchMode=yes "$DEPLOY_HOST" bash -s -- "$DEPLOY_DIR" "$TMUX_SESSION" "$TMUX_WINDOW" "$DEPLOY_PORT" <<'REMOTE_RESTART'
+ssh -o BatchMode=yes "$DEPLOY_HOST" bash -s -- "$DEPLOY_DIR" "$TMUX_SESSION" "$TMUX_WINDOW" "$DEPLOY_PORT" "$WEB_RUNTIME" <<'REMOTE_RESTART'
 set -euo pipefail
 DEPLOY_DIR="$1"
 TMUX_SESSION="$2"
 TMUX_WINDOW="$3"
 DEPLOY_PORT="$4"
+WEB_RUNTIME="$5"
 
 cd "$DEPLOY_DIR"
 
 if [[ ! -f .env ]]; then
   echo "Error: ${DEPLOY_DIR}/.env not found on remote server." >&2
   exit 1
+fi
+
+# Bun은 SSE4.2가 없는 CPU에서 실행되지 않는다. 실제로 실행해 보고 안 되면 Node를 쓴다.
+if [[ "$WEB_RUNTIME" == bun ]] && ! PATH="$HOME/.bun/bin:$PATH" bun --version >/dev/null 2>&1; then
+  echo "Bun cannot run on this server; using Node instead." >&2
+  WEB_RUNTIME=node
 fi
 
 stop_frontend_window() {
@@ -296,6 +316,10 @@ start_frontend_window() {
     tmux new-window -d -t "$TMUX_SESSION" -n "$TMUX_WINDOW" -c "$DEPLOY_DIR"
   fi
   local start_cmd='export NVM_DIR="$HOME/.nvm"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"; NODE_ENV=production node --env-file=.env .output/server/index.mjs'
+  # 되돌린 옛 빌드에는 start.mjs가 없을 수 있다.
+  if [[ "$WEB_RUNTIME" == bun && -f .output/server/start.mjs ]]; then
+    start_cmd='PATH="$HOME/.bun/bin:$PATH" NODE_ENV=production bun --no-env-file .output/server/start.mjs .env'
+  fi
   tmux send-keys -t "${TMUX_SESSION}:${TMUX_WINDOW}" "$start_cmd" C-m
 }
 
