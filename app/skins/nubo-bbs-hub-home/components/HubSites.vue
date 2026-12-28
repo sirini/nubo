@@ -11,7 +11,7 @@
         :aria-controls="`site-panel-${site.key}`"
         :tabindex="picked === index ? 0 : -1"
         class="shrink-0 border border-border px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:border-0 lg:border-b"
-        :class="picked === index ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/50'"
+        :class="picked === index ? 'bg-(--bbs-cursor) text-(--bbs-cursor-on)' : 'hover:bg-accent'"
         @click="picked = index"
         @keydown.down.prevent="move(1)"
         @keydown.right.prevent="move(1)"
@@ -24,10 +24,10 @@
     </div>
 
     <div :id="`site-panel-${current.key}`" role="tabpanel" :aria-labelledby="`site-tab-${current.key}`" class="min-w-0">
-      <a :href="current.url" class="block border-2 border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+      <a :href="current.url" class="bbs-window block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         <img :key="current.key" :src="current.image" :alt="t('bbsHub.siteShot', { name: current.name })" width="1280" height="800" loading="lazy" class="block aspect-[16/10] w-full bg-media object-cover object-top" />
       </a>
-      <div class="mt-4 flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+      <div class="mt-6 flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
         <p class="max-w-[44em] break-keep leading-7">{{ t(current.body) }}</p>
         <a :href="current.url" class="shrink-0 font-semibold text-primary underline underline-offset-4">{{ t("bbsHub.siteOpen", { name: current.host }) }}</a>
       </div>

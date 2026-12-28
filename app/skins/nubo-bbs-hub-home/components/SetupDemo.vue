@@ -1,10 +1,8 @@
 <template>
   <div>
-    <div class="grid gap-4 lg:grid-cols-[18.5rem_minmax(0,1fr)]">
-      <form class="border-2 border-foreground p-4 sm:p-5" :aria-label="t('bbsHub.demoTitle')" @submit.prevent>
-        <p class="bbs-pixel text-[11px] font-bold text-(--bbs-cursor)">● {{ t("bbsHub.demoTitle") }}</p>
-
-        <label for="demo-name" class="mt-5 block text-sm font-semibold">1. {{ t("bbsHub.demoName") }}</label>
+    <div class="grid gap-6 lg:grid-cols-[18.5rem_minmax(0,1fr)]">
+      <form class="bbs-window p-4 sm:p-5" :aria-label="t('bbsHub.demoTitle')" @submit.prevent>
+        <label for="demo-name" class="block text-sm font-semibold">1. {{ t("bbsHub.demoName") }}</label>
         <input
           id="demo-name"
           v-model="name"
@@ -40,7 +38,6 @@
 
       <SetupPreview :name="name.trim() || t('bbsHub.demoNameDefault')" :boards="shown" :skin="skin" />
     </div>
-    <p class="mt-3 max-w-[52em] break-keep text-sm leading-6 text-muted-foreground">{{ t("bbsHub.demoNote") }}</p>
   </div>
 </template>
 

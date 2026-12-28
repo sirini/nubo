@@ -1,11 +1,15 @@
 {
   "key": "nubo-bbs-admin",
-  "name": "파란 화면 관리화면 스킨",
+  "name": "픽셀 관리화면 스킨",
   "version": "1.0.0",
   "author": "sirini",
   "website": "https://nubohub.org",
-  "description": "관리 메뉴를 파란 화면의 번호 메뉴로 두고, 작업 영역은 읽기 편한 종이색에 둡니다",
+  "description": "관리 메뉴를 번호 메뉴로 두고, 작업 영역은 읽기 편한 종이색에 둡니다",
   "preview": "preview.png",
-  "features": ["번호 메뉴", "모바일 메뉴 창", "밝은 화면 / 파란 화면"],
+  "features": [
+    "번호 메뉴",
+    "모바일 메뉴 창",
+    "밝은 화면 / 어두운 화면"
+  ],
   "min_nubo_version": "1.3.1"
 }

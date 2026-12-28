@@ -1,9 +1,11 @@
 <template>
   <div>
-    <header class="bbs-screen">
+    <header class="bbs-desk border-b-2 border-foreground">
       <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-        <h1 class="bbs-pixel break-keep text-[33px] font-bold leading-snug sm:text-[44px]">{{ t("hub.guideTitle") }}</h1>
-        <p class="mt-4 max-w-[38em] break-keep text-lg leading-8 text-muted-foreground">{{ t("bbsHub.guideLead") }}</p>
+        <div class="bbs-window px-5 py-6 sm:px-8 sm:py-8">
+          <h1 class="bbs-pixel break-keep text-[33px] font-bold leading-snug sm:text-[44px]">{{ t("hub.guideTitle") }}</h1>
+          <p class="mt-4 max-w-[38em] break-keep text-lg leading-8">{{ t("bbsHub.guideLead") }}</p>
+        </div>
       </div>
     </header>
 
@@ -15,7 +17,7 @@
           <h2 id="install-real-title" class="bbs-pixel break-keep text-[22px] font-bold leading-snug sm:text-[33px]">{{ t("bbsHub.realTitle") }}</h2>
           <p class="mt-3 break-keep leading-7 text-muted-foreground">{{ t("bbsHub.realLead") }}</p>
 
-          <div class="mt-8 border-2 border-foreground bg-card p-6 sm:p-8">
+          <div class="bbs-window mt-8 p-6 sm:p-8">
             <h3 class="bbs-pixel text-[22px] font-bold leading-snug">{{ t("hub.needTitle") }}</h3>
             <dl class="mt-3 text-[15px] leading-7">
               <div v-for="need in needs" :key="need.name" class="grid gap-x-4 border-t border-border py-3 sm:grid-cols-[8rem_1fr]">
@@ -40,10 +42,12 @@
             </li>
           </ol>
 
-          <div class="mt-16 border-2 border-foreground bg-card p-6 sm:p-10">
+          <BunOption id="bun" class="mt-16 scroll-mt-20" />
+
+          <div class="bbs-window mt-12 p-6 sm:p-10">
             <h2 class="bbs-pixel break-keep text-[22px] font-bold leading-snug">{{ t("hub.nextTitle") }}</h2>
             <p class="mt-4 max-w-[36em] break-keep leading-8 text-muted-foreground">{{ t("hub.nextBody") }}</p>
-            <div class="mt-7 flex flex-wrap gap-3">
+            <div class="mt-7 flex flex-wrap gap-4">
               <Button size="lg" class="h-12 px-6 text-base font-bold" as-child><a :href="GUIDE">{{ t("hub.fullGuide") }}</a></Button>
               <Button size="lg" variant="outline" class="h-12 px-6 text-base font-bold" as-child><a :href="`${REPOSITORY}/issues`">{{ t("hub.ask") }}</a></Button>
             </div>
@@ -56,6 +60,7 @@
 
 <script setup lang="ts">
 import type { MessageKey } from "~/locales"
+import BunOption from "./components/BunOption.vue"
 import CommandBlock from "./components/CommandBlock.vue"
 import InstallSimulator from "./components/InstallSimulator.vue"
 import { installNotes } from "./data/installNotes"

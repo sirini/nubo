@@ -123,7 +123,7 @@
         v-if="view.writerPosts.length"
         class="mt-6 rounded-xl border border-border/70 bg-surface/50 px-5 py-5 sm:px-6"
       >
-        <h2 class="nubo-kicker mb-3">More from {{ recoverChars(view.post.writer.name) }}</h2>
+        <h2 class="nubo-kicker mb-3">{{ t("folioSkin.moreBy", { name: recoverChars(view.post.writer.name) }) }}</h2>
         <div class="divide-y divide-border/60">
           <NuxtLink
             v-for="post in view.writerPosts.slice(0, 4)"

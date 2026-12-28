@@ -2,7 +2,7 @@
   <!-- 가짜 터미널 창. 키 입력을 받아 알리기만 하고, 무엇을 보여 줄지는 부모가 정한다. -->
   <div
     ref="root"
-    class="sim-term"
+    class="sim-term bbs-screen"
     tabindex="0"
     role="group"
     :aria-label="label"
@@ -96,11 +96,11 @@ defineExpose({ focus: () => root.value?.focus({ preventScroll: true }) })
 
 <style scoped>
 .sim-term {
-  --t-bg: var(--bbs-screen);
-  --t-fg: var(--bbs-on);
+  --t-bg: var(--background);
+  --t-fg: var(--foreground);
   --t-dim: var(--bbs-dim);
-  --t-ok: var(--bbs-cyan);
-  --t-warn: #ffb8ad;
+  --t-ok: #ffffff;
+  --t-warn: #e5d3a1;
   --t-mark: var(--bbs-cursor);
   --t-mark-on: var(--bbs-cursor-on);
   display: flex;
@@ -109,9 +109,6 @@ defineExpose({ focus: () => root.value?.focus({ preventScroll: true }) })
   background: var(--t-bg);
   color: var(--t-fg);
   cursor: text;
-}
-:global(.dark[data-nubo-theme="bbs"] .sim-term) {
-  --t-bg: var(--bbs-screen-deep);
 }
 .sim-term:focus-visible {
   outline: 3px solid var(--ring);
@@ -197,7 +194,7 @@ kbd {
   font: inherit;
 }
 
-/* 노랑은 지금 입력이 들어갈 자리다. 창을 고르지 않았을 때는 실제 터미널처럼 테두리만 남는다. */
+/* 뒤집힌 칸은 지금 입력이 들어갈 자리다. 창을 고르지 않았을 때는 실제 터미널처럼 테두리만 남는다. */
 .cursor {
   display: inline-block;
   width: 0.6em;

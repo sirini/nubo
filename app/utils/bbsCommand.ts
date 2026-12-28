@@ -1,4 +1,4 @@
-// 파란 화면 스킨의 명령줄. PC통신처럼 번호나 go 낱말로 옮겨 가고, 그 밖의 글자는 검색어로 본다.
+// 픽셀 스킨의 명령줄. PC통신처럼 번호나 go 낱말로 옮겨 가고, 그 밖의 글자는 검색어로 본다.
 export type BbsTarget = { to: string; label: string; word: string }
 export type BbsCommand =
   | { kind: "go"; to: string }

@@ -97,6 +97,31 @@ npm start
 
 > **주의**: `node .output/server/index.mjs`를 직접 실행할 때는 반드시 `NODE_ENV=production`을 포함하세요 (`npm start`는 기본 포함). 개발 모드로 실행하면 SSR 메모리 사용량이 누적될 수 있습니다.
 
+### Bun으로 실행하기 (선택)
+
+웹 서버는 Node.js로 잘 동작합니다. 서버의 CPU가 SSE4.2를 지원하면 같은 빌드를 Bun으로 실행해 회원 화면을 더 빨리 만들 수 있습니다. 먼저 쓸 수 있는지 확인합니다. `sse4_2`가 나오지 않으면 Node.js를 그대로 씁니다.
+
+```bash
+grep -m1 -ow sse4_2 /proc/cpuinfo
+```
+
+Bun을 설치합니다. 마지막 줄에 `1.5.0`이 나오면 됩니다.
+
+```bash
+sudo apt install -y unzip
+curl -fsSL https://bun.sh/install | bash -s "bun-v1.5.0"
+sudo install -m 755 ~/.bun/bin/bun /usr/local/bin/bun
+bun --version
+```
+
+웹을 끄고 `npm start` 대신 다음 명령으로 켭니다. 되돌리려면 `npm start`로 다시 켜면 됩니다.
+
+```bash
+npm run start:bun
+```
+
+systemd로 운영할 때의 설정은 [웹 서버를 Bun으로 실행하기](BUN_RUNTIME.md)에 있습니다.
+
 ### 상시 운영 (systemd 또는 PM2)
 저장소의 `deploy/systemd/` 아래에 참고용 systemd 유닛 템플릿(`nubo-goapi.service.in`, `nubo-web.service.in`)이 제공됩니다. PM2를 쓰신다면 위 두 명령을 그대로 등록하시면 됩니다.
 

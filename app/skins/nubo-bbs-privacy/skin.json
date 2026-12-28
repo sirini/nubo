@@ -1,11 +1,15 @@
 {
   "key": "nubo-bbs-privacy",
-  "name": "파란 화면 정책 스킨",
+  "name": "픽셀 정책 스킨",
   "version": "1.0.0",
   "author": "sirini",
   "website": "https://nubohub.org",
-  "description": "약관, 개인정보처리방침, 면책 고지를 파란 화면의 제목과 번호 목차로 보여 줍니다",
+  "description": "약관, 개인정보처리방침, 면책 고지를 픽셀 글꼴 제목과 번호 목차로 보여 줍니다",
   "preview": "preview.png",
-  "features": ["픽셀 글꼴 제목", "번호 목차", "밝은 화면 / 파란 화면"],
+  "features": [
+    "픽셀 글꼴 제목",
+    "번호 목차",
+    "밝은 화면 / 어두운 화면"
+  ],
   "min_nubo_version": "1.3.1"
 }

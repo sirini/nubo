@@ -1,13 +1,14 @@
 <template>
-  <header class="bbs-screen sticky top-0 z-50">
+  <header class="sticky top-0 z-50 border-b-2 border-foreground bg-card text-card-foreground">
     <div class="mx-auto flex h-14 max-w-[84rem] items-center justify-between gap-4 px-4 sm:px-6">
       <div class="flex min-w-0 items-center gap-2 sm:gap-5">
         <div class="md:hidden"><BbsMobileNav /></div>
 
         <NuxtLink
           to="/"
-          class="bbs-pixel min-w-0 shrink-0 truncate text-[22px] font-bold leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          class="bbs-pixel flex min-w-0 shrink-0 items-center gap-2 truncate text-[22px] font-bold leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
+          <PixelIcon name="computer" class="hidden sm:block" />
           {{ siteName }}
         </NuxtLink>
 
@@ -24,7 +25,7 @@
             :class="
               link.active
                 ? 'bg-(--bbs-cursor) text-(--bbs-cursor-on)'
-                : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                : 'hover:bg-accent'
             "
             :aria-current="link.active ? 'page' : undefined"
           >
@@ -39,7 +40,7 @@
                 :class="
                   moreLinks.some((link) => link.active)
                     ? 'bg-(--bbs-cursor) text-(--bbs-cursor-on)'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                    : 'hover:bg-accent'
                 "
               >
                 {{ t("bbsSkin.more") }} <ChevronDownIcon class="size-3.5" />
@@ -71,6 +72,7 @@
 
 <script setup lang="ts">
 import { ChevronDownIcon } from "lucide-vue-next"
+import PixelIcon from "~/components/pixel/PixelIcon.vue"
 import LocaleSwitcher from "~/components/common/LocaleSwitcher.vue"
 import { useNuboLayoutContext } from "~/providers/contexts/layout"
 import BbsAccountMenu from "./BbsAccountMenu.vue"
@@ -104,7 +106,7 @@ const links = computed(() => [
 const shownLinks = computed(() => links.value.slice(0, MAX_LINKS))
 const moreLinks = computed(() => links.value.slice(MAX_LINKS))
 
-// PC통신 화면 위쪽의 시계
+// 메뉴 줄 오른쪽 끝의 시계
 const clock = ref("")
 let timer = 0
 const tick = () => {

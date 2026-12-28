@@ -3,7 +3,7 @@
     <DialogTrigger as-child>
       <button
         type="button"
-        class="bbs-pixel inline-flex h-8 items-center gap-2 border border-border px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="bbs-pixel inline-flex h-8 items-center gap-2 border-2 border-foreground px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         :aria-label="t('bbsSkin.commandOpen')"
       >
         <span class="font-bold text-foreground">GO&gt;</span>
@@ -12,7 +12,7 @@
       </button>
     </DialogTrigger>
 
-    <DialogContent class="bbs-screen gap-0 overflow-hidden border-2 border-foreground p-0 sm:max-w-xl" @open-auto-focus.prevent="input?.focus()">
+    <DialogContent class="bbs-window gap-0 overflow-hidden p-0 sm:max-w-xl" @open-auto-focus.prevent="input?.focus()">
       <DialogHeader class="border-b border-border px-5 py-3 text-left">
         <DialogTitle class="bbs-pixel text-[22px] font-bold leading-snug">{{ t("bbsSkin.commandTitle") }}</DialogTitle>
         <DialogDescription class="text-sm text-muted-foreground">{{ t("bbsSkin.commandHelp") }}</DialogDescription>

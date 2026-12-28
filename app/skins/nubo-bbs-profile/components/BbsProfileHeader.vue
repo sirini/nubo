@@ -1,14 +1,11 @@
 <template>
-  <header class="bbs-screen border-2 border-(--bbs-screen-deep)">
-    <p class="flex items-center justify-between gap-4 border-b border-(--bbs-line) px-5 py-2 text-xs text-muted-foreground sm:px-7">
-      <span>{{ t("bbsSkin.memberInfo") }}</span>
-      <span class="tabular-nums">{{ t("bbsSkin.memberNumber", { uid: profileUser.uid }) }}</span>
-    </p>
+  <header class="bbs-window">
+    <p class="bbs-titlebar"><span class="bbs-pixel text-[11px] font-bold tabular-nums">{{ t("bbsSkin.memberInfo") }} ({{ t("bbsSkin.memberNumber", { uid: profileUser.uid }) }})</span></p>
 
     <div class="flex flex-col gap-6 px-5 py-6 sm:flex-row sm:items-start sm:px-7 sm:py-8">
-      <Avatar class="size-24 shrink-0 rounded-none border-2 border-(--bbs-line) sm:size-28">
+      <Avatar class="size-24 shrink-0 rounded-none border-2 border-foreground sm:size-28">
         <AvatarImage :src="profileUser.profile" class="rounded-none" />
-        <AvatarFallback class="bbs-pixel rounded-none bg-(--bbs-screen-deep) text-[22px]">{{ profileUser.name.substring(0, 2) }}</AvatarFallback>
+        <AvatarFallback class="bbs-pixel rounded-none bg-secondary text-[22px]">{{ profileUser.name.substring(0, 2) }}</AvatarFallback>
       </Avatar>
 
       <div class="min-w-0 flex-1">
@@ -21,7 +18,7 @@
           {{ recoverChars(profileUser.signature) || t("profile.noSignature") }}
         </p>
 
-        <dl class="mt-5 grid max-w-xl grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-t border-(--bbs-line) pt-4 text-sm sm:grid-cols-[auto_1fr_auto_1fr]">
+        <dl class="mt-5 grid max-w-xl grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-t border-border pt-4 text-sm sm:grid-cols-[auto_1fr_auto_1fr]">
           <dt class="text-muted-foreground">{{ t("bbsSkin.level") }}</dt>
           <dd class="tabular-nums">Lv. {{ profileUser.level }}</dd>
           <dt class="text-muted-foreground">{{ t("bbsSkin.joined") }}</dt>
@@ -34,7 +31,7 @@
       </div>
     </div>
 
-    <div class="flex flex-wrap gap-2 border-t border-(--bbs-line) px-5 py-3 sm:px-7">
+    <div class="flex flex-wrap gap-3 border-t-2 border-foreground px-5 py-3 sm:px-7">
       <template v-if="isMe">
         <ProfileEditSheet>
           <Button size="sm" class="cursor-pointer gap-2"><UserRoundPenIcon class="size-4" />{{ t("profile.editProfile") }}</Button>

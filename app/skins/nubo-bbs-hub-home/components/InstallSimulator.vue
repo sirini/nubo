@@ -287,7 +287,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 .rail-step:hover {
   background: var(--secondary);
 }
-/* 노랑은 지금 있는 자리다. */
+/* 뒤집힌 칸은 지금 있는 자리다. */
 .rail-step.current {
   background: var(--bbs-cursor);
   color: var(--bbs-cursor-on);

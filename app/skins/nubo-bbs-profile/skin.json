@@ -1,11 +1,15 @@
 {
   "key": "nubo-bbs-profile",
-  "name": "파란 화면 프로필 스킨",
+  "name": "픽셀 프로필 스킨",
   "version": "1.0.0",
   "author": "sirini",
   "website": "https://nubohub.org",
-  "description": "회원 정보를 파란 화면의 표로 보여 주고, 활동과 작품 관리는 그 아래에 둡니다",
+  "description": "회원 정보를 창 하나에 보여 주고, 활동과 작품 관리는 그 아래에 둡니다",
   "preview": "preview.png",
-  "features": ["회원 정보 화면", "써 본 아이템과 배지", "밝은 화면 / 파란 화면"],
+  "features": [
+    "회원 정보 화면",
+    "써 본 아이템과 배지",
+    "밝은 화면 / 어두운 화면"
+  ],
   "min_nubo_version": "1.3.1"
 }

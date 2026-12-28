@@ -49,7 +49,7 @@ const { t } = useI18n()
   display: flex;
   flex: 1;
   flex-direction: column;
-  border: 2px solid #f3f5ff;
+  border: 2px solid var(--foreground);
   background: var(--m-bg);
   color: var(--m-fg);
   transition: background-color 200ms, color 200ms;
@@ -87,12 +87,12 @@ const { t } = useI18n()
   --m-radius: 0;
 }
 .skin-bbs {
-  --m-bg: #1d2bc6;
-  --m-fg: #f3f5ff;
-  --m-dim: #b9c1ff;
-  --m-panel: #1724ad;
-  --m-line: #5562e6;
-  --m-mark: #ffe14a;
+  --m-bg: #dfdddb;
+  --m-fg: #201f1d;
+  --m-dim: #5d5b58;
+  --m-panel: #fcfbfa;
+  --m-line: #201f1d;
+  --m-mark: #201f1d;
   --m-font: "Galmuri11", inherit;
   --m-radius: 0;
 }
@@ -101,15 +101,15 @@ const { t } = useI18n()
   align-items: center;
   gap: 0.3rem;
   padding: 0.45rem 0.7rem;
-  background: #f3f5ff;
-  color: #151b78;
+  border-bottom: 2px solid var(--foreground);
+  background: var(--card);
+  color: var(--foreground);
   font-size: 0.75rem;
 }
 .chrome i {
   width: 0.5rem;
   height: 0.5rem;
-  background: #151b78;
-  opacity: 0.35;
+  background: currentColor;
 }
 .chrome span {
   margin-left: 0.5rem;

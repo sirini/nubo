@@ -3,7 +3,7 @@
     <div class="mx-auto" :style="`max-width: ${Math.max(config.width, 1040)}px`">
       <header class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div class="min-w-0">
-          <h1 class="nubo-page-title">{{ recoverChars(config.name) }}</h1>
+          <h1 class="nubo-page-title flex items-center gap-3"><PixelIcon name="talk" class="size-8!" />{{ recoverChars(config.name) }}</h1>
           <p v-if="config.info" class="mt-2 max-w-[40em] break-keep text-muted-foreground">{{ recoverChars(config.info) }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -29,8 +29,9 @@
           <li v-for="({ post, notice }, index) in rows" :key="`${notice ? 'notice' : 'post'}-${post.uid}`" class="border-b border-border">
             <NuxtLink
               :to="postUrl(post.uid)"
-              class="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-0.5 px-2 py-2.5 hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none md:grid-cols-[4.5rem_1fr_9rem_6.5rem_4rem]"
-              :class="[notice ? 'bg-surface-subtle font-semibold' : '', index === cursor ? 'bg-accent text-accent-foreground' : '']"
+              class="bbs-row grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-0.5 px-2 py-2.5 md:grid-cols-[4.5rem_1fr_9rem_6.5rem_4rem]"
+              :class="notice ? 'bg-surface-subtle font-semibold' : ''"
+              :data-cursor="index === cursor"
               :data-row="index"
             >
               <span class="hidden text-right text-sm tabular-nums md:block" :class="notice ? 'font-bold text-primary' : 'text-muted-foreground'">
@@ -78,6 +79,7 @@
 
 <script setup lang="ts">
 import { ChevronLeftIcon, ChevronRightIcon, LockIcon, PenLineIcon, SearchIcon, SettingsIcon } from "lucide-vue-next"
+import PixelIcon from "~/components/pixel/PixelIcon.vue"
 import { useNuboListContext } from "~/providers/contexts/list"
 import { SEARCH, STATUS } from "~/types/board"
 

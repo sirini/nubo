@@ -1,87 +1,166 @@
 /**
- * NUBO BBS — PC통신의 파란 화면에서 가져온 테마
+ * NUBO 픽셀 — PC통신의 번호 메뉴를 초기 개인용 컴퓨터의 흑백 픽셀 화면에 담은 테마
  *
- * 색은 세 가지 뜻으로만 쓴다. 파랑은 화면, 흰색은 글자, 노랑은 지금 커서가 놓인 자리다.
- * 밝은 화면에서는 본문을 종이색에 두고 머리줄과 첫 화면만 파랗다.
- * 어두운 화면을 고르면 화면 전체가 파란 화면이 된다.
+ * 색을 쓰지 않는다. 종이색, 먹색과 그 사이의 회색만 있고, 푸른 기가 돌지 않게 붉은 값을 조금 높게 둔다.
+ * 지금 커서가 놓인 자리는 글자와 바탕을 뒤집어 보여 준다.
  * 레이아웃이 <html data-nubo-theme="bbs">를 붙인 동안에만 적용된다.
- *   .bbs-screen  밝은 화면에서도 그 안쪽을 파란 화면으로 바꾸는 영역
+ *   .bbs-screen    밝은 화면에서도 그 안쪽을 어두운 단말기 화면으로 바꾸는 영역
+ *   .bbs-desk      점무늬 책상 바탕
+ *   .bbs-window    책상 위에 놓는 창, .bbs-titlebar는 줄무늬 제목줄
+ *   .bbs-row       가리키면 뒤집히는 줄
  */
 :root[data-nubo-theme="bbs"] {
   --radius: 0rem;
   --font-display: "Galmuri11", "Pretendard Variable", sans-serif;
 
-  --bbs-screen: #1d2bc6;
-  --bbs-screen-deep: #151f9c;
-  --bbs-on: #f3f5ff;
-  --bbs-dim: #b9c1ff;
-  --bbs-line: #5562e6;
-  --bbs-cursor: #ffe14a;
-  --bbs-cursor-on: #151b78;
-  --bbs-cyan: #86ecf5;
+  --bbs-cursor: #201f1d;
+  --bbs-cursor-on: #f8f7f5;
+  --bbs-dim: #5d5b58;
+  --bbs-line: #908e8a;
+  --bbs-desk: #dfdddb;
+  --bbs-desk-dot: #cac8c5;
+  --bbs-case: #d4d2cf;
+  --bbs-case-light: #edebe9;
+  --bbs-case-shade: #aaa8a4;
 
-  --background: #eef0f7;
-  --foreground: #13173d;
-  --card: #ffffff;
-  --card-foreground: #13173d;
-  --popover: #ffffff;
-  --popover-foreground: #13173d;
-  --primary: #1d2bc6;
-  --primary-foreground: #ffffff;
-  --secondary: #dde1f0;
-  --secondary-foreground: #13173d;
-  --muted: #e2e5f1;
-  --muted-foreground: #4b5177;
-  --accent: #ffe14a;
-  --accent-foreground: #151b78;
-  --border: #c8cde0;
-  --input: #a4acc9;
-  --ring: #1d2bc6;
-  --surface: #f6f7fb;
-  --surface-subtle: #e4e7f2;
-  --media: #d3d8e8;
-  --media-foreground: #13173d;
+  --background: #f2f1ef;
+  --foreground: #201f1d;
+  --card: #fcfbfa;
+  --card-foreground: #201f1d;
+  --popover: #fcfbfa;
+  --popover-foreground: #201f1d;
+  --primary: #201f1d;
+  --primary-foreground: #f8f7f5;
+  --secondary: #e1dfdd;
+  --secondary-foreground: #201f1d;
+  --muted: #e6e4e2;
+  --muted-foreground: #5d5b58;
+  --accent: #dbd9d7;
+  --accent-foreground: #201f1d;
+  --border: #c7c5c2;
+  --input: #908e8a;
+  --ring: #201f1d;
+  --surface: #f8f7f5;
+  --surface-subtle: #e9e7e5;
+  --media: #d7d5d3;
+  --media-foreground: #201f1d;
 }
 
 .dark[data-nubo-theme="bbs"],
 [data-nubo-theme="bbs"] .bbs-screen {
-  --background: #1d2bc6;
-  --foreground: #f3f5ff;
-  --card: #1724ad;
-  --card-foreground: #f3f5ff;
-  --popover: #121c8f;
-  --popover-foreground: #f3f5ff;
-  --primary: #ffe14a;
-  --primary-foreground: #151b78;
-  --secondary: #2b3ad6;
-  --secondary-foreground: #f3f5ff;
-  --muted: #2636d0;
-  --muted-foreground: #c3caff;
-  /* 흰 글자가 그대로 올라가는 자리라 노랑 대신 짙은 파랑으로 가리킨다. */
-  --accent: #0f1880;
-  --accent-foreground: #f3f5ff;
-  --border: #5562e6;
-  --input: #8d98ff;
-  --ring: #ffe14a;
-  --surface: #1a28bb;
-  --surface-subtle: #2636d0;
-  --media: #121c8f;
-  --media-foreground: #f3f5ff;
+  --bbs-cursor: #e7e5e2;
+  --bbs-cursor-on: #201f1d;
+  --bbs-dim: #b2b0ac;
+  --bbs-line: #6e6c69;
+
+  --background: #262524;
+  --foreground: #e7e5e2;
+  --card: #2e2d2c;
+  --card-foreground: #e7e5e2;
+  --popover: #2e2d2c;
+  --popover-foreground: #e7e5e2;
+  --primary: #e7e5e2;
+  --primary-foreground: #201f1d;
+  --secondary: #3b3a38;
+  --secondary-foreground: #e7e5e2;
+  --muted: #363533;
+  --muted-foreground: #b2b0ac;
+  --accent: #444341;
+  --accent-foreground: #e7e5e2;
+  --border: #4c4a48;
+  --input: #7b7976;
+  --ring: #e7e5e2;
+  --surface: #2a2928;
+  --surface-subtle: #343331;
+  --media: #3b3a38;
+  --media-foreground: #e7e5e2;
 }
 .dark[data-nubo-theme="bbs"] {
-  --destructive: #ff9c8f;
-  --success: #8ff0b4;
-  --warning: #ffe14a;
-  --code-background: #121c8f;
-  --code-toolbar: #0e1778;
-  --code-foreground: #f3f5ff;
-  --code-muted: #b9c1ff;
-  --code-border: #5562e6;
-  --code-button: #1d2bc6;
+  --bbs-desk: #1f1e1d;
+  --bbs-desk-dot: #31302e;
+  --bbs-case: #585654;
+  --bbs-case-light: #6f6d6a;
+  --bbs-case-shade: #42413f;
+
+  --destructive: #f0a79b;
+  --success: #b9d8b4;
+  --warning: #e5d3a1;
+  --code-background: #1d1c1b;
+  --code-toolbar: #171615;
+  --code-foreground: #e7e5e2;
+  --code-muted: #b2b0ac;
+  --code-border: #4c4a48;
+  --code-button: #363533;
 }
 [data-nubo-theme="bbs"] .bbs-screen {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* 2px 점을 엇갈려 찍은 바탕 */
+[data-nubo-theme="bbs"] .bbs-desk {
+  background: conic-gradient(var(--bbs-desk-dot) 25%, var(--bbs-desk) 0 50%, var(--bbs-desk-dot) 0 75%, var(--bbs-desk) 0) 0 0 / 4px 4px;
+}
+
+[data-nubo-theme="bbs"] .bbs-window {
+  border: 2px solid var(--foreground);
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 4px 4px 0 0 var(--foreground);
+}
+.dark[data-nubo-theme="bbs"] .bbs-window {
+  box-shadow: 4px 4px 0 0 #100f0e;
+}
+[data-nubo-theme="bbs"] .bbs-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 2px solid var(--foreground);
+  padding: 0.4rem 0.6rem;
+}
+[data-nubo-theme="bbs"] .bbs-titlebar::before,
+[data-nubo-theme="bbs"] .bbs-titlebar::after {
+  content: "";
+  flex: 1 1 1.5rem;
+  min-width: 1rem;
+  height: 18px;
+  background: repeating-linear-gradient(var(--foreground) 0 2px, transparent 2px 4px);
+}
+
+/* 가리킨 줄은 글자와 바탕을 뒤집는다. 안쪽의 흐린 글자도 함께 뒤집어야 읽힌다. */
+[data-nubo-theme="bbs"] .bbs-row:hover,
+[data-nubo-theme="bbs"] .bbs-row:focus-visible,
+[data-nubo-theme="bbs"] .bbs-row[aria-current="page"],
+[data-nubo-theme="bbs"] .bbs-row[data-cursor="true"] {
+  background: var(--bbs-cursor);
+  color: var(--bbs-cursor-on);
+  outline: none;
+}
+[data-nubo-theme="bbs"] .bbs-row:hover *,
+[data-nubo-theme="bbs"] .bbs-row:focus-visible *,
+[data-nubo-theme="bbs"] .bbs-row[aria-current="page"] *,
+[data-nubo-theme="bbs"] .bbs-row[data-cursor="true"] * {
+  color: inherit;
+}
+
+/* 단추의 둥근 모서리는 네 귀퉁이에서 점 하나씩을 뺀 모양이다. */
+[data-nubo-theme="bbs"] [data-slot="button"] {
+  border-radius: 0;
+}
+[data-nubo-theme="bbs"] [data-slot="button"].bg-primary {
+  box-shadow: 0 -2px var(--primary), 0 2px var(--primary), -2px 0 var(--primary), 2px 0 var(--primary);
+}
+[data-nubo-theme="bbs"] [data-slot="button"].border {
+  border: 0;
+  background: var(--card);
+  box-shadow: 0 -2px var(--foreground), 0 2px var(--foreground), -2px 0 var(--foreground), 2px 0 var(--foreground);
+}
+[data-nubo-theme="bbs"] [data-slot="button"].border:hover {
+  background: var(--accent);
+}
+[data-nubo-theme="bbs"] [data-slot="button"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
 }
 
 /* 픽셀 글꼴은 11px의 배수에서 가장 또렷하다. */

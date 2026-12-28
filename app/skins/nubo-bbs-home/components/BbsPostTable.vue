@@ -3,7 +3,7 @@
     <li v-for="post in posts" :key="`${post.id}-${post.uid}`" class="border-b border-border">
       <NuxtLink
         :to="`/board/${post.id}/${post.uid}`"
-        class="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-0.5 px-2 py-2.5 hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none sm:grid-cols-[8.5rem_1fr_9rem_6.5rem]"
+        class="bbs-row grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-0.5 px-2 py-2.5 sm:grid-cols-[8.5rem_1fr_9rem_6.5rem]"
       >
         <span class="order-2 truncate text-sm font-semibold text-primary sm:order-none">{{ boardNames.get(post.id) || post.id }}</span>
         <span class="order-1 col-span-2 flex min-w-0 items-baseline gap-2 sm:order-none sm:col-span-1">

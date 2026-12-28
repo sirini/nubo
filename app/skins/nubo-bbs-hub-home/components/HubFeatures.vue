@@ -11,7 +11,7 @@
         aria-controls="feature-panel"
         :tabindex="picked === index ? 0 : -1"
         class="flex items-baseline gap-3 border border-border px-3 py-2 text-left font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-full lg:border-0 lg:border-b lg:px-2 lg:py-3"
-        :class="picked === index ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/50'"
+        :class="picked === index ? 'bg-(--bbs-cursor) text-(--bbs-cursor-on)' : 'hover:bg-accent'"
         @click="picked = index"
         @keydown.down.prevent="move(1)"
         @keydown.up.prevent="move(-1)"
@@ -21,7 +21,7 @@
       </button>
     </div>
 
-    <div id="feature-panel" role="tabpanel" :aria-labelledby="`feature-tab-${picked}`" class="min-w-0 border-2 border-foreground bg-card p-6 sm:p-9">
+    <div id="feature-panel" role="tabpanel" :aria-labelledby="`feature-tab-${picked}`" class="bbs-window min-w-0 p-6 sm:p-9">
       <h3 class="bbs-pixel text-[22px] font-bold leading-snug sm:text-[33px]">{{ t(current.name) }}</h3>
       <p class="mt-4 max-w-[40em] break-keep text-lg leading-8">{{ t(current.body) }}</p>
       <ul class="mt-6 max-w-[44em] border-t border-border">

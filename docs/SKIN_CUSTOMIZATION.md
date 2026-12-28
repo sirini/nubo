@@ -36,9 +36,9 @@
 | **블록** | 여러 종류의 게시판을 함께 쓰는 커뮤니티 | `nubo-block-layout`, `nubo-block-home`, `nubo-block-board`, `nubo-block-blog` | 없음 (미니멀 스킨이 블록의 색으로 표시됩니다) |
 | **전시실** | 사진 커뮤니티 | `nubo-exhibit-layout`, `nubo-exhibit-home`, `nubo-exhibit-gallery` | 없음 |
 | **폴리오** | 사진을 크게 보여 주고 촬영 값을 읽는 사진 커뮤니티 | `nubo-folio-layout`, `nubo-folio-home`, `nubo-folio-gallery` | `nubo-folio-login`, `nubo-folio-profile`, `nubo-folio-privacy`, `nubo-folio-error`, `nubo-folio-admin` |
-| **파란 화면** | 글이 많은 게시판 커뮤니티, 개발 도구 소개 | `nubo-bbs-layout`, `nubo-bbs-home`, `nubo-bbs-board` | `nubo-bbs-login`, `nubo-bbs-profile`, `nubo-bbs-privacy`, `nubo-bbs-error`, `nubo-bbs-admin` |
+| **픽셀** | 글이 많은 게시판 커뮤니티, 개발 도구 소개 | `nubo-bbs-layout`, `nubo-bbs-home`, `nubo-bbs-board` | `nubo-bbs-login`, `nubo-bbs-profile`, `nubo-bbs-privacy`, `nubo-bbs-error`, `nubo-bbs-admin` |
 
-폴리오와 파란 화면은 방문자가 보는 화면부터 운영자만 보는 관리 화면까지 한 가지 디자인 언어로 이어집니다. 이 스킨들은 틀만 새로 그리고 기능은 함께 쓰는 부품에서 가져오므로, 새 계열을 만들 때도 같은 방법을 쓰면 됩니다.
+폴리오와 픽셀은 방문자가 보는 화면부터 운영자만 보는 관리 화면까지 한 가지 디자인 언어로 이어집니다. 이 스킨들은 틀만 새로 그리고 기능은 함께 쓰는 부품에서 가져오므로, 새 계열을 만들 때도 같은 방법을 쓰면 됩니다.
 
 | 스킨 | 스킨이 그리는 것 | 가져다 쓰는 부품 |
 | :--- | :--- | :--- |
@@ -50,14 +50,14 @@
 
 `nubo-block-hub-home`은 블록 홈에 NUBO 소개를 얹은 nubohub.org용 홈입니다. 홈 스킨 폴더에 `Install.vue`가 있으면 `/install` 주소와 메뉴가 생기고, 없으면 404입니다. 블록 레이아웃은 메뉴 순서대로 게시판에 짙은 회색·중간 회색·옅은 회색·파랑을 배정하고, 스킨은 이를 `--board`(현재 게시판)와 `--board-<게시판 id>` 변수로 읽습니다.
 
-`nubo-bbs-hub-home`은 파란 화면 홈에 NUBO 소개(설치 마법사 맛보기, 운영 중인 사이트, 기능 목록)와 `/install`을 얹은 nubohub.org용 홈입니다.
+`nubo-bbs-hub-home`은 픽셀 홈에 NUBO 소개(속도 비교, 설치 마법사 맛보기, 운영 중인 사이트, 기능 목록)와 `/install`을 얹은 nubohub.org용 홈입니다.
 
 세트마다 고유한 장치가 있습니다.
 
 - **폴리오 (그 밖의 화면)**: 로그인과 가입은 카드 대신 파인더의 프레임 선 안에 두고 가입 단계를 눈금 위의 빨간 지표로 가리킵니다. 프로필은 작가 소개 쪽, 정책은 판권 쪽, 오류는 빈 컷 한 장, 관리 화면의 현재 메뉴는 빨간 지표입니다.
-- **파란 화면 (그 밖의 화면)**: 로그인과 프로필 머리 부분은 파란 화면 상자, 오류는 화면 전체가 파란 화면이며 `1`·`2`로 이동합니다. 관리 화면의 메뉴는 번호 메뉴이고 현재 메뉴는 노란 커서 막대입니다. 모서리는 각지게 둡니다(`--radius: 0`).
+- **픽셀 (그 밖의 화면)**: 로그인, 프로필 머리 부분, 오류는 줄무늬 제목줄이 달린 창이며 오류 화면은 `1`·`2`로 이동합니다. 관리 화면의 메뉴는 번호 메뉴이고 현재 메뉴는 글자와 바탕을 뒤집어 보여 줍니다. 모서리는 각지게 둡니다(`--radius: 0`).
 - **폴리오**: 사진 둘레를 흰 종이, 회색 벽, 암실로 바꿉니다(머리말의 단추나 `L` 키, `nubo-folio-wall` 쿠키와 `<html data-folio-wall>`). 유채색은 `--dot` 하나이며 현재 메뉴, 촬영 값, 좋아요만 가리킵니다. 갤러리 목록은 `크게`와 `밀착 인화`를 고르고, 사진 보기에서는 `I`로 정보를 접고 `J`·`K`로 앞뒤 글을 엽니다.
-- **파란 화면**: 밝은 화면에서는 머리말과 소개 영역만 파랗고, 어두운 화면에서는 전체가 파랗습니다. 파란 영역 안에 다른 요소를 넣으려면 `.bbs-screen`을 붙입니다. `/`나 `Ctrl+K`로 여는 명령줄은 번호, `go <게시판>`, 검색어를 받습니다(`app/utils/bbsCommand.ts`). 게시판 목록은 `j`·`k`·`Enter`로 읽습니다. 제목 글꼴 Galmuri11은 11px의 배수(22, 33, 44)로만 씁니다.
+- **픽셀**: v2.3.0까지 "파란 화면"이었던 계열이며 폴더 이름은 그대로 `nubo-bbs-*`입니다. 유채색 없이 종이색, 먹색, 회색만 쓰고 지금 있는 자리는 글자와 바탕을 뒤집어 보여 줍니다. 창은 `.bbs-window`와 `.bbs-titlebar`, 점무늬 바탕은 `.bbs-desk`, 가리키면 뒤집히는 줄은 `.bbs-row`, 밝은 화면에서도 어두운 단말기는 `.bbs-screen`으로 만듭니다. 16×16 아이콘은 `app/utils/pixelIcons.ts`에 점으로 그려 두었고 `PixelIcon.vue`로 16의 배수 크기로 씁니다. `/`나 `Ctrl+K`로 여는 명령줄은 번호, `go <게시판>`, 검색어를 받습니다(`app/utils/bbsCommand.ts`). 게시판 목록은 `j`·`k`·`Enter`로 읽습니다. 제목 글꼴 Galmuri11은 11px의 배수(22, 33, 44)로만 씁니다.
 
 두 사진 스킨이 함께 쓰는 부품은 `app/components/gallery`에 있습니다. `ExposureScales.vue`는 초점 거리, 조리개, 셔터, 감도를 렌즈 눈금 위에 표시하고, `PhotoHistogram.vue`는 화면에 나온 사진의 밝기 분포를 브라우저에서 계산합니다.
 

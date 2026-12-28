@@ -1,9 +1,9 @@
 <template>
   <div class="mx-auto max-w-[96rem] lg:px-6 lg:py-8">
-    <div class="flex min-h-[calc(100dvh-57px)] border-border lg:min-h-[calc(100dvh-121px)] lg:border-2 lg:border-(--bbs-screen-deep)">
-      <aside class="bbs-screen hidden w-60 shrink-0 flex-col md:flex">
-        <NuxtLink to="/admin" class="bbs-pixel block border-b border-(--bbs-line) px-5 py-4 text-[22px] font-bold leading-none">
-          {{ t("bbsSkin.adminTitle") }}
+    <div class="flex min-h-[calc(100dvh-57px)] border-border lg:min-h-[calc(100dvh-121px)] lg:border-2 lg:border-foreground">
+      <aside class="hidden w-60 shrink-0 flex-col border-r-2 border-foreground bg-card md:flex">
+        <NuxtLink to="/admin" class="bbs-pixel flex h-14 items-center gap-2.5 border-b-2 border-foreground px-5 text-[22px] font-bold leading-none">
+          <PixelIcon name="computer" /> {{ t("bbsSkin.adminTitle") }}
         </NuxtLink>
 
         <nav class="flex-1 overflow-y-auto py-3" :aria-label="t('admin.menuAria')">
@@ -13,7 +13,7 @@
               v-for="item in group.items"
               :key="item.value"
               :to="item.to"
-              class="bbs-admin-item flex items-baseline gap-2.5 px-5 py-1.5 text-sm font-medium"
+              class="bbs-row flex items-baseline gap-2.5 px-5 py-1.5 text-sm font-medium"
               :aria-current="menu === item.value ? 'page' : undefined"
             >
               <span class="bbs-pixel w-6 shrink-0 text-right text-[11px] tabular-nums">{{ item.number }}.</span>
@@ -26,7 +26,7 @@
           href="https://nubohub.org"
           target="_blank"
           rel="noopener noreferrer"
-          class="bbs-pixel flex items-center justify-between border-t border-(--bbs-line) px-5 py-3 text-[11px] text-muted-foreground hover:text-foreground"
+          class="bbs-pixel flex items-center justify-between border-t-2 border-foreground px-5 py-3 text-[11px] text-muted-foreground hover:text-foreground"
         >
           <span>NUBO {{ config.public.version }}</span>
           <ExternalLinkIcon class="size-3" />
@@ -43,8 +43,8 @@
                   <span class="sr-only">{{ t("admin.openMenuSr") }}</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" class="bbs-screen w-72 border-(--bbs-line) p-0">
-                <SheetHeader class="border-b border-(--bbs-line) px-5 py-4 text-left">
+              <SheetContent side="left" class="w-72 border-r-2 border-foreground bg-card p-0">
+                <SheetHeader class="border-b-2 border-foreground px-5 py-4 text-left">
                   <SheetTitle class="bbs-pixel text-[22px] font-bold leading-none">{{ t("bbsSkin.adminTitle") }}</SheetTitle>
                   <SheetDescription class="text-xs text-muted-foreground">{{ t("admin.selectAreaDesc") }}</SheetDescription>
                 </SheetHeader>
@@ -54,7 +54,7 @@
                     <SheetClose v-for="item in group.items" :key="item.value" as-child>
                       <NuxtLink
                         :to="item.to"
-                        class="bbs-admin-item flex items-baseline gap-2.5 px-5 py-2 text-sm font-medium"
+                        class="bbs-row flex items-baseline gap-2.5 px-5 py-2 text-sm font-medium"
                         :aria-current="menu === item.value ? 'page' : undefined"
                       >
                         <span class="bbs-pixel w-6 shrink-0 text-right text-[11px] tabular-nums">{{ item.number }}.</span>
@@ -91,6 +91,7 @@
 
 <script setup lang="ts">
 import { ArrowUpRightIcon, ExternalLinkIcon, MenuIcon } from "lucide-vue-next"
+import PixelIcon from "~/components/pixel/PixelIcon.vue"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
 
 defineOptions({ name: "NuboBbsAdmin" })
@@ -100,16 +101,3 @@ const { t } = useI18n()
 const { panel, menu } = useNuboAdminContext()
 const { groups, active } = useAdminMenu(menu)
 </script>
-
-<style scoped>
-/* 지금 있는 메뉴는 노란 커서 막대로 가리킨다. */
-.bbs-admin-item:hover,
-.bbs-admin-item:focus-visible {
-  background: var(--bbs-screen-deep);
-  outline: none;
-}
-.bbs-admin-item[aria-current="page"] {
-  background: var(--bbs-cursor);
-  color: var(--bbs-cursor-on);
-}
-</style>
