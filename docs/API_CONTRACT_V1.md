@@ -491,3 +491,16 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - `/board/view`의 `images[].written`이 `true`면 `description`은 AI가 아니라 사람이 쓴 사진 설명이다.
 - `GET /home/imported-post`는 예전 게시판 이름과 글 번호(`id`) 또는 짧은 주소의 제목(`slug`)으로 `{boardId, postUid}`를 찾는다. 없으면 `result`가 `null`이다. 웹 서버가 예전 주소를 301로 넘길 때 쓴다.
 - 메일이 없던 회원에게 넣은 `.invalid` 주소로는 메일을 보내지 않고, 단체 메일 대상에서도 뺀다.
+
+## 동의 기록·소식 받기·연락받을 메일 (2026-12-28)
+
+기존 요청과 응답은 그대로다. 예전 앱은 바꾸지 않아도 가입하고 로그인할 수 있다.
+
+- **가입할 때**: `POST /auth/signup`과 `POST /auth/verify`의 `consent`(선택)에 `{termsVersion, privacyVersion, age14, newsletter}`를 보내면 회원이 만들어질 때 기록한다. `newsletter`는 묻지 않았으면 뺀다. `false`는 거절로 남는다.
+- **내 동의**: `GET /auth/user/consent`는 `{latest, newMember, loginEmail, contactEmail, blocked, history}`를 준다. `latest`는 종류별 마지막 기록이다. `newMember`가 참이고 `latest.terms`가 없으면 약관 동의를 한 번 물어본다. `blocked`는 메일을 보내지 않는 까닭이다(`relay` 애플 가리기 메일, `bounce`·`complaint` 메일 회사가 막은 주소, `none` 주소 없음, 빈 값이면 보낸다).
+- **동의 남기기**: `POST /auth/user/consent`, 요청 `{items:[{kind, version, granted}], source}`. `kind`는 `terms`, `terms_seen`, `privacy`, `age14`, `newsletter`이고, `source`는 `signup`, `welcome`, `notice`, `card`, `profile`, `write`, `mail`이다. 응답은 위와 같다.
+- **연락받을 메일**: `POST /auth/user/contact` `{email}`이 6자리 코드를 보내고(하루 5번), `POST /auth/user/contact/verify` `{code}`로 확정한다(코드마다 5번, 10분). `DELETE /auth/user/contact`는 로그인 메일로 되돌린다.
+- **메일 속 링크**: `GET /auth/newsletter?token=`과 `POST /auth/newsletter` `{token, granted}`. 로그인하지 않아도 되며 소식 받기만 바꾼다.
+- **관리자**: `GET·PUT /admin/system/notice`(소식 메일), `PUT /admin/system/legal` `{kind, version, effective}`(시행일, 빈 값이면 예약 취소), `GET /admin/user/consent/:uid`.
+- `/skin/settings`에 `legalInstalled`, `legalSchedule`(JSON 문자열), 소식 메일을 켠 사이트에서만 `newsletterIntro`가 더해진다.
+- 단체 메일을 준비하면(`/admin/mail/campaign/:uid/prepare`) 전체 회원이 아니라 소식 받기에 동의한 회원만 대상이 된다.

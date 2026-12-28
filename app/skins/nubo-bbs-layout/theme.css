@@ -143,6 +143,14 @@
   color: inherit;
 }
 
+[data-nubo-theme="bbs"] [data-slot="dialog-content"] {
+  border: 2px solid var(--foreground);
+  box-shadow: 4px 4px 0 0 #201f1d;
+}
+[data-nubo-theme="bbs"] [data-slot="checkbox"] {
+  border-radius: 0;
+}
+
 /* 단추의 둥근 모서리는 네 귀퉁이에서 점 하나씩을 뺀 모양이다. */
 [data-nubo-theme="bbs"] [data-slot="button"] {
   border-radius: 0;

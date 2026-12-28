@@ -456,7 +456,6 @@
         :selection-range="aiSelectionRange"
       />
     </div>
-    <Toaster />
   </ClientOnly>
 </template>
 

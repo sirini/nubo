@@ -68,6 +68,7 @@
             />
           </FormControl>
         </FormItem>
+        <ConsentFields v-model="joinConsent" class="mt-4" ask-age :ask-newsletter="true" />
         <Button class="mt-3 w-full gap-2" @click="submit">
           <SendIcon class="size-4" />
           {{
@@ -145,6 +146,7 @@
 <script setup lang="ts">
 import { BadgeCheckIcon, CheckIcon, LogInIcon, RotateCcwIcon, SendIcon } from "lucide-vue-next"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/components/ui/input-otp"
+import ConsentFields from "~/components/consent/ConsentFields.vue"
 import { useNuboLoginContext } from "~/providers/contexts/login"
 
 // 회원가입 양식. 제목과 단계 안내는 인증 스킨이 useJoinFlow()로 그린다.
@@ -153,6 +155,7 @@ const {
   joinName,
   joinPassword,
   joinPassword2,
+  joinConsent,
   inviteCode,
   signupStatus,
   verifyCode,

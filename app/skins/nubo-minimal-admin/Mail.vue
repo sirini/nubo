@@ -68,7 +68,7 @@
 
                 <label class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm" :class="isSent && 'cursor-not-allowed opacity-60'">
                   <Checkbox v-model="sendToAll" :disabled="isSent" />
-                  전체 회원 대상
+                  소식 받기에 동의한 회원 대상
                 </label>
 
                 <Button
@@ -84,7 +84,7 @@
                   :disabled="busy || !mailStatus.configured"
                   @click="prepareRecipients"
                 >
-                  <UsersIcon class="size-4" /> 전체 회원 {{ campaign.status === "failed" ? "다시 " : "" }}준비
+                  <UsersIcon class="size-4" /> 받을 회원 {{ campaign.status === "failed" ? "다시 " : "" }}준비
                 </Button>
 
                 <Button v-else-if="campaign.status === 'syncing'" disabled>
@@ -103,9 +103,9 @@
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>전체 회원에게 단체 메일을 발송할까요?</AlertDialogTitle>
+                      <AlertDialogTitle>소식 받기에 동의한 회원에게 발송할까요?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        현재 활성 회원 {{ campaign.recipientCount.toLocaleString() }}명이 대상입니다. 발송을
+                        소식 받기에 동의한 회원 {{ campaign.recipientCount.toLocaleString() }}명이 대상입니다. 발송을
                         시작하면 취소하거나 본문을 수정할 수 없습니다. 관리자 테스트 메일을 먼저 확인했는지
                         다시 확인하세요.
                       </AlertDialogDescription>
@@ -180,12 +180,14 @@
           <div class="rounded-xl border bg-muted/30 p-4 text-sm leading-6 text-muted-foreground">
             <p class="font-semibold text-foreground">무료 티어 기준</p>
             <p class="mt-1">Resend Marketing 무료 플랜은 연락처 {{ mailStatus.freeMarketingContacts.toLocaleString() }}명까지 지원합니다.</p>
-            <p class="mt-2">차단된 회원과 올바르지 않은 이메일 주소는 동기화 대상에서 제외됩니다.</p>
+            <p class="mt-2">소식 받기에 동의하지 않은 회원, 메일이 되돌아온 주소, 차단된 회원은 빠집니다.</p>
             <p class="mt-2">수신 거부 링크는 전체 발송 메일 하단에 자동으로 포함됩니다.</p>
-            <p class="mt-2">광고성 내용을 보낼 때에는 운영 지역의 수신 동의와 표시 의무를 확인하세요.</p>
+            <p class="mt-2">광고가 담긴 메일은 제목 맨 앞에 (광고)를 쓰고, 보내는 사람의 이름과 연락처, 주소를 본문에 적어야 합니다.</p>
           </div>
         </aside>
       </div>
+
+      <NewsletterSettings />
 
       <Card>
         <CardHeader class="border-b">
@@ -304,6 +306,7 @@ import {
   UsersIcon,
 } from "lucide-vue-next"
 import { toast } from "vue-sonner"
+import NewsletterSettings from "./components/NewsletterSettings.vue"
 import type {
   AdminMailCampaign,
   AdminMailCampaignStatus,
@@ -400,6 +403,7 @@ const deliveryTypeLabels: Record<string, string> = {
   "signup-verification": "가입 인증",
   "password-reset": "비밀번호 초기화",
   "comment-notification": "댓글 알림",
+  "contact-verification": "연락받을 메일 확인",
   transactional: "개별 메일",
 }
 

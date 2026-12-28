@@ -1,6 +1,7 @@
 import { toast } from "vue-sonner"
 import { CODE } from "~/types/common"
 import type { SignupStatus } from "~/types/auth"
+import type { ConsentAnswers, SignupConsent } from "~/types/consent"
 
 export const useJoinStore = defineStore("join", () => {
   const {
@@ -12,6 +13,15 @@ export const useJoinStore = defineStore("join", () => {
     updateUserPassword,
     resetUserPassword,
   } = useAuth()
+  const { legal, newsletterIntro } = useSiteNotices()
+  const { t } = useI18n()
+  const consent = ref<ConsentAnswers>({ terms: false, age14: false, newsletter: false })
+  const signupConsent = (): SignupConsent => ({
+    termsVersion: legal("terms").current.version,
+    privacyVersion: legal("privacy").current.version,
+    age14: consent.value.age14,
+    ...(newsletterIntro.value ? { newsletter: consent.value.newsletter } : {}),
+  })
   const code = ref<string>("")
   const email = ref<string>("")
   const name = ref<string>("")
@@ -99,6 +109,10 @@ export const useJoinStore = defineStore("join", () => {
 
   // 입력한 비밀번호가 유효한지 확인
   const submit = async () => {
+    if (!consent.value.terms || !consent.value.age14) {
+      toast(`⚠️ ${t("consent.requiredMissing")}`)
+      return
+    }
     if (!PW_REGEX.test(password.value) || !PW_REGEX.test(password2.value)) {
       toast(`⚠️ 비밀번호는 8글자 이상, 영문/숫자/특수기호 조합이 필요합니다`)
       password.value = ""
@@ -124,6 +138,7 @@ export const useJoinStore = defineStore("join", () => {
         password: password.value,
         name: name.value,
         invite: inviteToken,
+        consent: signupConsent(),
       })
       if (!response.success || !response.result) {
         if (response.code === CODE.MAIL_NOT_CONFIGURED) {
@@ -179,6 +194,7 @@ export const useJoinStore = defineStore("join", () => {
         name: name.value,
         target: target.value,
         code: code.value,
+        consent: signupConsent(),
       })
       if (!response.success) {
         toast(`❌ 인증 코드를 확인하지 못했습니다: ${response.error}`)
@@ -270,6 +286,7 @@ export const useJoinStore = defineStore("join", () => {
 
   // 입력값들 초기화하고 이메일 입력부터 다시 진행
   const clear = () => {
+    consent.value = { terms: false, age14: false, newsletter: false }
     email.value = ""
     name.value = ""
     password.value = ""
@@ -284,6 +301,7 @@ export const useJoinStore = defineStore("join", () => {
 
   return {
     code,
+    consent,
     email,
     name,
     password,

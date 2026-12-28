@@ -118,10 +118,12 @@
         </Button>
       </div>
     </form>
+    <LegalSchedule />
   </div>
 </template>
 
 <script setup lang="ts">
+import LegalSchedule from "./components/LegalSchedule.vue"
 import { toast } from "vue-sonner"
 import type { Resp } from "~/types/common"
 

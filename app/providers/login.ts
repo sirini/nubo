@@ -46,6 +46,7 @@ export const useLoginProvider = (): NuboLoginContext => {
       get: () => join.password2,
       set: (val: string) => (join.password2 = val),
     }),
+    joinConsent: computed({ get: () => join.consent, set: (val) => (join.consent = val) }),
     inviteCode: computed({ get: () => join.invite, set: (val: string) => (join.invite = val) }),
     signupStatus: computed(() => join.signupStatus),
     verifyCode: computed({ get: () => join.code, set: (val: string) => (join.code = val) }),

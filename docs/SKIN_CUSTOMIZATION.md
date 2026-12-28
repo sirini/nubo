@@ -14,6 +14,7 @@
 | 역할 | 그누보드 / 라이믹스 | **NUBO v2 (`app/skins/`)** |
 | :--- | :--- | :--- |
 | 전체 헤더·푸터·사이드바 | `head.php`, `tail.php`, 레이아웃 | `nubo-minimal-layout` (`Layout.vue`) |
+| 약관 변경·소식 받기 안내 카드 | 팝업 레이어 | 레이아웃 스킨의 `Notice.vue` (없으면 미니멀의 카드) |
 | 메인 첫 화면 | `index.php` | `nubo-minimal-home` / `nubo-minimal-sensta-home` (`Home.vue`) |
 | 일반 게시판 | `skin/board/basic/` | `nubo-minimal-board` (`DefaultList/View/Write/Modify.vue`) |
 | 블로그형 게시판 | 블로그 스킨 | `nubo-minimal-blog` (`BlogList/View/Write/Modify.vue`) |
@@ -26,6 +27,10 @@
 | 약관 · 개인정보 | 내용관리 페이지 | `nubo-minimal-privacy` (`Privacy.vue`) |
 | 404 / 500 오류 | 에러 페이지 | `nubo-minimal-error` (`Error.vue`) |
 | 관리자 콘솔 | `adm/` | `nubo-minimal-admin` (`Admin.vue`, `Dashboard.vue`, `Ai.vue`, `System.vue` 등) |
+
+### 안내 카드의 모양 바꾸기
+
+레이아웃 스킨 폴더에 `Notice.vue`를 두면 약관 변경과 소식 받기 안내가 그 모양으로 뜹니다. 무엇을 언제 알릴지는 NUBO가 정하고 스킨은 틀만 그립니다. `title`과 `closeLabel`을 props로 받고, 본문은 기본 슬롯, 단추는 `actions` 슬롯에 넣고, 닫기 단추에서 `close`를 알립니다. `nubo-bbs-layout/Notice.vue`를 복사해 시작하세요.
 
 ### 함께 제공하는 스킨 세트
 

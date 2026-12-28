@@ -42,6 +42,7 @@
           <Label>{{ t("locale.label") }}</Label>
           <LocaleSwitcher variant="inline" />
         </div>
+        <MailSettings />
         <UserNaverLink />
       </div>
       <SheetFooter>
@@ -57,6 +58,7 @@
 <script setup lang="ts">
 import { CheckCircle2Icon } from "lucide-vue-next"
 import LocaleSwitcher from "~/components/common/LocaleSwitcher.vue"
+import MailSettings from "~/components/consent/MailSettings.vue"
 import { useNuboProfileContext } from "~/providers/contexts/profile"
 
 // 내 프로필을 고치는 창. 여는 단추는 프로필 스킨이 슬롯으로 넣는다.

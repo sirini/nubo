@@ -25,6 +25,8 @@ import type {
   AdminUserModifyParam,
   AdminUserParam,
 } from "~/types/admin"
+import type { AdminNoticeSettings, ConsentState } from "~/types/consent"
+import type { LegalKind } from "~/utils/legalVersions"
 import type { UserBadge } from "~/types/user"
 import type { Resp } from "~/types/common"
 import type { BoardWriter } from "~/types/board"
@@ -105,6 +107,16 @@ export const useAdmin = () => {
       method: "GET",
     })
   }
+
+  // 소식 메일과 약관 시행일
+  const loadNoticeSettings = () =>
+    $fetch<Resp<AdminNoticeSettings>>("/admin/system/notice", { baseURL: config.public.apiBase })
+  const saveNoticeSettings = (param: Pick<AdminNoticeSettings, "newsletterEnabled" | "newsletterIntro" | "appleRelayReady">) =>
+    $fetch<Resp<AdminNoticeSettings>>("/admin/system/notice", { baseURL: config.public.apiBase, method: "PUT", body: param })
+  const saveLegalSchedule = (param: { kind: LegalKind; version: string; effective: string }) =>
+    $fetch<Resp<AdminNoticeSettings>>("/admin/system/legal", { baseURL: config.public.apiBase, method: "PUT", body: param })
+  const loadUserConsent = (uid: number) =>
+    $fetch<Resp<ConsentState>>(`/admin/user/consent/${uid}`, { baseURL: config.public.apiBase })
 
   const previewMailCampaign = async (subject: string, markdown: string) => {
     return await $fetch<Resp<AdminMailCampaignPreview>>("/admin/mail/preview", {
@@ -375,6 +387,10 @@ export const useAdmin = () => {
     loadGeneralItem,
     loadGeneralStatistic,
     loadGeneralUploadUsage,
+    loadNoticeSettings,
+    saveNoticeSettings,
+    saveLegalSchedule,
+    loadUserConsent,
     loadMailStatus,
     loadMailCampaign,
     loadMailDeliveries,

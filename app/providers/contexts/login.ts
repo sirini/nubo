@@ -4,6 +4,7 @@ export interface NuboLoginContext {
   joinName: ComputedRef<string>
   joinPassword: WritableComputedRef<string>
   joinPassword2: WritableComputedRef<string>
+  joinConsent: WritableComputedRef<import("~/types/consent").ConsentAnswers>
   inviteCode: WritableComputedRef<string>
   signupStatus: ComputedRef<import("~/types/auth").SignupStatus | null>
   verifyCode: WritableComputedRef<string>

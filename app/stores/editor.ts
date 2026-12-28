@@ -28,6 +28,7 @@ import type {
 import { useLocalStorage, useDebounceFn } from "#imports"
 
 export const useEditorStore = defineStore("editor", () => {
+  const newsletterOffer = useNewsletterOffer()
   const { t } = useI18n()
   const trade = useTradeStore()
   const { notifyAchievementCheck } = useAchievementInbox()
@@ -625,6 +626,7 @@ export const useEditorStore = defineStore("editor", () => {
         notifyAchievementCheck()
         clear()
         trade.resetForm()
+        newsletterOffer.value = true
         navigateTo(`/board/${config.value.id}/${writtenPostUid}`)
       }
     } catch (e) {

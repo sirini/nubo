@@ -47,6 +47,7 @@
     </div>
     </form>
     <UserBadgeManager v-if="user.uid" :user-uid="user.uid" />
+    <UserConsents v-if="user.uid" :user-uid="user.uid" />
   </div>
 </template>
 
@@ -60,6 +61,7 @@ import UserFieldGroup from "./UserFieldGroup.vue"
 import { useUserFormSchema } from "./userFormSchema"
 import UserPermissionFieldGroup from "./UserPermissionFieldGroup.vue"
 import UserBadgeManager from "./UserBadgeManager.vue"
+import UserConsents from "./UserConsents.vue"
 
 const props = defineProps<{
   selectedUserUid: number

@@ -5,6 +5,8 @@
     </component>
     <LegalFooter v-if="!homeHasPolicyLinks" />
     <UserAchievementCelebration />
+    <ConsentSiteNotice />
+    <ConsentDialog v-if="auth.isLoggedIn" />
     <UserMemoDialog v-if="auth.isLoggedIn" />
     <LazyPhotoEditor v-if="photoRequest" :key="photoRequest.id" />
   </div>

@@ -1,9 +1,12 @@
+import type { SignupConsent } from "~/types/consent"
+
 // 회원 가입 시 인증 메일 요청 발송에 필요한 파라미터 정의
 export type SignupParam = {
   id: string
   password: string
   name: string
   invite?: string
+  consent?: SignupConsent
 }
 
 // 회원 가입 시 인증 메일 요청 후 받은 응답 정의
@@ -50,6 +53,7 @@ export type VerifyParam = {
   name: string
   target: number
   code: string
+  consent?: SignupConsent
 }
 
 // 네이버 계정 연결 상태 타입 정의
