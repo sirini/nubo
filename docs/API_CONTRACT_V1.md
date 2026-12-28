@@ -496,8 +496,8 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 
 기존 요청과 응답은 그대로다. 예전 앱은 바꾸지 않아도 가입하고 로그인할 수 있다.
 
-- **가입할 때**: `POST /auth/signup`과 `POST /auth/verify`의 `consent`(선택)에 `{termsVersion, privacyVersion, age14, newsletter}`를 보내면 회원이 만들어질 때 기록한다. `newsletter`는 묻지 않았으면 뺀다. `false`는 거절로 남는다.
-- **내 동의**: `GET /auth/user/consent`는 `{latest, newMember, loginEmail, contactEmail, blocked, history}`를 준다. `latest`는 종류별 마지막 기록이다. `newMember`가 참이고 `latest.terms`가 없으면 약관 동의를 한 번 물어본다. `blocked`는 메일을 보내지 않는 까닭이다(`relay` 애플 가리기 메일, `bounce`·`complaint` 메일 회사가 막은 주소, `none` 주소 없음, 빈 값이면 보낸다).
+- **가입할 때**: `POST /auth/signup`과 `POST /auth/verify`의 `consent`(선택)에 `{termsVersion, privacyVersion, age14, newsletter}`를 보내면 회원이 만들어질 때 기록한다. `newsletter`는 묻지 않았으면 뺀다. `false`는 거절로 남는다. **`consent`를 넣을 때는 `application/json`으로 보낸다.** 폼으로 보내면 오류 없이 두 문서의 날짜가 사라진다.
+- **내 동의**: `GET /auth/user/consent`는 `{latest, newMember, loginEmail, contactEmail, blocked, history}`를 준다. `latest`는 종류별 마지막 기록이다. `newMember`가 참이고 `latest.terms`가 없으면 약관 동의를 한 번 물어본다. `blocked`는 메일을 보내지 않는 까닭이다(`relay` 애플 가리기 메일, `none` 주소 없음, 빈 값이면 보낸다. 그 밖의 값은 되돌아오거나 신고되어 막힌 주소이며 Resend가 준 이유를 그대로 전하므로 값의 종류에 기대지 않는다).
 - **동의 남기기**: `POST /auth/user/consent`, 요청 `{items:[{kind, version, granted}], source}`. `kind`는 `terms`, `terms_seen`, `privacy`, `age14`, `newsletter`이고, `source`는 `signup`, `welcome`, `notice`, `card`, `profile`, `write`, `mail`이다. 응답은 위와 같다.
 - **연락받을 메일**: `POST /auth/user/contact` `{email}`이 6자리 코드를 보내고(하루 5번), `POST /auth/user/contact/verify` `{code}`로 확정한다(코드마다 5번, 10분). `DELETE /auth/user/contact`는 로그인 메일로 되돌린다.
 - **메일 속 링크**: `GET /auth/newsletter?token=`과 `POST /auth/newsletter` `{token, granted}`. 로그인하지 않아도 되며 소식 받기만 바꾼다.
