@@ -39,6 +39,7 @@
             :alt="recoverChars(post.title)"
             :data-photo-uid="post.uid"
             :loading="index < 6 ? 'eager' : 'lazy'"
+            :fetchpriority="index < 2 ? 'high' : undefined"
             class="bg-media"
             @load="onLoad"
           />
@@ -142,6 +143,7 @@ const route = useRoute()
 const { t } = useI18n()
 const { config, isAdmin, isLoggedIn, keyword, option, page, posts, searchPost, setPagingUrl, totalPostCount } =
   useNuboListContext()
+usePriorityImage(() => posts.value.slice(0, 2).map((post) => post.cover && getPreviewImage(post.cover)))
 const writeUrl = computed(() => {
   const target = `/board/${config.value.id}/write`
   return isLoggedIn.value ? target : `/auth/login?redirect=${target}`

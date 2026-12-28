@@ -17,6 +17,7 @@
             <img
               v-if="previewSource"
               :src="previewSource"
+              fetchpriority="high"
               :alt="currentAlt"
               class="max-h-[80dvh] max-w-full select-none object-contain lg:max-h-full group-focus-visible:outline-2 group-focus-visible:outline-offset-8 group-focus-visible:outline-ring"
             />
@@ -274,6 +275,7 @@ const previewSource = computed(() =>
     ? getPreviewImage(currentImage.value.thumbnail.large)
     : getPreviewImage(view.value.post.cover),
 )
+usePriorityImage(() => [previewSource.value])
 const currentAlt = computed(
   () => t("board.imageAlt", { title: recoverChars(view.value.post.title), index: imgIdx.value + 1 }),
 )

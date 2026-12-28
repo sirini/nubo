@@ -16,6 +16,7 @@
             <img
               v-if="previewSource"
               :src="previewSource"
+              fetchpriority="high"
               :alt="currentAlt"
               class="max-h-[calc(100dvh-11rem)] max-w-full select-none object-contain transition-opacity duration-300 group-hover:opacity-95"
             />
@@ -249,6 +250,7 @@ const previewSource = computed(() =>
     ? getPreviewImage(currentImage.value.thumbnail.large)
     : getPreviewImage(view.value.post.cover),
 )
+usePriorityImage(() => [previewSource.value])
 const currentAlt = computed(
   () => t("board.imageAlt", { title: recoverChars(view.value.post.title), index: imgIdx.value + 1 }),
 )

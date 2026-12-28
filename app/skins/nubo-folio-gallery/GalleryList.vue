@@ -48,6 +48,7 @@
               :alt="recoverChars(post.title)"
               :data-photo-uid="post.uid"
               :loading="index < 6 ? 'eager' : 'lazy'"
+              :fetchpriority="index < 2 ? 'high' : undefined"
               class="bg-media group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-ring"
               @load="onLoad"
             />
@@ -120,6 +121,7 @@ const MODES: { value: Density; label: MessageKey; icon: Component }[] = [
 const route = useRoute()
 const { t } = useI18n()
 const { config, isAdmin, isLoggedIn, keyword, option, page, posts, searchPost, setPagingUrl, totalPostCount } = useNuboListContext()
+usePriorityImage(() => posts.value.slice(0, 2).map((post) => post.cover && getPreviewImage(post.cover)))
 
 // 밀착 인화처럼 작게 한꺼번에 훑어볼지, 한 장씩 크게 볼지를 기억한다. 서버에서도 같은 모양으로 그린다.
 const saved = useCookie<string | null>("nubo-folio-density", { maxAge: 60 * 60 * 24 * 365, path: "/", sameSite: "lax" })

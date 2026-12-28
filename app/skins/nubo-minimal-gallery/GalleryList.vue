@@ -95,6 +95,7 @@
                 :src="getPreviewImage(post.cover)"
                 :alt="recoverChars(post.title)"
                 :loading="index < 4 ? 'eager' : 'lazy'"
+                :fetchpriority="index < 2 ? 'high' : undefined"
                 class="w-full transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                 :class="layoutMode === 'grid' ? 'h-full object-cover' : 'h-auto'"
               />
@@ -207,6 +208,7 @@ import { SEARCH, STATUS } from "~/types/board"
 const { t } = useI18n()
 const { config, isAdmin, isLoggedIn, keyword, option, page, posts, searchPost, setPagingUrl, totalPostCount } =
   useNuboListContext()
+usePriorityImage(() => posts.value.slice(0, 2).map((post) => post.cover && getPreviewImage(post.cover)))
 const pageCount = computed(() =>
   Math.max(1, Math.ceil(totalPostCount.value / Math.max(1, config.value.rowCount))),
 )
