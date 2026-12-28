@@ -168,6 +168,25 @@ describe("safeProxyRequest token refresh", () => {
     expect(fetchRaw).toHaveBeenCalledTimes(5)
   })
 
+  it("answers a late request that still carries the token a finished refresh already used", async () => {
+    let refreshCalls = 0
+    fetchRaw.mockImplementation((url: string, options: { headers?: Record<string, string> }) => {
+      if (url.endsWith("/auth/refresh")) {
+        refreshCalls++
+        return Promise.resolve(refreshCalls === 1
+          ? response(200, { success: true, error: "", code: 0, result: "late-access" }, ["nubo-refresh-token=late-rotated; Path=/"])
+          : response(200, { success: false, error: "Failed to save tokens", code: 1, result: null }))
+      }
+      return Promise.resolve(options.headers?.Authorization === "Bearer late-access" ? response(200, { success: true }) : response(401, { success: false }))
+    })
+    const early = eventFor({ cookie: "nubo-auth-token=expired; nubo-refresh-token=late-refresh" })
+    await expect(safeProxyRequest(early.event, "http://backend.test/early")).resolves.toEqual({ success: true })
+    const late = eventFor({ cookie: "nubo-refresh-token=late-refresh; theme=dark" })
+    await expect(safeProxyRequest(late.event, "http://backend.test/late")).resolves.toEqual({ success: true })
+    expect(refreshCalls).toBe(1)
+    expect(late.response.getHeader("set-cookie")).toBe("nubo-refresh-token=late-rotated; Path=/")
+  })
+
   it("forwards the studio JWT and query contract to the matching GOAPI path", async () => {
     const cookie = "nubo-auth-token=studio-access; nubo-refresh-token=studio-refresh"
     const { event } = eventFor({

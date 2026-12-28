@@ -13,6 +13,8 @@ const SHARED = new Set(["/skin/settings", "/home/sidebar/links", "/item/kinds"])
 const SHARED_LIFETIME = 30_000
 
 type Options = { baseURL?: string; method?: string; query?: Record<string, unknown>; params?: unknown; body?: unknown; onRequest?: unknown; onResponse?: unknown }
+/** 화면 요청의 로그인을 갱신하고 새 접근 토큰을 준다(proxy.ts의 refreshPageSession). */
+type RenewSession = (event: H3Event) => Promise<string | undefined>
 type Fetcher = (request: unknown, options?: Options) => Promise<unknown>
 
 const shared = new Map<string, { version: string; created: number; body: string }>()
@@ -73,7 +75,7 @@ const plain = <T>(value: T): T => {
 }
 
 /** 바로 읽을 수 없는 요청이면 undefined를 돌려준다. */
-const direct = async (event: H3Event, path: string, options: Options, apiBase: string): Promise<unknown> => {
+const direct = async (event: H3Event, path: string, options: Options, apiBase: string, renewSession: RenewSession): Promise<unknown> => {
   const cookies = parseCookies(event)
   if (path === "/auth/load" && cookies[AUTH_KEY] === undefined && cookies[REFRESH_KEY] === undefined) {
     return { success: false, error: "Session Expired", code: CODE.EXPIRED, result: null }
@@ -93,12 +95,18 @@ const direct = async (event: H3Event, path: string, options: Options, apiBase: s
   if (path === "/auth/load") query.set("notifications", FIRST_NOTIFICATIONS)
   const saved = takeAhead(event, aheadKey(path, query))
   if (saved) return saved
-  const token = cookies[AUTH_KEY]
   const peer = trustedRequestPeer(event)
-  const { status, body } = await getJson(`${apiBase}${path}?${query}`, {
+  const read = (token?: string) => getJson(`${apiBase}${path}?${query}`, {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(peer ? { "X-Real-IP": peer } : {}),
   })
+  // 접근 토큰 쿠키는 기한이 지나면 브라우저가 버린다. 갱신한 토큰은 이 화면의 나머지 조회도 함께 쓴다.
+  const current = event.context.pageSession || !cookies[AUTH_KEY] ? await renewSession(event) : undefined
+  let { status, body } = await read(current ?? cookies[AUTH_KEY])
+  if (status === 401 && !current) {
+    const renewed = await renewSession(event)
+    if (renewed) ({ status, body } = await read(renewed))
+  }
   // 로그인 갱신과 오류 처리는 원래 경로가 맡는다.
   if (status !== 200) return
   const data = JSON.parse(body)
@@ -115,13 +123,13 @@ const direct = async (event: H3Event, path: string, options: Options, apiBase: s
   return data
 }
 
-export const directFetch = (event: H3Event, localBase: string, apiBase: string) =>
+export const directFetch = (event: H3Event, localBase: string, apiBase: string, renewSession: RenewSession) =>
   async (request: unknown, options: Options = {}, original: Fetcher): Promise<unknown> => {
     const simple =
       typeof request === "string" && options.baseURL === localBase && !options.params && !options.body &&
       !options.onRequest && !options.onResponse && (options.method ?? "GET").toUpperCase() === "GET"
     if (simple) {
-      const data = await direct(event, request, options, apiBase).catch(() => undefined)
+      const data = await direct(event, request, options, apiBase, renewSession).catch(() => undefined)
       if (data !== undefined) return plain(data)
     }
     return original(request, options)

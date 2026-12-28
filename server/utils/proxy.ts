@@ -14,7 +14,7 @@ import { trustedRequestPeer } from "./requestPeer"
 import { createHash } from "node:crypto"
 import { $fetch as ofetch } from "ofetch"
 import { useRuntimeConfig } from "#imports"
-import { AUTH_KEY, CODE } from "~/types/common"
+import { AUTH_KEY, CODE, REFRESH_KEY } from "~/types/common"
 
 type RefreshResult = {
   token: string
@@ -22,6 +22,8 @@ type RefreshResult = {
 }
 
 const refreshRequests = new Map<string, Promise<RefreshResult>>()
+// 갱신 토큰은 한 번만 쓸 수 있다. 갱신이 끝나기 전에 떠난 요청은 이미 쓴 토큰을 들고 오므로, 잠시 같은 결과를 돌려준다.
+const REFRESH_REUSE = 30_000
 
 const forwardSetCookies = (event: H3Event, headers: Headers) => {
   for (const cookie of headers.getSetCookie()) {
@@ -30,7 +32,9 @@ const forwardSetCookies = (event: H3Event, headers: Headers) => {
 }
 
 const refreshAccessToken = (refreshUrl: string, cookie: string) => {
-  const key = createHash("sha256").update(cookie).digest("hex")
+  // 다른 쿠키가 달라도 갱신 토큰이 같으면 같은 갱신이다.
+  const refreshToken = cookie.split(/;\s*/).find((item) => item.startsWith(`${REFRESH_KEY}=`)) ?? cookie
+  const key = createHash("sha256").update(refreshToken).digest("hex")
   const pending = refreshRequests.get(key)
   if (pending) return pending
 
@@ -55,11 +59,24 @@ const refreshAccessToken = (refreshUrl: string, cookie: string) => {
 
   refreshRequests.set(key, request)
   void request.then(
-    () => refreshRequests.delete(key),
+    () => setTimeout(() => refreshRequests.delete(key), REFRESH_REUSE).unref?.(),
     () => refreshRequests.delete(key),
   )
   return request
 }
+
+/**
+ * 화면을 그리는 요청의 로그인을 갱신한다. 새 쿠키를 화면 응답에 실어야 브라우저의 로그인이 이어진다.
+ * 새 접근 토큰을 돌려주고, 갱신할 수 없으면 undefined를 돌려준다.
+ */
+export const refreshPageSession = (event: H3Event): Promise<string | undefined> =>
+  (event.context.pageSession ??= (async () => {
+    if (!getCookie(event, REFRESH_KEY)) return
+    const refreshed = await refreshAccessToken(`${useRuntimeConfig().apiBaseInternal}/auth/refresh`, getHeader(event, "cookie") || "")
+      .catch(() => undefined)
+    for (const cookie of refreshed?.setCookies ?? []) appendHeader(event, "set-cookie", cookie)
+    return refreshed?.token
+  })())
 
 export const sessionExpired = (event: H3Event) => {
   setResponseStatus(event, 401)

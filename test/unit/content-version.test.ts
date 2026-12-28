@@ -53,7 +53,7 @@ describe("화면을 그릴 때의 직접 조회", () => {
   let server: Server, base = "", seen: { url: string; auth?: string }[] = [], seq = 1, status = 200
   const fetcher = (cookie = "") => {
     const event = { node: { req: { headers: { cookie }, socket: {} } }, headers: new Headers({ cookie }), context: {} } as unknown as H3Event
-    return (request: string, options: Record<string, unknown>) => directFetch(event, "/api", base)(request, options, async () => "원래 경로")
+    return (request: string, options: Record<string, unknown>) => directFetch(event, "/api", base, async () => undefined)(request, options, async () => "원래 경로")
   }
 
   beforeAll(async () => {
