@@ -30,14 +30,6 @@
   font-weight: 900;
   src: url("~/assets/css/fonts/inter-v20-latin-900.woff2") format("woff2");
 }
-/* Pretendard */
-@font-face {
-  font-family: "Pretendard Variable";
-  font-weight: 45 920;
-  font-style: normal;
-  font-display: swap;
-  src: url("~/assets/css/fonts/PretendardVariable.woff2") format("woff2-variations");
-}
 /* jetbrains-mono-200 - latin */
 @font-face {
   font-display: swap;

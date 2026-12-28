@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 
 describe("Pretendard variable font weight", () => {
   it("lets font-weight select the variable weight axis", () => {
-    const fontCss = readFileSync(resolve(process.cwd(), "app/assets/css/font.css"), "utf8")
+    const fontCss = readFileSync(resolve(process.cwd(), "app/assets/css/pretendard.css"), "utf8")
     const themeCss = readFileSync(
       resolve(process.cwd(), "app/assets/css/theme.css"),
       "utf8",
