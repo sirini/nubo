@@ -3,6 +3,7 @@ import {
   date,
   dateFull,
   coverImage,
+  useMediumPhotos,
   getPreviewImage,
   getReadingTime,
   num,
@@ -48,6 +49,11 @@ describe("content display utilities", () => {
       sizes: "20rem",
       src: "/upload/thumbnails/2026/08/f6f03ef8b.webp",
     })
+    useMediumPhotos(true)
+    expect(coverImage("/upload/thumbnails/2026/08/t6f03ef8b.webp", "20rem").srcset).toBe(
+      "/upload/thumbnails/2026/08/t6f03ef8b.webp 512w, /upload/thumbnails/2026/08/m6f03ef8b.webp 1024w, /upload/thumbnails/2026/08/f6f03ef8b.webp 2048w",
+    )
+    useMediumPhotos(false)
     expect(coverImage("https://example.com/photo.jpg", "20rem")).toEqual({ src: "https://example.com/photo.jpg" })
     expect(coverImage("", "20rem")).toEqual({ src: "" })
   })

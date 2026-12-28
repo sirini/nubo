@@ -96,6 +96,8 @@ export const useSkins = () => {
   const currentVersion = String(config?.public?.version || "0.0.0")
   const settings = useState<Record<AdminSkinType, string>>("skin-settings", () => ({ ...defaults }))
   const loaded = useState("skin-settings-loaded", () => false)
+  const mediumPhotos = useState("medium-photos", () => false)
+  if (loaded.value) useMediumPhotos(mediumPhotos.value)
 
   const installed = computed<AdminSkinInfo[]>(() => skinRegistry(currentVersion).flatMap((item) => item.skins))
   const manifestIssues = computed(() => skinRegistry(currentVersion).flatMap((item) => item.issues.map((issue) => `${item.path}: ${issue}`)))
@@ -103,10 +105,12 @@ export const useSkins = () => {
   const loadSettings = async () => {
     if (loaded.value) return
     try {
-      const response = await requestFetch<Resp<Partial<Record<AdminSkinType, string>>>>("/skin/settings", {
+      const response = await requestFetch<Resp<Partial<Record<AdminSkinType | "mediumPhotos", string>>>>("/skin/settings", {
         baseURL: config.public.apiBase,
       })
       if (response.success) {
+        mediumPhotos.value = response.result?.mediumPhotos === "1"
+        useMediumPhotos(mediumPhotos.value)
         for (const type of Object.keys(defaults) as AdminSkinType[]) {
           const requested = response.result?.[type]
           settings.value[type] = requested && installed.value.some((skin) => skin.type === type && skin.key === requested) ? requested : defaults[type]

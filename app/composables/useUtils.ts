@@ -100,12 +100,20 @@ export interface CoverImage {
   src: string
 }
 
-// 목록에 놓는 사진. 두 크기(가로 512px와 2048px)를 모두 알려 브라우저가 화면에 필요한 것만 받게 한다.
+// 모든 사진에 가운데 크기(m<8자리>.webp)가 있는지. 사이트 전체에 같은 값이라 요청마다 나누지 않는다.
+let mediumPhotos = false
+export const useMediumPhotos = (ready: boolean) => {
+  mediumPhotos = ready
+}
+
+// 목록에 놓는 사진. 준비된 크기(가로 512, 1024, 2048px)를 알려 브라우저가 화면에 필요한 것만 받게 한다.
 // sizes에는 사진이 화면에서 차지하는 폭을 적는다. 크게 보여 주는 사진에는 getPreviewImage를 쓴다.
 // Safari가 src를 먼저 받지 않도록 src를 마지막에 둔다.
 export const coverImage = (path: string, sizes: string): CoverImage => {
   const large = getPreviewImage(path)
-  return large === path ? { src: path } : { srcset: `${path} 512w, ${large} 2048w`, sizes, src: large }
+  if (large === path) return { src: path }
+  const medium = mediumPhotos ? large.replace(/f([0-9a-f]{8}\.webp)(?=$|[?#])/, "m$1") : large
+  return { srcset: `${path} 512w, ${medium === large ? "" : `${medium} 1024w, `}${large} 2048w`, sizes, src: large }
 }
 
 // 주어진 스킨 경로에서 스킨 폴더명들을 맵 형태로 반환

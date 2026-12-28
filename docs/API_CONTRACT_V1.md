@@ -20,6 +20,8 @@
   GOAPI는 비밀값 없는 구조화 경고로 남기되 Web 기동을 막지 않으며, 지속 상태는 `/ready`와 `/version`이 판단한다.
 - OAuth request/callback 6개, Android Google OAuth·토큰 갱신, Android 푸시 디바이스 등록·해제, RSS,
   `/board/tag/recent`, `/home/nubo`는 GOAPI 직접 노출 또는 현재 UI 비사용 경로다.
+- `GET /skin/settings`의 `mediumPhotos`가 `"1"`이면 모든 `t<8자리>.webp` 사진에 가로 1024px인 `m<8자리>.webp`가 있다. 새 사진은 올릴 때
+  만들고 예전 사진은 GOAPI가 시작한 뒤 한 장씩 만든다. 다 만들기 전에는 이 값이 없으므로 `t`(512px)와 `f`(2048px)만 쓴다.
 - `POST /board/hit` (`{id, postUid}`)는 조회 수만 올린다. 읽을 수 없는 글은 세지 않고, 글을 보여 줄 때 처리한 포인트를 다시 처리하지
   않는다. 웹은 화면이 뜬 뒤 이 경로를 쓴다. `GET /board/view`의 `needUpdateHit`은 앱처럼 조회와 기록을 한 번에 하는 곳을 위해 남긴다.
 - `GET /board/view?comments=<개수>`는 글을 읽을 수 있을 때 첫 댓글들을 `result.comments`(`/comment/list`의 결과와 같은 모양)에 함께
