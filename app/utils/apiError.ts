@@ -4,6 +4,16 @@ type Translate = (key: MessageKey, params?: Record<string, string | number>) => 
 
 // GOAPI가 영어로 돌려주는 이유 가운데 회원이 직접 만나는 것만 화면 언어로 바꾼다.
 const knownErrors: [string, MessageKey][] = [
+  ["fill in every required field", "apiError.fieldRequired"],
+  ["invalid field value", "apiError.fieldValue"],
+  ["invalid board fields", "apiError.boardFields"],
+  ["a poll with votes cannot be changed", "apiError.pollStarted"],
+  ["this poll is closed", "apiError.pollClosed"],
+  ["invalid poll", "apiError.pollInvalid"],
+  ["you already have a folder with this name", "apiError.scrapFolderTaken"],
+  ["invalid scrap folder name", "apiError.scrapFolderName"],
+  ["too many scrap folders", "apiError.scrapFolderLimit"],
+  ["only a board manager can do this", "apiError.manageDenied"],
   ["the same report is already waiting for review", "apiError.reportDuplicated"],
   ["too many reports in a short time", "apiError.reportLimited"],
   ["please describe the reason for the report", "apiError.reportReason"],
@@ -72,6 +82,7 @@ const knownErrors: [string, MessageKey][] = [
   ["invalid item review", "apiError.itemReviewInvalid"],
   ["too many item reviews", "apiError.itemReviewLimited"],
   ["you have no permission to write an item review", "apiError.itemReviewDenied"],
+  ["comments are closed", "apiError.commentsClosed"],
   ["too many items", "apiError.tooManyItems"],
 ]
 

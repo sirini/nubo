@@ -19,6 +19,7 @@ export const useWriteProvider = (): NuboWriteContext => {
     isPopOver: computed(() => edit.isPopOver),
     isAdmin: computed(() => edit.isAdmin),
     isNotice: computed({ get: () => edit.isNotice, set: (val: boolean) => (edit.isNotice = val) }),
+    commentsClosed: computed({ get: () => edit.commentsClosed, set: (val: boolean) => (edit.commentsClosed = val) }),
     isSecret: computed({ get: () => edit.isSecret, set: (val: boolean) => (edit.isSecret = val) }),
     categoryUid: computed({
       get: () => edit.categoryUid,

@@ -67,6 +67,7 @@ watch(
     () => edit.content,
     () => edit.tags,
     () => edit.isSecret,
+    () => edit.commentsClosed,
     () => edit.isNotice,
     () => edit.categoryUid,
     () => (edit.config.type === BOARD.TRADE ? { ...trade.form } : null),

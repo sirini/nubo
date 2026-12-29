@@ -45,6 +45,7 @@
       </div>
     </div>
   </form>
+  <BoardExtraFields :board-uid="cfg.config.uid" />
 </template>
 
 <script setup lang="ts">
@@ -54,6 +55,7 @@ import { toast } from "vue-sonner"
 import type { AdminBoardModifyParam, AdminBoardResult } from "~/types/admin"
 import { BOARD_CONFIG } from "~/types/board"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
+import BoardExtraFields from "./BoardExtraFields.vue"
 import BoardFieldGroup from "./BoardFieldGroup.vue"
 import { useBoardFormSchema } from "./boardFormSchema"
 import { createBoardEditInitialValues } from "./boardFormValues"

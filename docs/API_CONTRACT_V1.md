@@ -111,6 +111,12 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 | 인증 계정 | JWT | `GET /auth/load`; `PATCH /auth/update`; `DELETE /auth/account` |
 | 사용자 공개 | Public | `GET /auth/user/info`; `POST /auth/user/change-password` |
 | 사용자 보호 | JWT | `GET /auth/user/{report,permission,restriction,memos}`; `POST /auth/user/{report,report/content,manage}`; `PUT /auth/user/{block,memo}`; `DELETE /auth/user/block` |
+| 로그인한 기기 | JWT | `GET /auth/user/sessions`; `DELETE /auth/user/session?id=` |
+| 스크랩 | JWT | `GET /board/scrap?folder=&page=`; `PUT /board/scrap`; `POST /board/scrap/folder`; `DELETE /board/scrap/folder?uid=` |
+| 투표 | JWT | `PUT /board/poll/vote` |
+| 글 여러 개 관리와 휴지통 | JWT, 게시판 관리자 | `POST /board/manage`; `GET /board/trash?boardUid=&page=` |
+| 게시판 추가 입력 항목 | 관리자 | `GET /admin/board/fields?boardUid=`; `PUT /admin/board/fields` |
+| 받을 알림 | JWT | `GET·PUT /home/noti/setting` |
 | 사용자 업적 | JWT | `GET /auth/user/achievements`; `PATCH /auth/user/achievements` |
 | OAuth·네이티브 인증 | Public · Direct | `GET /auth/{google,naver,kakao}/{request,callback}`; `POST /auth/android/{google,refresh}` |
 | 네이티브 푸시 | JWT · Direct | `POST /push/device`; `DELETE /push/device` (Android `token` 필드에는 FCM 설치 ID(FID) 전달) |
@@ -131,6 +137,55 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 | 거래 보호 | JWT | `GET /trade/{load,mine,partners}`; `PATCH /trade/{modify,status,watch,contract}`; `POST /trade/{write,contract,review}` |
 | 아이템 공개 | Public | `GET /item/{kinds,list,view,posts,reviews,reviews/brief}` |
 | 아이템 보호 | JWT | `POST /item/request`; `GET·PUT·DELETE /item/review` |
+
+## 비밀 댓글과 댓글 닫기
+
+- `POST /comment/{write,reply}`와 `PATCH /comment/modify`는 선택 항목 `isSecret`(boolean)을 받는다. 보내지 않으면 새 댓글은 공개, 비밀 댓글에
+  단 답글은 비밀, 수정은 지금 상태 그대로다. 비밀 댓글(`status=2`)은 쓴 사람, 글쓴이, 게시판 관리자, 답글이면 원래 댓글을 쓴 사람만 읽는다.
+  읽을 수 없는 사람에게는 `hidden=true`와 대신 쓰는 문장을 준다.
+- `POST /editor/write`, `PATCH /editor/modify`와 거래 글 쓰기는 선택 항목 `commentsClosed`(`1`·`0`)를 받는다. 보내지 않은 수정은 그대로 둔다.
+  닫힌 글은 글 보기의 `post.commentsClosed=true`로 알 수 있고, 댓글을 쓰면 `comments are closed` 오류를 준다.
+
+## 기기마다 따로 이어지는 로그인
+
+- 로그인은 기기마다 하나씩, 회원당 10개까지 이어진다. 넘으면 가장 오래 쓰지 않은 기기부터 로그아웃된다.
+- 토큰에는 로그인 이름 `sid`가 들어 있고 갱신해도 바뀌지 않는다. `POST /auth/logout`은 그 기기만 로그아웃하고, `sid`가 없는 예전 토큰이면
+  예전처럼 모든 기기를 로그아웃한다. 비밀번호를 바꾸거나 되찾으면 모든 기기가 로그아웃된다.
+- `GET /auth/user/sessions`는 `[{id, device, created, used, current}]`를 준다. `id`가 빈 항목은 이 기능 전에 로그인한 기기이며 다음 갱신 때 채워진다.
+
+## 스크랩
+
+- `PUT /board/scrap` `{postUid, on, folderUid?}`은 읽을 수 있는 글을 모아 둔다. `folderUid=0`은 묶지 않은 것이고, 이미 모은 글이면 묶음만 옮긴다.
+- `GET /board/scrap`은 `{folders:[{uid,name,count}], total, items:[{postUid, boardId, boardName, title, writer, cover, folderUid, created, submitted}], hasNext}`를
+  20개씩 준다. `folder`를 보내지 않으면 모두, 0이면 묶지 않은 것이다. 지워졌거나 이제 볼 수 없는 글은 빠지지만 `total`에는 남는다.
+- `POST /board/scrap/folder` `{uid, name}`은 묶음을 만들거나(`uid=0`) 이름을 바꾸고 전체 묶음을 돌려준다. 묶음을 지워도 스크랩은 남는다.
+- 글 보기의 `scrapped`는 로그인한 회원이 이 글을 모아 두었을 때만 `true`로 온다.
+
+## 투표
+
+- 글쓰기와 수정은 선택 항목 `poll`에 JSON `{question, choices:[…], max, ends, remove?}`을 받는다. 보기는 2~20개, `ends`는 밀리초이고 0이면 끝나지 않는다.
+  보내지 않으면 그대로 두고 `remove=true`면 뗀다. 표가 들어온 뒤에는 `ends`만 바꿀 수 있고 다른 것을 바꾸면 `a poll with votes cannot be changed` 오류다.
+- 글 보기의 `poll`은 `{question, max, ends, closed, choices:[{uid,label,votes}], voters, mine:[uid]}`다. 투표가 없으면 이 항목도 없다.
+- `PUT /board/poll/vote` `{postUid, choices:[uid]}`는 고른 것을 통째로 바꾸고 새 `poll`을 돌려준다. 빈 목록은 참여 취소다.
+
+## 게시판 추가 입력 항목
+
+- 관리자가 게시판마다 20개까지 정한다. `kind`는 `text·textarea·number·url·email·date·select·checkbox`이고, 뒤의 둘은 `options`가 있어야 한다.
+  `PUT /admin/board/fields` `{boardUid, fields}`는 목록을 통째로 바꾸며, 빠진 항목은 글에 적어 둔 값과 함께 지운다.
+- `/editor/config`의 `fields`로 항목을 알리고, 글쓰기와 수정은 선택 항목 `fields`에 JSON `{"항목 uid": "값"}`을 받는다. 여러 개를 고른 값은 줄바꿈으로 나눈다.
+  `fields`를 보내지 않는 앱은 꼭 적을 항목이 있어도 글을 쓸 수 있고, 수정해도 적어 둔 값이 남는다.
+- 글 보기의 `fields`는 `[{uid, name, kind, value}]`이며 적은 것만 온다.
+
+## 글 관리와 휴지통
+
+- `POST /board/manage` `{boardUid, postUids, action, targetBoardUid?, reason?}`은 글을 100개까지 처리한다. `action`은 `move·trash·restore·purge`이고
+  결과는 `{done:[uid], failed}`다. `GET /board/trash`는 `{items:[{postUid,title,writer,remover,reason,removed,expires}], total, hasNext}`를 준다.
+- 관리자가 남의 글을 지우면 `DELETE /board/remove/post`와 관리 화면에서도 휴지통으로 간다. 30일이 지나면 첨부와 함께 아주 지운다.
+  글쓴이가 지운 자기 글은 예전처럼 바로 지운다. 지운 글은 수정할 수 없다.
+
+## 받을 알림
+
+- `GET·PUT /home/noti/setting`은 `{muted:[알림 종류]}`다. 꺼 둔 종류는 알림 목록에도 앱 알림에도 가지 않는다. 신고 처리 결과처럼 운영에 필요한 알림은 끌 수 없다.
 
 ## 내 작품 스튜디오
 

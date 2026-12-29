@@ -38,6 +38,7 @@ const context = {
   imgIdx: computed({ get: () => 0, set: noop }),
   content: computed(() => ""),
   commentTarget: computed(() => ({ reply: 0, remove: 0, modify: 0 })),
+  commentSecret: computed({ get: () => false, set: noop }),
   checkPermissionComment: () => false,
   setCommentReaction: noopAsync,
   confirmRemoveComment: noop,

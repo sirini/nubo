@@ -1,4 +1,5 @@
 import { emptyReactions } from "~/types/reaction"
+import type { Poll, PollForm, PostField } from "./extra"
 import type { DealForm, DealInfo } from "./deal"
 import type { ItemLink } from "./item"
 import type { TradeForm } from "./trade"
@@ -202,7 +203,7 @@ export type BoardExif = {
 
 // 게시글 목록보기용 리턴 타입 정의
 // deal은 구매 게시판 글에만, 예전 GOAPI에서는 전혀 오지 않는다.
-export type BoardListItem = BoardCommonPostItem & BoardCommonListItem & { deal?: DealInfo }
+export type BoardListItem = BoardCommonPostItem & BoardCommonListItem & { deal?: DealInfo; commentsClosed?: boolean }
 
 // 게시글 목록보기용 기본값 정의
 export const BOARD_LIST_ITEM: BoardListItem = {
@@ -341,6 +342,10 @@ export type BoardViewResult = {
   writerComments: BoardWriterLatestComment[]
   isAdmin: boolean
   items?: ItemLink[]
+  fields?: PostField[]
+  poll?: Poll
+  // 로그인한 회원이 이 글을 스크랩했는지
+  scrapped?: boolean
 }
 
 // 게시글 보기 반환 기본값 정의
@@ -466,11 +471,14 @@ export type WriteDraftParam = {
   content: string
   tags: string[]
   isSecret: boolean
+  commentsClosed?: boolean
   isNotice: boolean
   categoryUid: number
   trade?: TradeForm
   deal?: DealForm
   items?: ItemLink[]
+  fields?: Record<string, string>
+  poll?: PollForm
   updatedAt?: number
 }
 

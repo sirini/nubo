@@ -1,8 +1,12 @@
 <template>
-  <component :is="selectedSkin" />
+  <div class="contents">
+    <component :is="selectedSkin" />
+    <BoardManager v-if="board.list.isAdmin" />
+  </div>
 </template>
 
 <script setup lang="ts">
+import BoardManager from "~/components/board/manage/BoardManager.vue"
 import { nuboListKey } from "~/providers/contexts/list"
 import { useListProvider } from "~/providers/list"
 import { BOARD_PREFIX, SEARCH, type Search } from "~/types/board"

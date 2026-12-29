@@ -9,6 +9,7 @@
     <UserKeywordCard v-if="isMe" />
 
     <UserMemoCard v-if="isMe" />
+    <UserMyCards v-if="isMe" />
 
     <UserAchievementShelf :badges="profileUser.badges ?? []" />
 

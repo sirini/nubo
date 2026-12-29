@@ -38,6 +38,7 @@ describe("shared NUBO editor contract", () => {
     for (const file of editors) {
       expect(source(file)).toContain('~/components/editor/NuboTiptapEditor.vue')
       expect(source(file)).toContain("<NuboTiptapEditor")
+      expect(source(file)).toContain("<PostOptions")
     }
   })
 
@@ -62,9 +63,11 @@ describe("shared NUBO editor contract", () => {
     ]
 
     for (const file of forms) {
-      expect(source(file)).toContain('~/components/editor/NuboTiptapEditor.vue')
-      expect(source(file)).toContain('profile="comment"')
+      expect(source(file)).toContain("<CommentForm")
     }
+    const form = source("app/components/comment/CommentForm.vue")
+    expect(form).toContain("~/components/editor/NuboTiptapEditor.vue")
+    expect(form).toContain('profile="comment"')
   })
 
   it("exposes table editing through the shared post toolbar", () => {

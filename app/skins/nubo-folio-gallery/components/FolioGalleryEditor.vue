@@ -15,17 +15,7 @@
           <Label class="text-xs font-medium text-muted-foreground">{{ t("board.category") }}</Label>
           <CommonVSelect v-model="categoryUid" :options="categoryOptions" :placeholder="t('board.selectCategory')" />
         </div>
-        <div class="flex items-end gap-5 pb-1.5 text-sm">
-          <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-            <Checkbox v-model="isSecret" /> {{ t("board.secret") }}
-          </label>
-          <label
-            v-if="isAdmin"
-            class="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground"
-          >
-            <Checkbox v-model="isNotice" /> {{ t("board.notice") }}
-          </label>
-        </div>
+        <PostOptions />
       </div>
 
       <div class="space-y-2">
@@ -156,6 +146,7 @@
         </div>
       </div>
 
+      <PostExtrasEditor />
       <ItemPicker />
 
       <footer class="flex items-center justify-between border-t border-border/70 pt-6">
@@ -182,6 +173,8 @@
 <script setup lang="ts">
 import { ImageUpIcon, LoaderCircleIcon, Trash2Icon, XIcon } from "lucide-vue-next"
 import NuboTiptapEditor from "~/components/editor/NuboTiptapEditor.vue"
+import PostExtrasEditor from "~/components/editor/PostExtrasEditor.vue"
+import PostOptions from "~/components/editor/PostOptions.vue"
 import ItemPicker from "~/components/item/ItemPicker.vue"
 import PhotoAttachments from "~/components/photo/PhotoAttachments.vue"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
@@ -201,10 +194,7 @@ const {
   confirmRemoveFile,
   files,
   getUploadedThumbnail,
-  isAdmin,
   isConfirmDialog,
-  isNotice,
-  isSecret,
   isWriting,
   modifyExistPost,
   removeAttachedFile,

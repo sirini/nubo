@@ -15,6 +15,7 @@ export interface NuboWriteContext {
   isAdmin: ComputedRef<boolean>
   isNotice: WritableComputedRef<boolean>
   isSecret: WritableComputedRef<boolean>
+  commentsClosed: WritableComputedRef<boolean>
   categoryUid: WritableComputedRef<number>
   categories: ComputedRef<Pair[]>
   title: WritableComputedRef<string>

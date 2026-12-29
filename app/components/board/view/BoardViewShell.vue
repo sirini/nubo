@@ -12,7 +12,9 @@
 
       <article class="mt-6 overflow-hidden rounded-xl border border-border/80 bg-card">
         <div class="px-5 py-7 sm:px-8 sm:py-9">
+          <PostFields />
           <BoardContent :content="view.post.content" />
+          <PostPoll />
           <div v-if="view.tags.length" class="mt-8 flex flex-wrap gap-1.5">
             <Badge v-for="tag in view.tags" :key="tag.uid" variant="secondary" class="font-normal" as-child>
               <NuxtLink :to="`/board/${config.id}/search/tag/${encodeURIComponent(tag.name)}/1`">#{{ recoverChars(tag.name) }}</NuxtLink>
@@ -70,6 +72,8 @@
 
 <script setup lang="ts">
 import { ArrowLeftIcon, ListIcon, PaperclipIcon } from "lucide-vue-next"
+import PostFields from "~/components/board/view/PostFields.vue"
+import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"
 import PostReportButton from "~/components/moderation/PostReportButton.vue"
 import { useNuboViewContext } from "~/providers/contexts/view"

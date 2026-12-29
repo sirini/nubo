@@ -50,6 +50,7 @@
 
       <BoardImageDescription :description="currentImage?.description ?? ''" :written="currentImage?.written" />
 
+      <PostFields />
       <div v-if="view.post.content" class="nubo text-base leading-8">
         <!-- eslint-disable-next-line vue/no-v-html -- 게시글 HTML은 provider에서 정제된 값을 사용합니다. -->
         <div v-html="sanitize(view.post.content)"></div>
@@ -66,6 +67,7 @@
         </div>
       </section>
 
+      <PostPoll />
       <ItemLinks />
 
       <section v-if="others.length" aria-labelledby="folio-gallery-more-title">
@@ -109,6 +111,8 @@ import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton
 import PostFollowUp from "~/components/board/view/PostFollowUp.vue"
 import GalleryExposureScales from "~/components/gallery/ExposureScales.vue"
 import GalleryPhotoHistogram from "~/components/gallery/PhotoHistogram.vue"
+import PostFields from "~/components/board/view/PostFields.vue"
+import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"
 import PostReportButton from "~/components/moderation/PostReportButton.vue"
 import { useNuboViewContext } from "~/providers/contexts/view"

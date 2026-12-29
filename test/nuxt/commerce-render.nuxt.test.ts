@@ -63,6 +63,7 @@ const provideView = (value: BoardViewResult, isWriter = false) => {
     isAdmin: computed(() => false), isLoggedIn: computed(() => true), isWriter: computed(() => isWriter),
     isConfirmRemoveCommentDialog: ref(false), isConfirmRemovePostDialog: ref(false), isMovePostDialog: ref(false),
     commentTarget: computed(() => ({ reply: 0, remove: 0, modify: 0 })), content: computed(() => ""), imgIdx: ref(0),
+    commentSecret: ref(false),
     checkPermissionComment: () => false, remove: noop, confirmRemovePost: noop, downloadFile: noop, setPostReaction: noop,
   }
   return { global: { stubs: { BoardComments: true }, provide: { [nuboViewKey as symbol]: context as unknown as NuboViewContext } } }

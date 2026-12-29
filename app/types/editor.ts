@@ -1,6 +1,7 @@
 import type { BoardAttachment, BoardConfig, BoardListItem } from "./board"
 import type { Pair } from "./common"
 import type { DealForm } from "./deal"
+import type { BoardField, Poll, PollParam, PostField } from "./extra"
 import type { ItemLink } from "./item"
 
 export type EditorProfile = "post" | "comment"
@@ -13,11 +14,16 @@ export type EditorWriteParam = {
   files: File[]
   isNotice: boolean
   isSecret: boolean
+  // 댓글을 닫을지
+  commentsClosed: boolean
   title: string
   tags: string[]
   // 글에 연결한 아이템. 보내지 않으면 서버가 기존 연결을 유지한다.
   itemUids?: number[]
   deal?: DealForm
+  // 게시판이 정한 추가 입력 항목의 값. 보내지 않으면 서버가 그대로 둔다.
+  fields?: Record<string, string>
+  poll?: PollParam
 }
 
 // 기존글 수정에 필요한 파라미터들 정의
@@ -59,6 +65,7 @@ export type EditorConfigResult = {
   categories: Pair[]
   // 제휴 링크를 올릴 수 있는 최소 레벨
   affiliateMinLevel?: number
+  fields?: BoardField[]
 }
 
 // 게시글에 삽입한 이미지 목록 반환 타입 정의
@@ -74,4 +81,6 @@ export type EditorLoadPostResult = {
   files: BoardAttachment[]
   tags: Pair[]
   items?: ItemLink[]
+  fields?: PostField[]
+  poll?: Poll
 }

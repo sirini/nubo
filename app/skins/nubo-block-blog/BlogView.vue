@@ -79,7 +79,9 @@
       </aside>
 
       <main class="min-w-0">
+        <PostFields />
         <BlockBlogContent :content="view.post.content" />
+        <PostPoll />
 
         <ReactionPicker
           class="mt-10 lg:hidden"
@@ -189,6 +191,8 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, ListIcon, MessageCircleIcon, PaperclipIcon } from "lucide-vue-next"
 import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton.vue"
+import PostFields from "~/components/board/view/PostFields.vue"
+import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"
 import PostFollowUp from "~/components/board/view/PostFollowUp.vue"
 import PostReportButton from "~/components/moderation/PostReportButton.vue"

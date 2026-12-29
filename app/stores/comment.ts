@@ -1,5 +1,5 @@
 import { toast } from "vue-sonner"
-import type { BoardViewResult } from "~/types/board"
+import { STATUS, type BoardViewResult } from "~/types/board"
 import {
   COMMENT_RESULT,
   type CommentReactionParam,
@@ -26,6 +26,8 @@ export const useCommentStore = defineStore("comment", () => {
   const limit = ref<number>(20)
   const view = ref<BoardViewResult | null>(null)
   const target = ref({ reply: 0, remove: 0, modify: 0 })
+  // 비밀 댓글로 남길지
+  const secret = ref(false)
   const pendingLikes = new Set<number>()
 
   // 변수들 초기화하기
@@ -34,6 +36,7 @@ export const useCommentStore = defineStore("comment", () => {
     page.value = 1
     isLoading.value = false
     target.value = { reply: 0, remove: 0, modify: 0 }
+    secret.value = false
   }
 
   // 댓글 목록 가져오기
@@ -106,6 +109,7 @@ export const useCommentStore = defineStore("comment", () => {
       const target = comments.value.find((c) => c.uid === param.modifyTargetUid)
       if (target) {
         target.content = param.content
+        if (param.isSecret !== undefined) target.status = param.isSecret ? STATUS.SECRET : STATUS.NORMAL
       }
       toast(`✅ 댓글을 성공적으로 수정하였습니다`)
       clear()
@@ -166,6 +170,7 @@ export const useCommentStore = defineStore("comment", () => {
       comment.depth = (targetComment?.depth ?? 0) + 1
       comment.writer = { uid: user.uid, name: recoverChars(user.name), profile: user.profile }
       comment.content = withSticker(param.content, sticker)
+      comment.status = param.isSecret ? STATUS.SECRET : STATUS.NORMAL
       comment.postUid = param.postUid
       comment.submitted = Date.now()
 
@@ -204,6 +209,7 @@ export const useCommentStore = defineStore("comment", () => {
       comment.replyUid = response.result
       comment.writer = { uid: user.uid, name: recoverChars(user.name), profile: user.profile }
       comment.content = withSticker(param.content, sticker)
+      comment.status = param.isSecret ? STATUS.SECRET : STATUS.NORMAL
       comment.postUid = param.postUid
       comment.submitted = Date.now()
       comments.value.push(comment)
@@ -225,6 +231,7 @@ export const useCommentStore = defineStore("comment", () => {
     isLoading,
     isConfirmDialog,
     page,
+    secret,
     target,
     totalCommentCount,
 

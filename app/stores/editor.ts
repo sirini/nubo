@@ -14,6 +14,7 @@ import {
 } from "~/types/board"
 import type { Pair } from "~/types/common"
 import { editableDeal, emptyDeal, type DealForm } from "~/types/deal"
+import { pollFormOf, pollParamOf, type BoardField, type PollForm } from "~/types/extra"
 import type { ItemLink } from "~/types/item"
 import type {
   EditorHeadings,
@@ -52,6 +53,12 @@ export const useEditorStore = defineStore("editor", () => {
   const linkedItems = ref<ItemLink[]>([])
   // AI가 찾은 제품 이름. 새 아이템을 등록할 때 미리 채운다.
   const itemHint = ref({ brand: "", name: "" })
+  // 게시판이 정한 추가 입력 항목과 적은 값
+  const fields = ref<BoardField[]>([])
+  const fieldValues = ref<Record<string, string>>({})
+  const poll = ref<PollForm | null>(null)
+  // 고치는 글에 이미 있던 투표. 표가 들어왔으면 질문과 보기를 바꿀 수 없다.
+  const savedPoll = ref<"none" | "empty" | "voted">("none")
   const categories = ref<Pair[]>([])
   const categoryUid = ref<number>(1)
   const config = ref<BoardConfig>(BOARD_CONFIG)
@@ -76,6 +83,7 @@ export const useEditorStore = defineStore("editor", () => {
   const isSearchingTags = ref<boolean>(false)
   const isSearchingTitles = ref<boolean>(false)
   const isSecret = ref<boolean>(false)
+  const commentsClosed = ref<boolean>(false)
   const isUploading = ref<boolean>(false)
   const isWriting = ref<boolean>(false)
   const imageUrl = ref<string>("")
@@ -107,6 +115,7 @@ export const useEditorStore = defineStore("editor", () => {
         ? draft.tags.filter((tag): tag is string => typeof tag === "string")
         : [],
       isSecret: draft.isSecret === true,
+      commentsClosed: draft.commentsClosed === true,
       isNotice: draft.isNotice === true,
       categoryUid:
         typeof draft.categoryUid === "number" && Number.isFinite(draft.categoryUid)
@@ -120,6 +129,8 @@ export const useEditorStore = defineStore("editor", () => {
         draft.deal && typeof draft.deal === "object"
           ? (draft.deal as WriteDraftParam["deal"])
           : undefined,
+      fields: draft.fields && typeof draft.fields === "object" ? (draft.fields as Record<string, string>) : undefined,
+      poll: draft.poll && typeof draft.poll === "object" ? (draft.poll as PollForm) : undefined,
       items: Array.isArray(draft.items) ? (draft.items as ItemLink[]) : undefined,
       updatedAt:
         typeof draft.updatedAt === "number" && Number.isFinite(draft.updatedAt)
@@ -165,6 +176,7 @@ export const useEditorStore = defineStore("editor", () => {
       isAdmin.value = response.result.isAdmin
       affiliateMinLevel.value = response.result.affiliateMinLevel ?? 0
       categories.value = response.result.categories
+      fields.value = response.result.fields ?? []
     } catch (e) {
       toast(`❌ 게시판 설정값들을 가져오지 못했습니다: ${e}`)
     }
@@ -545,10 +557,14 @@ export const useEditorStore = defineStore("editor", () => {
     deal.value = emptyDeal()
     savedAffiliate.value = false
     linkedItems.value = []
+    fieldValues.value = {}
+    poll.value = null
+    savedPoll.value = "none"
     itemHint.value = { brand: "", name: "" }
     files.value = []
     isNotice.value = false
     isSecret.value = false
+    commentsClosed.value = false
     isWriting.value = false
     tag.value = ""
     tags.value = []
@@ -566,8 +582,11 @@ export const useEditorStore = defineStore("editor", () => {
     canRestoreDraft.value = false
   }
 
-  // 화면에 필요한 거래·구매 정보가 빠졌는지 확인하고 이유를 돌려준다.
+  // 화면에 필요한 추가 항목과 거래·구매 정보가 빠졌는지 확인하고 이유를 돌려준다.
   const checkPurchaseInfo = () => {
+    const empty = fields.value.find((field) => field.required && !fieldValues.value[field.uid]?.trim())
+    if (empty) return t("extra.fieldNeeded", { name: recoverChars(empty.name) })
+    if (poll.value && !pollParamOf(poll.value)) return t("extra.pollNeeded")
     if (config.value.type === BOARD.TRADE) return trade.validate()
     if (config.value.type !== BOARD.DEAL) return ""
     if (!/^https?:\/\/\S+\.\S+/i.test(deal.value.url.trim())) return t("deal.needUrl")
@@ -589,8 +608,15 @@ export const useEditorStore = defineStore("editor", () => {
       files: attaches.value,
       isNotice: isNotice.value,
       isSecret: isSecret.value,
+      commentsClosed: commentsClosed.value,
       tags: tags.value,
       title: title.value.trim(),
+      fields: fields.value.length ? { ...fieldValues.value } : undefined,
+      poll: poll.value
+        ? (pollParamOf(poll.value) ?? undefined)
+        : savedPoll.value !== "none"
+          ? { question: "", choices: [], max: 1, ends: 0, remove: true }
+          : undefined,
     }
   }
 
@@ -695,10 +721,16 @@ export const useEditorStore = defineStore("editor", () => {
       response.result.tags.forEach((tag) => tags.value.push(tag.name))
       isNotice.value = post.status === STATUS.NOTICE
       isSecret.value = post.status === STATUS.SECRET
+      commentsClosed.value = post.commentsClosed === true
       categoryUid.value = post.category.uid
       content.value = post.content
       title.value = recoverChars(post.title)
       linkedItems.value = response.result.items ?? []
+      for (const field of response.result.fields ?? []) fieldValues.value[field.uid] = recoverChars(field.value)
+      if (response.result.poll) {
+        poll.value = pollFormOf(response.result.poll)
+        savedPoll.value = response.result.poll.voters > 0 ? "voted" : "empty"
+      }
       deal.value = editableDeal(post.deal)
       savedAffiliate.value = deal.value.affiliate
       files.value = response.result.files
@@ -741,11 +773,14 @@ export const useEditorStore = defineStore("editor", () => {
       content: content.value,
       tags: [...tags.value],
       isSecret: isSecret.value,
+      commentsClosed: commentsClosed.value,
       isNotice: isNotice.value,
       categoryUid: categoryUid.value,
       trade: config.value.type === BOARD.TRADE ? { ...trade.form } : undefined,
       deal: config.value.type === BOARD.DEAL ? { ...deal.value } : undefined,
       items: [...linkedItems.value],
+      fields: { ...fieldValues.value },
+      poll: poll.value ? { ...poll.value, choices: [...poll.value.choices] } : undefined,
       updatedAt: Date.now(),
     }
   }
@@ -796,11 +831,14 @@ export const useEditorStore = defineStore("editor", () => {
     content.value = draft.content
     tags.value = [...draft.tags]
     isSecret.value = draft.isSecret
+    commentsClosed.value = draft.commentsClosed === true
     isNotice.value = draft.isNotice
     categoryUid.value = draft.categoryUid
     if (draft.trade) Object.assign(trade.form, draft.trade)
     if (draft.deal) deal.value = { ...emptyDeal(), ...draft.deal }
     linkedItems.value = [...(draft.items ?? [])]
+    fieldValues.value = { ...draft.fields }
+    poll.value = draft.poll ?? null
     canRestoreDraft.value = false
   }
 
@@ -834,10 +872,15 @@ export const useEditorStore = defineStore("editor", () => {
     isSearchingTags,
     isSearchingTitles,
     isSecret,
+    commentsClosed,
     isUploading,
     isWriting,
     lastDraftSavedAt,
     linkedItems,
+    fields,
+    fieldValues,
+    poll,
+    savedPoll,
     itemHint,
     hasMeaningfulContent,
     postUid,

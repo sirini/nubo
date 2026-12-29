@@ -12,7 +12,8 @@ export default defineEventHandler(async (event) => {
     baseURL: config.apiBaseInternal,
     method: "POST",
     body,
-    headers: peer ? { "X-Real-IP": peer } : {},
+    // 어느 기기에서 로그인했는지 회원에게 보여 주려고 접속 프로그램 정보도 함께 보낸다.
+    headers: { ...(peer ? { "X-Real-IP": peer } : {}), "user-agent": getHeader(event, "user-agent") ?? "" },
   })
   if (!response.success) {
     return response

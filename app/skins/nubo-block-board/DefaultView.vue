@@ -83,7 +83,9 @@
         </div>
 
         <div class="px-5 py-7 sm:px-8 sm:py-9">
+          <PostFields />
           <BlockBoardContent :content="view.post.content" />
+          <PostPoll />
 
           <div v-if="view.tags.length" class="mt-8 flex flex-wrap gap-1.5">
             <Badge
@@ -172,6 +174,8 @@
 import { ArrowLeftIcon, ListIcon, LockIcon, PaperclipIcon } from "lucide-vue-next"
 import BoardImageDescription from "~/components/board/view/BoardImageDescription.vue"
 import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton.vue"
+import PostFields from "~/components/board/view/PostFields.vue"
+import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"
 import PostFollowUp from "~/components/board/view/PostFollowUp.vue"
 import PostReportButton from "~/components/moderation/PostReportButton.vue"

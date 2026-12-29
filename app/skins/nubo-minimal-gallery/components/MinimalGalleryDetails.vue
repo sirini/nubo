@@ -78,6 +78,7 @@
 
       <BoardImageDescription :description="currentImage?.description ?? ''" :written="currentImage?.written" />
 
+      <PostFields />
       <div v-if="view.post.content" class="nubo text-sm leading-7 text-foreground/90">
         <!-- eslint-disable-next-line vue/no-v-html -- 게시글 HTML은 provider에서 정제된 값을 사용합니다. -->
         <div v-html="sanitize(view.post.content)"></div>
@@ -102,6 +103,7 @@
         </div>
       </section>
 
+      <PostPoll />
       <ItemLinks />
 
       <MinimalGalleryComments />
@@ -132,6 +134,8 @@
 import { HashIcon, ListIcon, Maximize2Icon } from "lucide-vue-next"
 import BoardImageDescription from "~/components/board/view/BoardImageDescription.vue"
 import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton.vue"
+import PostFields from "~/components/board/view/PostFields.vue"
+import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"
 import PostFollowUp from "~/components/board/view/PostFollowUp.vue"
 import PostReportButton from "~/components/moderation/PostReportButton.vue"

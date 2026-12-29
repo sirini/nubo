@@ -162,7 +162,7 @@ describe("stickers and follow up", () => {
       global: { provide: { [nuboViewKey as symbol]: { view: computed(() => ({ post: { uid: 7, deal: { ends } } })) } as unknown as NuboViewContext } },
     })
     const openMenu = async () => {
-      await menu.get("button").trigger("keydown", { key: "Enter" })
+      await menu.get("[aria-haspopup=menu]").trigger("keydown", { key: "Enter" })
       await vi.waitFor(() => expect(findButton(document.body, "내일 이 시간")).toBeTruthy())
     }
     await openMenu()

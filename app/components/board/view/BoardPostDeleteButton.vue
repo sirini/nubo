@@ -12,7 +12,7 @@
   <CommonVConfirmDialog
     v-model="isConfirmRemovePostDialog"
     :title="t('post.deleteTitle')"
-    :desc="t('post.deleteDesc')"
+    :desc="isWriter ? t('post.deleteDesc') : t('post.trashDesc')"
     :cancel-text="t('board.keepFile')"
     :confirm-text="t('board.confirmDelete')"
     variant="destructive"

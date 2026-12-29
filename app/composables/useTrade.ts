@@ -1,3 +1,4 @@
+import { appendPostExtras } from "~/composables/useEditor.client"
 import type { Resp } from "~/types/common"
 import type {
   TradeContract,
@@ -20,6 +21,7 @@ const toFormData = (param: TradeWriteParam | TradeModifyParam) => {
   fd.append("content", param.content)
   fd.append("isNotice", param.isNotice ? "1" : "0")
   fd.append("isSecret", param.isSecret ? "1" : "0")
+  fd.append("commentsClosed", param.commentsClosed ? "1" : "0")
   fd.append("title", param.title)
   fd.append("tags", param.tags.join(","))
   fd.append("brand", param.brand)
@@ -30,6 +32,7 @@ const toFormData = (param: TradeWriteParam | TradeModifyParam) => {
   fd.append("location", param.location)
   fd.append("shippingType", String(param.shippingType))
   if (param.itemUids) fd.append("itemUids", param.itemUids.join(","))
+  appendPostExtras(fd, param)
   if ("postUid" in param) fd.append("postUid", String(param.postUid))
   for (const file of param.files) fd.append("attachments[]", file)
   return fd

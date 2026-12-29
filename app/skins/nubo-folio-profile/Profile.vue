@@ -6,6 +6,7 @@
     <UserReminderCard v-if="isMe" />
     <UserKeywordCard v-if="isMe" />
     <UserMemoCard v-if="isMe" />
+    <UserMyCards v-if="isMe" />
     <UserAchievementShelf :badges="profileUser.badges ?? []" />
     <ItemShelf v-if="profileUser.uid > 0" :key="profileUser.uid" :user="profileUser" />
     <TradeReputationCard :user-uid="profileUser.uid" />

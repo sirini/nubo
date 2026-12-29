@@ -20,6 +20,8 @@ export type CommentWriteParam = {
   userUid: number
   // 함께 붙일 이모티콘
   stickerUid?: number
+  // 비밀 댓글로 남길지
+  isSecret?: boolean
 }
 
 // 댓글 수정하기에 필요한 파라미터 정의

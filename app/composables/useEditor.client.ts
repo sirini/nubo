@@ -8,9 +8,16 @@ import type {
   EditorWriteParam,
 } from "~/types/editor"
 
+// 추가 입력 항목과 투표
+export const appendPostExtras = (fd: FormData, param: Pick<EditorWriteParam, "fields" | "poll">) => {
+  if (param.fields) fd.append("fields", JSON.stringify(param.fields))
+  if (param.poll) fd.append("poll", JSON.stringify(param.poll))
+}
+
 // 아이템 연결과 구매 정보를 게시글과 같은 요청에 싣는다.
 const appendExtras = (fd: FormData, param: EditorWriteParam) => {
   if (param.itemUids) fd.append("itemUids", param.itemUids.join(","))
+  appendPostExtras(fd, param)
   const deal = param.deal
   if (!deal) return
   fd.append("dealUrl", deal.url)
@@ -82,6 +89,7 @@ export const useEditor = () => {
     fd.append("content", param.content)
     fd.append("isNotice", param.isNotice ? "1" : "0")
     fd.append("isSecret", param.isSecret ? "1" : "0")
+    fd.append("commentsClosed", param.commentsClosed ? "1" : "0")
     fd.append("postUid", param.postUid.toString())
     fd.append("title", param.title)
     fd.append("tags", param.tags.join(","))
@@ -111,6 +119,7 @@ export const useEditor = () => {
     fd.append("content", param.content)
     fd.append("isNotice", param.isNotice ? "1" : "0")
     fd.append("isSecret", param.isSecret ? "1" : "0")
+    fd.append("commentsClosed", param.commentsClosed ? "1" : "0")
     fd.append("title", param.title)
     fd.append("tags", param.tags.join(","))
     appendExtras(fd, param)

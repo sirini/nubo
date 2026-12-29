@@ -1,5 +1,6 @@
 import { toast } from "vue-sonner"
 import type { NuboViewContext } from "./contexts/view"
+import { STATUS } from "~/types/board"
 import type { Reaction } from "~/types/reaction"
 
 export const useViewProvider = (): NuboViewContext => {
@@ -10,6 +11,8 @@ export const useViewProvider = (): NuboViewContext => {
   const comment = useCommentStore()
   const sticker = useStickerStore()
   const postUid = parseInt(route.params.postUid as string, 10)
+  const isSecretComment = (commentUid: number) =>
+    comment.comments.find((item) => item.uid === commentUid)?.status === STATUS.SECRET
 
   return {
     view: computed(() => board.view),
@@ -45,6 +48,7 @@ export const useViewProvider = (): NuboViewContext => {
     }),
     content: computed(() => editor.content),
     commentTarget: computed(() => comment.target),
+    commentSecret: computed({ get: () => comment.secret, set: (val: boolean) => (comment.secret = val) }),
     checkPermissionComment: (writerUid: number) => {
       if (auth.user.uid === 1) {
         return true
@@ -82,18 +86,22 @@ export const useViewProvider = (): NuboViewContext => {
     setModifyComment: (commentUid: number, content: string) => {
       comment.target.reply = 0
       comment.target.modify = commentUid
+      comment.secret = isSecretComment(commentUid)
       editor.content = content
       toast(`👉 기존 댓글을 작성란으로 가져왔습니다`)
     },
     setReplyComment: (commentUid: number, content: string) => {
       comment.target.modify = 0
       comment.target.reply = commentUid
+      // 원래 댓글을 인용하므로 비밀 댓글에는 비밀로 답하게 한다.
+      comment.secret = isSecretComment(commentUid)
       editor.content = `<blockquote>${content}</blockquote><p>&nbsp;</p>`
       toast(`👉 답글을 남길 댓글을 작성란으로 가져왔습니다`)
     },
     cancelCommentTarget: () => {
       comment.target.reply = 0
       comment.target.modify = 0
+      comment.secret = false
       editor.content = ""
     },
     writeNewComment: async () => {
@@ -103,6 +111,7 @@ export const useViewProvider = (): NuboViewContext => {
           postUid,
           userUid: auth.user.uid,
           content: editor.content,
+          isSecret: comment.secret,
         },
         auth.user,
         sticker.selected,
@@ -121,6 +130,7 @@ export const useViewProvider = (): NuboViewContext => {
           postUid,
           userUid: auth.user.uid,
           content: editor.content,
+          isSecret: comment.secret,
           replyTargetUid: comment.target.reply,
         },
         auth.user,
@@ -139,6 +149,7 @@ export const useViewProvider = (): NuboViewContext => {
         postUid,
         userUid: auth.user.uid,
         content: editor.content,
+        isSecret: comment.secret,
         modifyTargetUid: comment.target.modify,
       })
       if (modified) editor.content = ""

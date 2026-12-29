@@ -20,6 +20,7 @@ export interface NuboViewContext {
   imgIdx: WritableComputedRef<number>
   content: ComputedRef<string>
   commentTarget: ComputedRef<{ reply: number; remove: number; modify: number }>
+  commentSecret: WritableComputedRef<boolean>
   checkPermissionComment: (writerUid: number) => boolean
   setCommentReaction: (commentUid: number, reaction: Reaction | null) => Promise<void>
   confirmRemoveComment: (commentUid: number) => void
