@@ -6,10 +6,10 @@
 
         <NuxtLink
           to="/"
-          class="bbs-pixel flex min-w-0 shrink-0 items-center gap-2 truncate text-[22px] font-bold leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          class="bbs-pixel flex min-w-0 items-center gap-2 text-[22px] md:shrink-0 font-bold leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <PixelIcon name="computer" class="hidden sm:block" />
-          {{ siteName }}
+          <span class="truncate py-1">{{ siteName }}</span>
         </NuxtLink>
 
         <nav

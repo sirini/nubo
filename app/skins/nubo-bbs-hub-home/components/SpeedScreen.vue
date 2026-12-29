@@ -2,9 +2,15 @@
   <section class="speed" aria-labelledby="speed-title">
     <h2 id="speed-title" class="bbs-pixel break-keep text-[22px] font-bold leading-snug">{{ t("bbsHub.speedTitle") }}</h2>
 
+    <div role="group" :aria-label="t('bbsHub.speedRival')" class="mt-3 flex flex-wrap items-center gap-x-1 gap-y-0.5 border-b-2 border-border pb-2">
+      <button v-for="(item, index) in SPEED_RIVALS" :key="item.key" type="button" class="tab" :aria-pressed="versus === index" @click="versus = index">
+        <span aria-hidden="true">{{ versus === index ? "[x]" : "[ ]" }}</span> {{ t(item.name) }}
+      </button>
+    </div>
+
     <div role="tablist" :aria-label="t('bbsHub.speedTitle')" class="mt-3 flex flex-wrap gap-x-1 gap-y-0.5">
       <button
-        v-for="(item, index) in SPEED_CASES"
+        v-for="(item, index) in rival.cases"
         :id="`speed-tab-${item.key}`"
         :key="item.key"
         type="button"
@@ -27,7 +33,7 @@
         <strong class="bbs-pixel text-[22px] font-bold leading-none">{{ t("bbsHub.speedTimes", { times: speedRatio(current) }) }}</strong>
       </p>
 
-      <dl :key="current.key" class="mt-4 space-y-3">
+      <dl :key="`${rival.key}-${current.key}`" class="mt-4 space-y-3">
         <div v-for="bar in bars" :key="bar.name">
           <div class="flex items-baseline justify-between gap-3">
             <dt class="font-semibold">{{ bar.name }}</dt>
@@ -42,22 +48,24 @@
 </template>
 
 <script setup lang="ts">
-import { SPEED_CASES, speedRatio } from "../data/speed"
+import { SPEED_RIVALS, speedRatio } from "../data/speed"
 
 const { t, locale } = useI18n()
+const versus = defineModel<number>({ default: 0 })
 const picked = ref(0)
-const current = computed(() => SPEED_CASES[picked.value]!)
+const rival = computed(() => SPEED_RIVALS[versus.value]!)
+const current = computed(() => rival.value.cases[picked.value]!)
 const bars = computed(() => {
-  const { nubo, gnuboard, better } = current.value
-  const longest = Math.max(nubo, gnuboard)
+  const { nubo, rival: other, better } = current.value
+  const longest = Math.max(nubo, other)
   const show = (value: number) => value.toLocaleString(locale.value) + (better === "less" ? "ms" : "")
   return [
     { kind: "nubo", name: "NUBO", value: show(nubo), width: `${(nubo / longest) * 100}%` },
-    { kind: "gnuboard", name: t("bbsHub.speedGnuboard"), value: show(gnuboard), width: `${(gnuboard / longest) * 100}%` },
+    { kind: "rival", name: t(rival.value.name), value: show(other), width: `${(other / longest) * 100}%` },
   ]
 })
 const move = (step: number) => {
-  picked.value = (picked.value + step + SPEED_CASES.length) % SPEED_CASES.length
+  picked.value = (picked.value + step + rival.value.cases.length) % rival.value.cases.length
   nextTick(() => document.getElementById(`speed-tab-${current.value.key}`)?.focus())
 }
 </script>
@@ -100,7 +108,7 @@ const move = (step: number) => {
 .bar.nubo {
   background: var(--foreground);
 }
-.bar.gnuboard {
+.bar.rival {
   background: conic-gradient(var(--bbs-dim) 25%, transparent 0 50%, var(--bbs-dim) 0 75%, transparent 0) 0 0 / 4px 4px;
 }
 @keyframes speed-fill {

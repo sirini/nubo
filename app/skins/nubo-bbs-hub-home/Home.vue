@@ -13,13 +13,13 @@
             </div>
             <p class="mt-6 text-sm text-muted-foreground">{{ t("bbsHub.facts") }}</p>
           </div>
-          <PixelComputer><SpeedScreen /></PixelComputer>
+          <PixelComputer><SpeedScreen v-model="versus" /></PixelComputer>
         </div>
       </section>
 
       <div class="border-y-2 border-foreground bg-card">
         <p class="mx-auto max-w-[84rem] break-keep px-4 py-4 text-sm leading-6 text-muted-foreground sm:px-6">
-          {{ t("bbsHub.speedHow") }}
+          {{ t(SPEED_RIVALS[versus]!.how) }}
           <a :href="SPEED_GUIDE" class="font-semibold text-foreground underline underline-offset-4">{{ t("bbsHub.speedGuide") }}</a>
         </p>
       </div>
@@ -46,6 +46,7 @@
           <h2 id="hub-gnuboard" class="bbs-pixel break-keep text-[22px] font-bold leading-snug sm:text-[33px]">{{ t("bbsHub.g5HomeTitle") }}</h2>
           <p class="mt-4 max-w-[40em] break-keep text-lg leading-8 text-muted-foreground">{{ t("bbsHub.g5HomeBody") }}</p>
           <Button size="lg" variant="outline" class="mt-7 h-12 px-6 text-base font-bold" as-child><NuxtLink to="/install#gnuboard">{{ t("bbsHub.g5HomeAction") }}</NuxtLink></Button>
+          <Button size="lg" variant="outline" class="ml-3 mt-7 h-12 px-6 text-base font-bold" as-child><NuxtLink to="/install#rhymix">{{ t("bbsHub.rxHomeAction") }}</NuxtLink></Button>
         </section>
 
         <section class="grid gap-x-16 gap-y-12 border-t-2 border-foreground py-16 sm:py-24 lg:grid-cols-2">
@@ -92,6 +93,7 @@ import HubFeatures from "./components/HubFeatures.vue"
 import HubSites from "./components/HubSites.vue"
 import PixelComputer from "./components/PixelComputer.vue"
 import SetupDemo from "./components/SetupDemo.vue"
+import { SPEED_RIVALS } from "./data/speed"
 import SpeedScreen from "./components/SpeedScreen.vue"
 import { AI_GUIDE, REPOSITORY, SKIN_GUIDE, SPEED_GUIDE } from "./links"
 
@@ -104,6 +106,7 @@ const facts: { name: MessageKey; value: MessageKey }[] = [
   { name: "hub.factMemory", value: "hub.factMemoryValue" },
 ]
 const { t } = useI18n()
+const versus = ref(0)
 </script>
 
 <style scoped>

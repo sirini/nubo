@@ -7,21 +7,34 @@ export type SpeedCase = {
   measure: MessageKey
   note: MessageKey
   nubo: number
-  gnuboard: number
+  rival: number
   // 처리량은 클수록, 걸린 시간은 작을수록 좋다.
   better: "more" | "less"
 }
 
-export const SPEED_CASES: SpeedCase[] = [
-  { key: "guest", name: "bbsHub.speedGuest", measure: "bbsHub.speedPages", note: "bbsHub.speedGuestNote", nubo: 5467, gnuboard: 210, better: "more" },
-  { key: "member", name: "bbsHub.speedMember", measure: "bbsHub.speedPages", note: "bbsHub.speedMemberNote", nubo: 268, gnuboard: 202, better: "more" },
-  { key: "gallery", name: "bbsHub.speedGallery", measure: "bbsHub.speedPages", note: "bbsHub.speedGalleryNote", nubo: 346, gnuboard: 126, better: "more" },
-  { key: "search", name: "bbsHub.speedSearch", measure: "bbsHub.speedSearches", note: "bbsHub.speedSearchNote", nubo: 60, gnuboard: 2.2, better: "more" },
-  { key: "phone", name: "bbsHub.speedPhone", measure: "bbsHub.speedPaint", note: "bbsHub.speedPhoneNote", nubo: 324, gnuboard: 444, better: "less" },
+const GNUBOARD: SpeedCase[] = [
+  { key: "guest", name: "bbsHub.speedGuest", measure: "bbsHub.speedPages", note: "bbsHub.speedGuestNote", nubo: 5467, rival: 210, better: "more" },
+  { key: "member", name: "bbsHub.speedMember", measure: "bbsHub.speedPages", note: "bbsHub.speedMemberNote", nubo: 268, rival: 202, better: "more" },
+  { key: "gallery", name: "bbsHub.speedGallery", measure: "bbsHub.speedPages", note: "bbsHub.speedGalleryNote", nubo: 346, rival: 126, better: "more" },
+  { key: "search", name: "bbsHub.speedSearch", measure: "bbsHub.speedSearches", note: "bbsHub.speedSearchNote", nubo: 60, rival: 2.2, better: "more" },
+  { key: "phone", name: "bbsHub.speedPhone", measure: "bbsHub.speedPaint", note: "bbsHub.speedPhoneNote", nubo: 324, rival: 444, better: "less" },
+]
+
+const RHYMIX: SpeedCase[] = [
+  { key: "guest", name: "bbsHub.speedGuest", measure: "bbsHub.speedPages", note: "bbsHub.speedRxGuestNote", nubo: 5181, rival: 86, better: "more" },
+  { key: "member", name: "bbsHub.speedMember", measure: "bbsHub.speedPages", note: "bbsHub.speedRxMemberNote", nubo: 286, rival: 84, better: "more" },
+  { key: "big", name: "bbsHub.speedBig", measure: "bbsHub.speedPages", note: "bbsHub.speedRxBigNote", nubo: 247, rival: 2.8, better: "more" },
+  { key: "search", name: "bbsHub.speedSearch", measure: "bbsHub.speedSearches", note: "bbsHub.speedRxSearchNote", nubo: 46, rival: 21, better: "more" },
+  { key: "phone", name: "bbsHub.speedPhone", measure: "bbsHub.speedPaint", note: "bbsHub.speedPhoneNote", nubo: 320, rival: 452, better: "less" },
+]
+
+export const SPEED_RIVALS: { key: string; name: MessageKey; how: MessageKey; cases: SpeedCase[] }[] = [
+  { key: "gnuboard", name: "bbsHub.speedGnuboard", how: "bbsHub.speedHow", cases: GNUBOARD },
+  { key: "rhymix", name: "bbsHub.speedRhymix", how: "bbsHub.speedRxHow", cases: RHYMIX },
 ]
 
 // 몇 배 빠른지. 열 배가 넘으면 소수점을 버린다. 올려 적지 않는다.
 export const speedRatio = (item: SpeedCase) => {
-  const ratio = item.better === "more" ? item.nubo / item.gnuboard : item.gnuboard / item.nubo
+  const ratio = item.better === "more" ? item.nubo / item.rival : item.rival / item.nubo
   return ratio >= 10 ? Math.floor(ratio) : Math.floor(ratio * 10) / 10
 }
