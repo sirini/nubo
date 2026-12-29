@@ -1240,7 +1240,7 @@ export const en = {
     g5Title: "Optional: move from Gnuboard5 (beta)",
     g5Lead: "Bring the members, boards, posts, comments and attachments of a Gnuboard5 site into a newly installed NUBO. The Gnuboard database and files are only read. Replace /var/www/gnuboard5 with your Gnuboard folder.",
     rxTitle: "Optional: move from Rhymix (beta)",
-    rxLead: "Bring the members, boards, posts, comments and attachments of a Rhymix 2 site into a newly installed NUBO, along with extra fields, polls and scraps. The Rhymix database and files are only read. Replace /var/www/rhymix with your Rhymix folder.",
+    rxLead: "Available from NUBO 2.5.0. Bring the members, boards, posts, comments and attachments of a Rhymix 2 site into a newly installed NUBO, along with extra fields, polls and scraps. The Rhymix database and files are only read. Replace /var/www/rhymix with your Rhymix folder.",
     importCheck: "See what will be moved. Nothing is saved.",
     importRun: "If the member and post counts look right, move the site. Then restart GOAPI and the web server.",
     importBeta: "This is a beta, so try a test move first. If something goes wrong, tell us at",
