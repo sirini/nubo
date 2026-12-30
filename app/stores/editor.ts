@@ -27,6 +27,7 @@ import type {
   EditorWriteParam,
 } from "~/types/editor"
 import { useLocalStorage, useDebounceFn } from "#imports"
+import { isOnlyTemplate } from "~/utils/postTemplate"
 
 export const useEditorStore = defineStore("editor", () => {
   const newsletterOffer = useNewsletterOffer()
@@ -34,6 +35,7 @@ export const useEditorStore = defineStore("editor", () => {
   const trade = useTradeStore()
   const { notifyAchievementCheck } = useAchievementInbox()
   const { editPhoto } = usePhotoEditor()
+  const draftApi = usePostTools()
   const nuxtConfig = useRuntimeConfig()
   const {
     getBoardConfig,
@@ -102,6 +104,8 @@ export const useEditorStore = defineStore("editor", () => {
   let draftSaveTimer: ReturnType<typeof setTimeout> | undefined
   const canRestoreDraft = ref(false)
   const isDraftSaveSuspended = ref(true)
+  // 게시판이 새 글에 미리 채워 두는 내용
+  const template = ref("")
 
   const normalizeDraft = (value: unknown): WriteDraftParam | null => {
     if (!value || typeof value !== "object" || Array.isArray(value)) return null
@@ -136,6 +140,7 @@ export const useEditorStore = defineStore("editor", () => {
         typeof draft.updatedAt === "number" && Number.isFinite(draft.updatedAt)
           ? draft.updatedAt
           : undefined,
+      savedUid: typeof draft.savedUid === "number" && draft.savedUid > 0 ? draft.savedUid : undefined,
     }
   }
 
@@ -184,6 +189,7 @@ export const useEditorStore = defineStore("editor", () => {
       categories.value = response.result.categories
       pickCategory(0)
       fields.value = response.result.fields ?? []
+      template.value = response.result.template ?? ""
     } catch (e) {
       toast(`❌ 게시판 설정값들을 가져오지 못했습니다: ${e}`)
     }
@@ -584,6 +590,7 @@ export const useEditorStore = defineStore("editor", () => {
   const clear = () => {
     cancelDraftSave()
     isDraftSaveSuspended.value = true
+    dropSavedDraft()
     resetForm()
     draftPost.value = null
     canRestoreDraft.value = false
@@ -789,13 +796,142 @@ export const useEditorStore = defineStore("editor", () => {
       fields: { ...fieldValues.value },
       poll: poll.value ? { ...poll.value, choices: [...poll.value.choices] } : undefined,
       updatedAt: Date.now(),
+      savedUid: draftUid.value || undefined,
     }
+    queueSavedDraft()
   }
 
   const hasCurrentContent = () => {
     return (
-      title.value.trim().length > 0 || hasMeaningfulContent(content.value) || tags.value.length > 0
+      title.value.trim().length > 0 ||
+      (hasMeaningfulContent(content.value) && !isOnlyTemplate(content.value, template.value)) ||
+      tags.value.length > 0
     )
+  }
+
+  // 쓰다 만 글을 서버에도 두어 다른 기기에서 이어 쓰게 한다. 이 브라우저의 보관본은 그대로 두므로 서버에 닿지 않아도 잃지 않는다.
+  // 저장 하나하나는 시작한 때의 글(session)에만 적용된다. 그사이 다른 글을 열어도 섞이지 않는다.
+  type DraftSession = { uid: number; paused: boolean }
+  let session: DraftSession = { uid: 0, paused: false }
+  let savedDraftTimer: ReturnType<typeof setTimeout> | undefined
+  let savedDraftJob: Promise<unknown> = Promise.resolve()
+  const draftUid = ref(0)
+  const draftState = ref<"" | "saving" | "saved" | "failed">("")
+  const draftSavedAt = ref(0)
+
+  const startSavedDraft = (uid = 0, savedAt = 0) => {
+    clearTimeout(savedDraftTimer)
+    savedDraftTimer = undefined
+    session = { uid, paused: false }
+    draftUid.value = uid
+    draftSavedAt.value = savedAt
+    draftState.value = savedAt ? "saved" : ""
+  }
+
+  const saveToServer = (): Promise<boolean> => {
+    clearTimeout(savedDraftTimer)
+    savedDraftTimer = undefined
+    const target = session
+    const boardUid = config.value.uid
+    const draft = normalizedDraft.value
+    if (!draft || !boardUid) return Promise.resolve(false)
+    const { savedUid: _, ...data } = draft
+    const job = savedDraftJob.then(async () => {
+      if (target.paused) return false
+      if (target === session) draftState.value = "saving"
+      let failure: string
+      try {
+        const response = await draftApi.saveDraft(target.uid, boardUid, draft.title, JSON.stringify(data))
+        if (response.success) {
+          target.uid = response.result.uid
+          if (target === session) {
+            draftUid.value = target.uid
+            draftSavedAt.value = response.result.modified
+            draftState.value = "saved"
+            if (normalizedDraft.value) draftPost.value = { ...normalizedDraft.value, savedUid: target.uid }
+          }
+          return true
+        }
+        failure = response.error
+      } catch (e) {
+        failure = e instanceof Error ? e.message : String(e)
+      }
+      // 다른 기기에서 지웠거나 올린 글, 꽉 찬 보관함은 되풀이해도 저장되지 않는다. 직접 저장을 누를 때까지 멈춘다.
+      if (/draft not found|too many drafts|invalid draft/.test(failure)) {
+        target.paused = true
+        if (failure.includes("draft not found")) target.uid = 0
+        if (target === session) {
+          draftUid.value = target.uid
+          toast(apiErrorText(failure, t))
+        }
+      }
+      if (target === session) draftState.value = "failed"
+      return false
+    })
+    savedDraftJob = job
+    return job
+  }
+
+  // 쓰는 동안에는 몇 초에 한 번만 보낸다.
+  const queueSavedDraft = () => {
+    if (savedDraftTimer || session.paused) return
+    savedDraftTimer = setTimeout(() => void saveToServer(), 5000)
+  }
+
+  // 글을 올렸으므로 서버의 보관본도 지운다. 보내던 저장이 끝난 다음에 지워야 다시 생기지 않는다.
+  const dropSavedDraft = () => {
+    const target = session
+    startSavedDraft()
+    savedDraftJob = savedDraftJob.then(async () => {
+      target.paused = true
+      if (target.uid) await draftApi.removeDraft(target.uid).catch(() => {})
+    })
+  }
+
+  // 지금 바로 저장한다.
+  const keepDraft = async () => {
+    if (!hasCurrentContent()) return void toast(t("draft.nothing"))
+    session.paused = false
+    cancelDraftSave()
+    persistDraft()
+    if (await saveToServer()) toast.success(t("draft.saved"))
+    else if (!session.paused) toast(t("draft.onlyHere"))
+  }
+
+  // 다른 글을 열기 전에 지금 글을 저장하고 비운다. 저장하지 못하면 그대로 둔다.
+  const leaveDraft = async () => {
+    if (hasCurrentContent()) {
+      session.paused = false
+      cancelDraftSave()
+      persistDraft()
+      if (!(await saveToServer())) return false
+    }
+    cancelDraftSave()
+    resetForm()
+    startSavedDraft()
+    return true
+  }
+
+  const forgetDraft = () => {
+    session.paused = true
+    session.uid = 0
+    clearTimeout(savedDraftTimer)
+    savedDraftTimer = undefined
+    draftUid.value = 0
+    draftState.value = ""
+  }
+
+  const openDraft = async (uid: number) => {
+    try {
+      const response = await draftApi.loadDraft(uid)
+      if (!response.success) return void toast(apiErrorText(response.error, t))
+      const draft = normalizeDraft(JSON.parse(response.result.data ?? "null"))
+      if (!draft) return void toast(t("apiError.draftInvalid"))
+      startSavedDraft(uid, response.result.modified)
+      applyDraft(draft)
+    } catch (e) {
+      toast(apiErrorText(e, t))
+    }
   }
 
   const cancelDraftSave = () => {
@@ -818,14 +954,20 @@ export const useEditorStore = defineStore("editor", () => {
   // 화면을 떠날 때 최신 내용을 보관하고 공유 중인 입력 상태는 비우기
   const preserveDraftAndReset = () => {
     cancelDraftSave()
-    if (hasCurrentContent()) persistDraft()
+    if (hasCurrentContent()) {
+      persistDraft()
+      if (savedDraftTimer) void saveToServer()
+    }
     isDraftSaveSuspended.value = true
     resetForm()
+    startSavedDraft()
   }
 
   const startDraftSession = () => {
     cancelDraftSave()
     canRestoreDraft.value = hasDraftContent.value
+    startSavedDraft()
+    if (template.value && !content.value) content.value = template.value
     isDraftSaveSuspended.value = false
   }
 
@@ -833,7 +975,11 @@ export const useEditorStore = defineStore("editor", () => {
   const loadDraft = () => {
     const draft = normalizedDraft.value
     if (!draft || !hasDraftContent.value) return
+    startSavedDraft(draft.savedUid ?? 0)
+    applyDraft(draft)
+  }
 
+  const applyDraft = (draft: WriteDraftParam) => {
     title.value = draft.title
     content.value = draft.content
     tags.value = [...draft.tags]
@@ -925,6 +1071,14 @@ export const useEditorStore = defineStore("editor", () => {
     resetForm,
     preserveDraftAndReset,
     startDraftSession,
+    draftUid,
+    draftState,
+    draftSavedAt,
+    template,
+    forgetDraft,
+    keepDraft,
+    leaveDraft,
+    openDraft,
     saveDraft,
     searchTags,
     searchTitles,

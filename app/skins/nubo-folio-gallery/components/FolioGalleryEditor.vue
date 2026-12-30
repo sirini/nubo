@@ -7,6 +7,7 @@
       <p class="mt-2 text-sm text-muted-foreground">
         {{ recoverChars(config.name) }}
       </p>
+      <DraftBox v-if="mode === 'write'" class="mt-4" />
     </header>
 
     <form class="space-y-7" @submit.prevent="submit">
@@ -172,6 +173,7 @@
 
 <script setup lang="ts">
 import { ImageUpIcon, LoaderCircleIcon, Trash2Icon, XIcon } from "lucide-vue-next"
+import DraftBox from "~/components/editor/DraftBox.vue"
 import NuboTiptapEditor from "~/components/editor/NuboTiptapEditor.vue"
 import PostExtrasEditor from "~/components/editor/PostExtrasEditor.vue"
 import PostOptions from "~/components/editor/PostOptions.vue"

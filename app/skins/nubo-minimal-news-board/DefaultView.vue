@@ -121,7 +121,7 @@
             class="h-8 gap-1.5 bg-background text-xs"
             @click="downloadFile(file.uid)"
           >
-            <PaperclipIcon class="size-3.5" /> {{ recoverChars(file.name) }}
+            <PaperclipIcon class="size-3.5" /> {{ recoverChars(file.name) }} <DownloadCount :count="file.downloads" />
           </Button>
         </div>
       </section>
@@ -178,6 +178,7 @@
 
 <script setup lang="ts">
 import { ArrowLeftIcon, ListIcon, LockIcon, PaperclipIcon } from "lucide-vue-next"
+import DownloadCount from "~/components/board/view/DownloadCount.vue"
 import BoardImageDescription from "~/components/board/view/BoardImageDescription.vue"
 import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton.vue"
 import NearbyPosts from "~/components/board/view/NearbyPosts.vue"

@@ -49,6 +49,9 @@ onMounted(async () => {
 
   await edit.loadBoardConfig(boardId.value)
   edit.startDraftSession()
+  // 임시 저장함에서 다른 게시판의 글을 골라 왔을 때
+  const draftUid = Number(route.query.draft)
+  if (Number.isInteger(draftUid) && draftUid > 0) await edit.openDraft(draftUid)
 
   if (auth.isLoggedIn) {
     await edit.loadInsertedImages()
@@ -73,6 +76,8 @@ watch(
     () => (edit.config.type === BOARD.TRADE ? { ...trade.form } : null),
     () => (edit.config.type === BOARD.DEAL ? { ...edit.deal } : null),
     () => edit.linkedItems,
+    () => edit.fieldValues,
+    () => edit.poll,
   ],
   () => {
     if (ready.value) edit.saveDraft()

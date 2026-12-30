@@ -168,6 +168,19 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 - 알림 항목과 푸시 자료의 `commentUid`는 댓글에 관한 알림이 가리키는 댓글이다. 아니면 `0`이다.
 - 글을 다른 게시판으로 옮겨도 `modified`는 바뀌지 않는다.
 
+## 모아 보기, 임시 저장, 글 양식 (v2.8.0)
+
+- `GET /home/feed?kind=posts|comments&userUid=&before=`은 여러 게시판의 글이나 댓글을 최신순으로 20개씩 준다. `userUid=0`이면 모두의 것이고, 이어서 받으려면 `before`에 마지막 항목의 `uid`를 보낸다.
+  결과는 `{items:[{uid, postUid, board{id,type,name}, title, content, cover, writer{uid,name,profile}, secret, submitted, comment, like}], hasNext}`다.
+  볼 수 없는 게시판과 서로 차단한 회원의 것은 빠지고, 비밀글과 비밀 댓글은 쓴 사람에게만 온다.
+- 임시 저장은 로그인한 회원만 쓴다. `GET /editor/drafts`(목록, `data` 없음), `GET /editor/draft?uid=`, `PUT /editor/draft` `{uid, boardUid, title, data}`, `DELETE /editor/draft?uid=`.
+  `uid=0`은 새로 만든다. `data`는 1MB까지의 JSON 객체를 담은 문자열이고 서버는 내용을 보지 않는다. 회원마다 20개까지다.
+  오류는 `draft not found`(이미 지움), `too many drafts`, `invalid draft`다. `draft not found`를 받으면 스스로 다시 만들지 말고 회원이 저장을 누를 때 `uid=0`으로 저장한다.
+- `GET /editor/config`의 `template`은 새 글에 미리 채울 HTML이다. 관리자는 `GET`·`PUT /admin/board/template`(`boardUid`, `content`)으로 읽고 바꾼다. 빈 내용은 양식을 지운다.
+- `GET /board/reactors?boardUid=&postUid=`는 `{items:[{uid, name, profile, reaction, timestamp}], total}`을 최근 100명까지 준다. 글쓴이와 게시판 관리자만 읽을 수 있다.
+- `POST /board/manage`의 `action=copy`는 `targetBoardUid`에 새 글을 만든다. 글, 태그, 연결한 아이템, 첨부 파일을 복사하고 댓글, 반응, 투표, 추가 입력 항목은 복사하지 않는다. 공지는 보통 글이 된다. 거래와 구매 게시판에서는 쓸 수 없다.
+- 첨부 파일의 `downloads`는 내려받은 횟수다. 글쓴이가 받은 것은 세지 않는다.
+
 ## 비밀 댓글과 댓글 닫기
 
 - `POST /comment/{write,reply}`와 `PATCH /comment/modify`는 선택 항목 `isSecret`(boolean)을 받는다. 보내지 않으면 새 댓글은 공개, 비밀 댓글에

@@ -39,7 +39,7 @@
               class="h-8 max-w-full gap-1.5 bg-background text-xs"
               @click="downloadFile(file.uid)"
             >
-              <PaperclipIcon class="size-3.5 shrink-0" /> <span class="truncate">{{ recoverChars(file.name) }}</span>
+              <PaperclipIcon class="size-3.5 shrink-0" /> <span class="truncate">{{ recoverChars(file.name) }}</span> <DownloadCount :count="file.downloads" />
             </Button>
           </div>
         </section>
@@ -74,6 +74,7 @@
 
 <script setup lang="ts">
 import { ArrowLeftIcon, ListIcon, PaperclipIcon } from "lucide-vue-next"
+import DownloadCount from "./DownloadCount.vue"
 import PostFields from "~/components/board/view/PostFields.vue"
 import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"

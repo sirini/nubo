@@ -1,39 +1,55 @@
 <template>
-  <div class="grid gap-4 lg:grid-cols-2">
-    <Card>
-      <CardHeader>
-        <CardTitle class="flex items-center gap-2 text-base"><NotepadTextIcon class="size-4" />{{ t("profile.recentPosts") }}</CardTitle>
-        <CardDescription>{{ t("profile.recentPostsDesc") }}</CardDescription>
-      </CardHeader>
-      <CardContent class="space-y-1">
-        <NuxtLink v-for="post in userLatestPosts" :key="`${post.board.id}-${post.postUid}`" :to="`/board/${post.board.id}/${post.postUid}`" class="flex items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-muted">
-          <span class="min-w-0 flex-1 truncate">{{ recoverChars(post.title) }}</span>
-          <span class="shrink-0 text-xs text-muted-foreground">{{ date(post.submitted) }}</span>
-        </NuxtLink>
-        <p v-if="!userLatestPosts.length" class="py-10 text-center text-sm text-muted-foreground">{{ t("profile.noRecentPosts") }}</p>
-      </CardContent>
-    </Card>
-
-    <Card>
-      <CardHeader>
-        <CardTitle class="flex items-center gap-2 text-base"><MessageCircleIcon class="size-4" />{{ t("profile.recentComments") }}</CardTitle>
-        <CardDescription>{{ t("profile.recentCommentsDesc") }}</CardDescription>
-      </CardHeader>
-      <CardContent class="space-y-1">
-        <NuxtLink v-for="(comment, index) in userLatestComments" :key="`${comment.board.id}-${comment.postUid}-${index}`" :to="`/board/${comment.board.id}/${comment.postUid}`" class="flex items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-muted">
-          <span class="min-w-0 flex-1 truncate">{{ commentSummary(comment.content, { sticker: t("comment.summarySticker"), photo: t("comment.summaryPhoto"), removed: t("comment.removed") }) }}</span>
-          <span class="shrink-0 text-xs text-muted-foreground">{{ date(comment.submitted) }}</span>
-        </NuxtLink>
-        <p v-if="!userLatestComments.length" class="py-10 text-center text-sm text-muted-foreground">{{ t("profile.noRecentComments") }}</p>
-      </CardContent>
-    </Card>
-  </div>
+  <Card>
+    <CardHeader>
+      <div class="flex flex-wrap gap-1.5">
+        <Button v-for="entry in kinds" :key="entry.kind" type="button" size="sm" class="h-8 gap-1.5" :variant="kind === entry.kind ? 'default' : 'outline'" :aria-pressed="kind === entry.kind" @click="kind = entry.kind">
+          <component :is="entry.icon" class="size-3.5" />{{ entry.label }}
+        </Button>
+      </div>
+      <CardDescription>{{ t(isMe ? "feed.mineDesc" : "feed.memberDesc") }}</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <p v-if="!lists[kind]" class="py-14 text-center text-sm text-muted-foreground">{{ failure || t("common.loading") }}</p>
+      <FeedList v-else :key="`${profileUser.uid}-${kind}`" :kind="kind" :first="lists[kind]!" :user-uid="profileUser.uid" />
+    </CardContent>
+  </Card>
 </template>
 
 <script setup lang="ts">
 import { MessageCircleIcon, NotepadTextIcon } from "lucide-vue-next"
+import FeedList from "~/components/feed/FeedList.vue"
 import { useNuboProfileContext } from "~/providers/contexts/profile"
+import type { FeedKind, FeedList as Feed } from "~/types/feed"
 
 const { t } = useI18n()
-const { userLatestComments, userLatestPosts } = useNuboProfileContext()
+const { isMe, profileUser } = useNuboProfileContext()
+const { loadFeed } = usePostTools()
+const kind = ref<FeedKind>("posts")
+const lists = ref<Partial<Record<FeedKind, Feed>>>({})
+const failure = ref("")
+const kinds = computed(() => [
+  { kind: "posts" as const, label: t("feed.posts"), icon: NotepadTextIcon },
+  { kind: "comments" as const, label: t("feed.comments"), icon: MessageCircleIcon },
+])
+
+const load = async () => {
+  const uid = profileUser.value.uid
+  const wanted = kind.value
+  if (!uid || lists.value[wanted]) return
+  failure.value = ""
+  try {
+    const response = await loadFeed(wanted, uid, 0)
+    if (uid !== profileUser.value.uid) return
+    if (response.success) lists.value[wanted] = response.result
+    else failure.value = apiErrorText(response.error, t)
+  } catch (e) {
+    failure.value = apiErrorText(e, t)
+  }
+}
+onMounted(load)
+watch(kind, load)
+watch(() => profileUser.value.uid, () => {
+  lists.value = {}
+  void load()
+})
 </script>

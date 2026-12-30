@@ -64,6 +64,7 @@ export const STATUS = {
 // 게시판 첨부파일 구조체 정의
 export type BoardAttachment = Pair & {
   size: number
+  downloads?: number
 }
 
 // 게시글 작성자의 최근 글/댓글에 전달할 게시판 기본 설정값 정의
@@ -492,6 +493,8 @@ export type WriteDraftParam = {
   fields?: Record<string, string>
   poll?: PollForm
   updatedAt?: number
+  // 서버에 둔 임시 저장의 번호. 이어 쓰면 같은 자리에 다시 저장한다.
+  savedUid?: number
 }
 
 // 게시글 임시보관용 기본값

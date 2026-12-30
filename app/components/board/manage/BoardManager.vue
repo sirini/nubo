@@ -46,6 +46,7 @@
                 <option v-for="target in targets" :key="target.uid" :value="target.uid">{{ recoverChars(target.name) }}</option>
               </select>
               <Button variant="outline" :disabled="!canRun || !targetUid" @click="run('move')">{{ t("manage.move") }}</Button>
+              <Button variant="outline" :disabled="!canRun || !targetUid" @click="run('copy')">{{ t("manage.copy") }}</Button>
             </div>
             <div class="flex gap-2">
               <Input v-model="reason" :aria-label="t('manage.reason')" :placeholder="t('manage.reason')" maxlength="50" class="h-9 min-w-0 flex-1" />

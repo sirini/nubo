@@ -66,6 +66,8 @@ export type EditorConfigResult = {
   // 제휴 링크를 올릴 수 있는 최소 레벨
   affiliateMinLevel?: number
   fields?: BoardField[]
+  // 새 글을 쓸 때 미리 채워 두는 내용
+  template?: string
 }
 
 // 게시글에 삽입한 이미지 목록 반환 타입 정의

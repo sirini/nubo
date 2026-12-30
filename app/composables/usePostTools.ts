@@ -1,6 +1,7 @@
 import type { BoardItem } from "~/types/board"
 import type { Resp } from "~/types/common"
 import type { BoardField, Poll } from "~/types/extra"
+import type { FeedKind, FeedList, PostReactorList, SavedDraft } from "~/types/feed"
 import type { ManageParam, ManageResult, TrashList } from "~/types/manage"
 import type { ScrapFolder, ScrapList } from "~/types/scrap"
 
@@ -14,6 +15,15 @@ export const usePostTools = () => {
     saveScrapFolder: (name: string, uid = 0) => reqPost<Resp<ScrapFolder[]>>("/board/scrap/folder", { uid, name }),
     removeScrapFolder: (uid: number) => reqDelete<Resp<null>>("/board/scrap/folder", { uid }),
 
+    // userUid가 0이면 모두의 것, before가 0이면 맨 앞부터
+    loadFeed: (kind: FeedKind, userUid: number, before: number) => reqGet<Resp<FeedList>>("/home/feed", { kind, userUid, before }),
+    loadReactors: (boardUid: number, postUid: number) => reqGet<Resp<PostReactorList>>("/board/reactors", { boardUid, postUid }),
+
+    loadDrafts: () => reqGet<Resp<SavedDraft[]>>("/editor/drafts", {}),
+    loadDraft: (uid: number) => reqGet<Resp<SavedDraft>>("/editor/draft", { uid }),
+    saveDraft: (uid: number, boardUid: number, title: string, data: string) => reqPut<Resp<SavedDraft>>("/editor/draft", { uid, boardUid, title, data }),
+    removeDraft: (uid: number) => reqDelete<Resp<null>>("/editor/draft", { uid }),
+
     votePoll: (postUid: number, choices: number[]) => reqPut<Resp<Poll>>("/board/poll/vote", { postUid, choices }),
 
     managePosts: (param: ManageParam) => reqPost<Resp<ManageResult>>("/board/manage", param),
@@ -22,6 +32,9 @@ export const usePostTools = () => {
 
     loadBoardFields: (boardUid: number) => reqGet<Resp<BoardField[]>>("/admin/board/fields", { boardUid }),
     saveBoardFields: (boardUid: number, fields: BoardField[]) => reqPut<Resp<BoardField[]>>("/admin/board/fields", { boardUid, fields }),
+
+    loadTemplate: (boardUid: number) => reqGet<Resp<string>>("/admin/board/template", { boardUid }),
+    saveTemplate: (boardUid: number, content: string) => reqPut<Resp<string>>("/admin/board/template", { boardUid, content }),
 
     loadMutedNoti: () => reqGet<Resp<{ muted: number[] }>>("/home/noti/setting", {}),
     saveMutedNoti: (muted: number[]) => reqPut<Resp<null>>("/home/noti/setting", { muted }),

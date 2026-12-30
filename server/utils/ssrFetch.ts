@@ -7,7 +7,7 @@ import { trustedRequestPeer } from "./requestPeer"
 
 // 화면을 그리는 동안 같은 서버의 /api를 부르면 라우터를 한 번 더 거치고 JSON을 여러 번 풀었다 싸게 된다.
 // 아래 조회는 GOAPI에 그대로 전달하기만 하므로 바로 읽는다. 여기 없는 요청은 원래 경로로 보낸다.
-const DIRECT = /^\/(?:board\/list|comment\/list|home\/latest(?:\/[\w-]+)?|auth\/load|home\/noti\/load)$/
+const DIRECT = /^\/(?:board\/list|comment\/list|home\/latest(?:\/[\w-]+)?|home\/feed|auth\/load|home\/noti\/load)$/
 // 방문자와 관계없이 같은 자료. 설정이 바뀔 때까지 다시 쓴다.
 const SHARED = new Set(["/skin/settings", "/home/sidebar/links", "/item/kinds"])
 const SHARED_LIFETIME = 30_000

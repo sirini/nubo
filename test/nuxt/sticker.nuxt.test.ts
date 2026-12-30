@@ -159,7 +159,7 @@ describe("stickers and follow up", () => {
     const ends = Date.now() + 10 * 86_400_000
     const menu = await mountSuspended(PostFollowUp, {
       attachTo: document.body,
-      global: { provide: { [nuboViewKey as symbol]: { view: computed(() => ({ post: { uid: 7, deal: { ends } } })) } as unknown as NuboViewContext } },
+      global: { provide: { [nuboViewKey as symbol]: { isAdmin: computed(() => false), isWriter: computed(() => false), view: computed(() => ({ post: { uid: 7, deal: { ends } } })) } as unknown as NuboViewContext } },
     })
     const openMenu = async () => {
       await menu.get("[aria-haspopup=menu]").trigger("keydown", { key: "Enter" })

@@ -9,6 +9,11 @@
 
 ## Recent completion
 
+- **글쓰기와 회원 채우기 (v2.8.0 예정, 배포 전, GOAPI `5ee30e5`)**: 새 글·댓글 모아 보기(`/new`), 회원의 모든 글과 댓글(프로필), 기기를 오가는 임시 저장 20개, 게시판의 글 양식, 반응한 회원 목록, 글 복사, 첨부 파일을 받은 횟수를 넣었다. API는 `docs/API_CONTRACT_V1.md`의 "모아 보기, 임시 저장, 글 양식"에 있다.
+  - 새 글쓰기 스킨은 `DraftBox`를 넣는다(`draft-box-contract.test.ts`가 확인한다). `PostReactors`는 `PostFollowUp` 안에 있어 글 보기 스킨을 고치지 않아도 된다. 첨부 목록을 직접 그리는 스킨은 `DownloadCount`를 넣는다.
+  - 임시 저장은 이 브라우저의 보관본을 그대로 두고 5초에 한 번 서버에도 보낸다. 글을 올리면 서버의 것을 지운다. 다른 기기에서 지운 것은 스스로 되살리지 않는다.
+  - 반응한 회원은 글쓴이와 게시판 관리자에게만 보인다. 이름이 보일 줄 모르고 반응한 회원이 있기 때문이다. 넓힐지는 제품 소유자가 정한다.
+  - `install`이 표 두 개(`post_draft`, `board_template`)와 열 하나(`file.downloads`)를 더한다. v2.8.0은 `install`이 꼭 필요하다.
 - **목록과 글 보기 채우기 (v2.7.0, 배포 전)**: 분류별 보기, 정렬, 쪽 번호, 새 글·사진·첨부 표시, 앞뒤 글, 제목+본문·댓글 검색, 공유, 수정 표시와 결함 3개를 모든 스킨에 넣었다. API는 `docs/API_CONTRACT_V1.md`의 "목록 고르기와 앞뒤 글"에 있다.
   - 목록 스킨의 쪽 이동과 검색은 `BoardListFooter.vue` 하나로 합쳤다. 새 목록 스킨은 `BoardListChoices`, `PostMarks`, 글 보기 스킨은 `NearbyPosts`, `PostEdited`, 댓글 영역은 `CommentMore`를 넣는다. 글 주소는 `postUrl`, 목록 주소는 `listUrl`을 쓴다.
   - 공지가 있으면 쪽마다 글이 그만큼 적게 온다. 쪽 수는 `boardPageCount`로만 센다. 예전 계산은 마지막 쪽을 빠뜨렸다.

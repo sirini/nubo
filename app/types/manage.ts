@@ -1,4 +1,4 @@
-export type ManageAction = "move" | "trash" | "restore" | "purge"
+export type ManageAction = "move" | "copy" | "trash" | "restore" | "purge"
 
 export type ManageParam = {
   boardUid: number

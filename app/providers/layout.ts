@@ -23,11 +23,12 @@ export const useLayoutProvider = (): NuboLayoutContext => {
       ...(hasItems.value ? [{ key: "items", label: t("item.listTitle"), to: "/item" }] : []),
       ...(hasInstallGuide.value ? [{ key: "install", label: t("hub.navInstall"), to: "/install" }] : []),
     ]),
-    accountLinks: computed(() =>
-      home.menus.some((group) => group.boards.some((board) => board.type === BOARD.TRADE))
+    accountLinks: computed(() => [
+      { key: "new", label: t("feed.title"), to: "/new" },
+      ...(home.menus.some((group) => group.boards.some((board) => board.type === BOARD.TRADE))
         ? [{ key: "trades", label: t("trade.myTrades"), to: "/trade" }]
-        : [],
-    ),
+        : []),
+    ]),
     searchOptions: computed(() => [
       { label: t("search.optionTitle"), value: SEARCH.TITLE },
       { label: t("search.optionAll"), value: SEARCH.TITLE_CONTENT },

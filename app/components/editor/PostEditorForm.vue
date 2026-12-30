@@ -3,9 +3,7 @@
     <header class="mb-8 border-b border-border/70 pb-6">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <h1 class="nubo-page-title">{{ heading }}</h1>
-        <Button v-if="mode === 'write' && isLoadDraft" type="button" variant="outline" size="sm" @click="loadDraft">
-          {{ t("board.restoreDraft") }}
-        </Button>
+        <DraftBox v-if="mode === 'write'" />
       </div>
       <p class="mt-2 text-sm text-muted-foreground">{{ recoverChars(config.name) }}</p>
     </header>
@@ -136,6 +134,7 @@
 
 <script setup lang="ts">
 import { LoaderCircleIcon, Trash2Icon, XIcon } from "lucide-vue-next"
+import DraftBox from "~/components/editor/DraftBox.vue"
 import NuboTiptapEditor from "~/components/editor/NuboTiptapEditor.vue"
 import PostExtrasEditor from "~/components/editor/PostExtrasEditor.vue"
 import PostOptions from "~/components/editor/PostOptions.vue"
@@ -146,7 +145,7 @@ import { useNuboWriteContext } from "~/providers/contexts/write"
 
 const props = defineProps<{ mode: "write" | "modify"; heading: string }>()
 const { t } = useI18n()
-const { config, content, isLoadDraft, loadDraft } = useNuboEditorContext()
+const { config, content } = useNuboEditorContext()
 const {
   addTag,
   cancelEditPost,

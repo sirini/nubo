@@ -45,6 +45,7 @@
       </div>
     </div>
   </form>
+  <BoardTemplate :board-uid="cfg.config.uid" />
   <BoardExtraFields :board-uid="cfg.config.uid" />
 </template>
 
@@ -58,6 +59,7 @@ import { categoryEditOf, categoryProblem, categoryRow } from "~/types/category"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
 import BoardExtraFields from "./BoardExtraFields.vue"
 import BoardFieldGroup from "./BoardFieldGroup.vue"
+import BoardTemplate from "./BoardTemplate.vue"
 import { useBoardFormSchema } from "./boardFormSchema"
 import { createBoardEditInitialValues } from "./boardFormValues"
 
