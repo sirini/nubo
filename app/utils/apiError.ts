@@ -4,6 +4,13 @@ type Translate = (key: MessageKey, params?: Record<string, string | number>) => 
 
 // GOAPI가 영어로 돌려주는 이유 가운데 회원이 직접 만나는 것만 화면 언어로 바꾼다.
 const knownErrors: [string, MessageKey][] = [
+  ["the request could not be completed", "apiError.serverFailed"],
+  ["the requested information was not found", "apiError.notFound"],
+  ["the same value already exists", "apiError.duplicated"],
+  ["a value is too long", "apiError.tooLong"],
+  ["a value in the request is not valid", "apiError.invalidValue"],
+  ["this board has no category", "apiError.noCategory"],
+  ["a board needs at least one category", "apiError.lastCategory"],
   ["fill in every required field", "apiError.fieldRequired"],
   ["invalid field value", "apiError.fieldValue"],
   ["invalid board fields", "apiError.boardFields"],

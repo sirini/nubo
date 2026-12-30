@@ -138,6 +138,14 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 | 아이템 공개 | Public | `GET /item/{kinds,list,view,posts,reviews,reviews/brief}` |
 | 아이템 보호 | JWT | `POST /item/request`; `GET·PUT·DELETE /item/review` |
 
+## 글의 분류와 오류 문구 (v2.5.1)
+
+- 글쓰기와 수정(`/editor/{write,modify}`, 거래 글 포함)의 `categoryUid`가 그 게시판의 분류가 아니면 오류 대신 다른 분류로 저장한다. 새 글은 첫 분류,
+  수정은 지금 분류를 쓴다. 고르지 않았으면 `0`을 보낸다. 게시판에 분류가 없으면 `this board has no category`다.
+- `/editor/config`의 `categories`는 번호 순서다. 화면은 첫 분류를 미리 고른다.
+- `error`에는 DB·파일·네트워크 오류의 원문이 오지 않는다. 대신 `the request could not be completed`, `the requested information was not found`,
+  `the same value already exists`, `a value is too long`, `a value in the request is not valid` 가운데 하나가 온다. 원문은 GOAPI 기록에 남는다.
+
 ## 비밀 댓글과 댓글 닫기
 
 - `POST /comment/{write,reply}`와 `PATCH /comment/modify`는 선택 항목 `isSecret`(boolean)을 받는다. 보내지 않으면 새 댓글은 공개, 비밀 댓글에

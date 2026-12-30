@@ -33,6 +33,7 @@ accept("/home/noti/setting", "PUT")
 accept("/admin/board/fields", "PUT", (body) => body.fields)
 accept("/auth/user/session", "DELETE")
 registerEndpoint("/api/board/scrap", { method: "GET", handler: () => ok({ folders: [{ uid: 4, name: "여행", count: 1 }], total: 1, hasNext: false, items: [{ postUid: 7, boardId: "talk", boardName: "이야기", title: "다시 볼 글", writer: "글쓴이", cover: "", folderUid: 4, created: 1, submitted: 1 }] }) })
+registerEndpoint("/api/editor/config", () => ok({ config: { ...BOARD_CONFIG, uid: 3, id: "talk", useCategory: true }, isAdmin: false, categories: [{ uid: 7, name: "이야기" }, { uid: 8, name: "소식" }], fields: [] }))
 registerEndpoint("/api/board/move/list", () => ok([{ uid: 9, name: "보관함" }]))
 registerEndpoint("/api/board/trash", () => ok({ items: [{ postUid: 8, title: "지운 글", writer: "글쓴이", remover: "운영자", reason: "광고", removed: 1, expires: 2 }], total: 1, hasNext: false }))
 registerEndpoint("/api/home/noti/setting", { method: "GET", handler: () => ok({ muted: [0, 1] }) })
@@ -161,6 +162,26 @@ describe("post tools", () => {
     expect(pollParamOf({ question: " 질문 ", choices: ["가", "", "나"], max: 9, ends: 0 })).toEqual({ question: "질문", choices: ["가", "나"], max: 2, ends: 0 })
     editor.resetForm()
     editor.fields = []
+  })
+
+  it("starts with the first category of the board and never keeps one from another board", async () => {
+    const editor = useEditorStore()
+    await editor.loadBoardConfig("talk")
+    expect(editor.categoryUid).toBe(7)
+    for (const [saved, shown] of [[8, 8], [1, 7], [0, 7]] as const) {
+      editor.draftPost = { boardId: "talk", title: "임시 글", content: "<p>본문</p>", categoryUid: saved }
+      editor.loadDraft()
+      expect(editor.categoryUid).toBe(shown)
+    }
+    editor.draftPost = null
+    editor.resetForm()
+    editor.categories = []
+  })
+
+  it("explains server failures in the language of the screen", () => {
+    const { t } = useI18n()
+    expect(apiErrorText("the request could not be completed", t)).toBe("서버에서 문제가 생겨 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+    expect(apiErrorText("this board has no category", t)).toContain("분류가 없어")
   })
 
   it("lets an administrator define fields", async () => {

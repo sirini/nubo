@@ -21,6 +21,7 @@ import type { Pair } from "~/types/common"
 import { USER_PERMISSION_MANAGE_PARAM, type UserPermissionManageParam } from "~/types/user"
 
 export const useAdminStore = defineStore("admin", () => {
+  const { t } = useI18n()
   const {
     createNewBoard,
     createNewGroup,
@@ -117,7 +118,7 @@ export const useAdminStore = defineStore("admin", () => {
         isSolved,
       })
       if (!response.success || !response.result) {
-        toast(`❌ 최근 신고 목록을 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 최근 신고 목록을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       latestReports.value = response.result.item
@@ -137,7 +138,7 @@ export const useAdminStore = defineStore("admin", () => {
         keyword: "",
       })
       if (!response.success || !response.result) {
-        toast(`❌ 최근 댓글 목록을 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 최근 댓글 목록을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       latestComments.value = response.result
@@ -156,7 +157,7 @@ export const useAdminStore = defineStore("admin", () => {
         keyword: "",
       })
       if (!response.success || !response.result) {
-        toast(`❌ 최근 게시글 목록을 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 최근 게시글 목록을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       latestPosts.value = response.result
@@ -170,7 +171,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await loadGroupList()
       if (!response.success) {
-        toast(`❌ 게시판 그룹 목록을 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 게시판 그룹 목록을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       groups.value = response.result
@@ -184,7 +185,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await loadGroupInfo(id)
       if (!response.success) {
-        toast(`❌ 게시판 그룹 설정 및 소속 게시판들을 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 게시판 그룹 설정 및 소속 게시판들을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       groupInfo.value = response.result
@@ -198,7 +199,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await loadAdminCandidates(scope, name.trim())
       if (response.success) return response.result
-      toast(`❌ 관리자 후보를 검색하지 못했습니다: ${response.error}`)
+      toast(`❌ 관리자 후보를 검색하지 못했습니다: ${apiErrorText(response.error, t)}`)
     } catch (e) {
       toast(`❌ 관리자 후보를 검색하지 못했습니다: ${e}`)
     }
@@ -209,7 +210,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await modifyGroupAdmin(groupUid, targetUserUid)
       if (!response.success) {
-        toast(`❌ 그룹 관리자를 변경하지 못했습니다: ${response.error}`)
+        toast(`❌ 그룹 관리자를 변경하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
       }
       toast(`✅ 그룹 관리자를 변경하였습니다`)
@@ -237,7 +238,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await updateGroupId(targetGroup.value.uid, newGroupId)
       if (!response.success) {
-        toast(`❌ 그룹명을 ${newGroupId}(으)로 변경하지 못했습니다: ${response.error}`)
+        toast(`❌ 그룹명을 ${newGroupId}(으)로 변경하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
       }
       toast(`✅ 그룹명을 ${newGroupId}(으)로 변경하였습니다`)
@@ -253,7 +254,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await createNewBoard(param)
       if (!response.success) {
-        toast(`❌ 새 게시판을 생성하지 못했습니다: ${response.error}`)
+        toast(`❌ 새 게시판을 생성하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return 0
       }
       toast(`✅ ${param.id} 게시판을 생성하였습니다`)
@@ -269,7 +270,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await modifyExistBoard(param)
       if (!response.success) {
-        toast(`❌ ${param.id} 게시판 설정을 수정하지 못했습니다: ${response.error}`)
+        toast(`❌ ${param.id} 게시판 설정을 수정하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
       }
       toast(`✅ ${param.id} 게시판 설정을 수정하였습니다`)
@@ -286,7 +287,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await loadBoardConfig(id)
       if (!response.success) {
-        toast(`❌ ${id} 게시판의 기존 설정값을 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ ${id} 게시판의 기존 설정값을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return result
       }
       result = response.result
@@ -318,7 +319,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await removeExistBoard(targetBoard.value.uid)
       if (!response.success) {
-        toast(`❌ 게시판을 삭제하지 못했습니다: ${response.error}`)
+        toast(`❌ 게시판을 삭제하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       toast(`✅ 게시판을 정상적으로 삭제하였습니다`)
@@ -342,7 +343,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await createNewGroup(newGroupId)
       if (!response.success) {
-        toast(`❌ 게시판 그룹을 생성하지 못했습니다: ${response.error}`)
+        toast(`❌ 게시판 그룹을 생성하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return null
       }
       toast(`✅ ${newGroupId} 그룹을 생성하였습니다`)
@@ -375,7 +376,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await removeExistGroup(targetGroup.value.uid)
       if (!response.success) {
-        toast(`❌ ${targetGroup.value.name} 그룹을 삭제하지 못했습니다: ${response.error}`)
+        toast(`❌ ${targetGroup.value.name} 그룹을 삭제하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       toast(`✅ ${targetGroup.value.name} 그룹을 삭제하였습니다`)
@@ -395,7 +396,7 @@ export const useAdminStore = defineStore("admin", () => {
         isBlocked: isBlocked.value,
       })
       if (!response.success) {
-        toast(`❌ 사용자 목록을 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 사용자 목록을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       userList.value = response.result
@@ -414,7 +415,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await removeUserAccount(targetUser.value.uid)
       if (!response.success) {
-        toast(`❌ 사용자를 삭제하지 못했습니다: ${response.error}`)
+        toast(`❌ 사용자를 삭제하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       toast(`✅ ${targetUser.value.name} 사용자 계정을 삭제하였습니다`)
@@ -440,7 +441,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await createUserAccount(param)
       if (!response.success) {
-        toast(`❌ 새 계정을 추가하지 못했습니다: ${response.error}`)
+        toast(`❌ 새 계정을 추가하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return 0
       }
       return response.result
@@ -458,7 +459,7 @@ export const useAdminStore = defineStore("admin", () => {
       }
       const response = await modifyUserInfo(param)
       if (!response.success) {
-        toast(`❌ 사용자 정보를 수정하지 못했습니다: ${response.error}`)
+        toast(`❌ 사용자 정보를 수정하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
       }
       toast(`✅ ${param.name} 사용자 정보를 수정하였습니다`)
@@ -481,7 +482,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await loadUserInfo(userUid)
       if (!response.success) {
-        toast(`❌ 사용자 정보를 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 사용자 정보를 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return result
       }
       return response.result
@@ -496,7 +497,7 @@ export const useAdminStore = defineStore("admin", () => {
     try {
       const response = await updateUserPermission(param)
       if (!response.success) {
-        toast(`❌ 사용자의 권한을 변경하지 못했습니다: ${response.error}`)
+        toast(`❌ 사용자의 권한을 변경하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       toast(`✅ 사용자의 권한을 변경하였습니다`)

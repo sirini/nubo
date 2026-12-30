@@ -26,7 +26,7 @@ export const useChatStore = defineStore("chat", () => {
       isLoading.value = true
       const response = await loadChatList(limit.value)
       if (!response.success || !response.result) {
-        toast(`❌ 채팅 목록을 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 채팅 목록을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       list.value = response.result
@@ -57,7 +57,7 @@ export const useChatStore = defineStore("chat", () => {
         const response = await loadChatHistory(target, limit.value)
         if (!response.success || !response.result) {
           if (!options.silent) {
-            toast(`❌ 상대방과의 대화 내용을 가져오지 못했습니다: ${response.error}`)
+            toast(`❌ 상대방과의 대화 내용을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
           }
           return
         }

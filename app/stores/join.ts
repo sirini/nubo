@@ -63,7 +63,7 @@ export const useJoinStore = defineStore("join", () => {
       isLoading.value = true
       const response = await checkUsedEmail(email.value)
       if (!response.success) {
-        toast(`❌ 이메일 중복 확인을 하지 못했습니다: ${response.error}`)
+        toast(`❌ 이메일 중복 확인을 하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       isValidEmail.value = !response.result
@@ -90,7 +90,7 @@ export const useJoinStore = defineStore("join", () => {
       isLoading.value = true
       const response = await checkUsedName(name.value)
       if (!response.success) {
-        toast(`❌ 이름 중복 확인을 하지 못했습니다: ${response.error}`)
+        toast(`❌ 이름 중복 확인을 하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       isValidName.value = !response.result
@@ -159,7 +159,7 @@ export const useJoinStore = defineStore("join", () => {
           toast(`❌ 초대 링크가 올바르지 않거나 만료·사용·취소되었습니다.`)
           return
         }
-        toast(`❌ 인증 메일 발송을 하지 못했습니다: ${response.error}`)
+        toast(`❌ 인증 메일 발송을 하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       if (response.result.completed) {
@@ -197,7 +197,7 @@ export const useJoinStore = defineStore("join", () => {
         consent: signupConsent(),
       })
       if (!response.success) {
-        toast(`❌ 인증 코드를 확인하지 못했습니다: ${response.error}`)
+        toast(`❌ 인증 코드를 확인하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       if (!response.result) {
@@ -232,7 +232,7 @@ export const useJoinStore = defineStore("join", () => {
           )
           return
         }
-        toast(`❌ 비밀번호 초기화 요청을 보내지 못했습니다: ${response.error}`)
+        toast(`❌ 비밀번호 초기화 요청을 보내지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       toast(`✅ 요청을 보냈습니다: 이메일에서 받은편지함 혹은 스팸함을 확인해주세요`)
@@ -266,7 +266,7 @@ export const useJoinStore = defineStore("join", () => {
         password: resetPassword.value,
       })
       if (!response.success) {
-        toast(`❌ 비밀번호를 변경하지 못했습니다: ${response.error}`)
+        toast(`❌ 비밀번호를 변경하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       if (!response.result) {

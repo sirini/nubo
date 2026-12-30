@@ -2,6 +2,7 @@ import { toast } from "vue-sonner"
 import { useReport } from "~/composables/useReport.client"
 
 export const useReportStore = defineStore("report", () => {
+  const { t } = useI18n()
   const { getReportStatus, sendReport, changeUserBlock } = useReport()
   const description = ref<string>("")
   const isBannedByMe = ref<boolean>(false)
@@ -18,7 +19,7 @@ export const useReportStore = defineStore("report", () => {
     try {
       const response = await getReportStatus(target)
       if (!response.success || !response.result) {
-        toast(`❌ 신고 여부 및 블랙 리스트 추가 등의 정보를 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 신고 여부 및 블랙 리스트 추가 등의 정보를 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       isReported.value = response.result.isReported
@@ -56,7 +57,7 @@ export const useReportStore = defineStore("report", () => {
         false,
       )
       if (!response.success) {
-        toast(`❌ 신고서를 제출하지 못했습니다: ${response.error}`)
+        toast(`❌ 신고서를 제출하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       toast(`✅ 이 사용자를 관리자에게 신고하였습니다`)
@@ -78,7 +79,7 @@ export const useReportStore = defineStore("report", () => {
     try {
       const response = await changeUserBlock(targetUserUid.value, shouldBlock)
       if (!response.success) {
-        toast(`❌ 차단 설정을 변경하지 못했습니다: ${response.error}`)
+        toast(`❌ 차단 설정을 변경하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       isBannedByMe.value = shouldBlock

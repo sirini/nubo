@@ -328,7 +328,7 @@ export const useBoardStore = defineStore("board", () => {
     try {
       const response = await loadMoveTargets(view.value.config.uid)
       if (!response.success) {
-        toast(`❌ 이동할 게시판 목록을 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 이동할 게시판 목록을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         isMovePostDialog.value = false
         return
       }
@@ -356,7 +356,7 @@ export const useBoardStore = defineStore("board", () => {
         postUid: view.value.post.uid,
       })
       if (!response.success) {
-        toast(`❌ 게시글을 이동하지 못했습니다: ${response.error}`)
+        toast(`❌ 게시글을 이동하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       isMovePostDialog.value = false

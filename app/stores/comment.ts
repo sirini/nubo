@@ -78,7 +78,7 @@ export const useCommentStore = defineStore("comment", () => {
       pendingLikes.add(param.commentUid)
       const response = await reaction(param)
       if (!response.success) {
-        toast(`❌ 댓글에 리액션을 남기지 못했습니다: ${response.error}`)
+        toast(`❌ 댓글에 리액션을 남기지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
 
@@ -125,7 +125,7 @@ export const useCommentStore = defineStore("comment", () => {
     try {
       const response = await remove(param)
       if (!response.success) {
-        toast(`❌ 댓글을 삭제하지 못했습니다: ${response.error}`)
+        toast(`❌ 댓글을 삭제하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
       }
       const target = comments.value.findIndex((c) => c.uid === param.removeTargetUid)

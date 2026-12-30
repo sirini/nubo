@@ -60,7 +60,7 @@ export const useEditorStore = defineStore("editor", () => {
   // 고치는 글에 이미 있던 투표. 표가 들어왔으면 질문과 보기를 바꿀 수 없다.
   const savedPoll = ref<"none" | "empty" | "voted">("none")
   const categories = ref<Pair[]>([])
-  const categoryUid = ref<number>(1)
+  const categoryUid = ref<number>(0)
   const config = ref<BoardConfig>(BOARD_CONFIG)
   const content = ref<string>("")
   const editor = shallowRef<Editor | null>(null)
@@ -163,19 +163,26 @@ export const useEditorStore = defineStore("editor", () => {
     hasDraftContent.value ? normalizedDraft.value?.updatedAt || 0 : 0,
   )
 
+  // 이 게시판에 있는 분류면 그대로 쓰고, 고르지 않았거나 지워진 분류면 첫 분류를 고른다.
+  const pickCategory = (uid: number) => {
+    const found = categories.value.some((category) => category.uid === uid)
+    categoryUid.value = found ? uid : (categories.value[0]?.uid ?? 0)
+  }
+
   // 게시판 설정값 가져오기
   const loadBoardConfig = async (id: string) => {
     isAdmin.value = false
     try {
       const response = await getBoardConfig(id)
       if (!response.success) {
-        toast(`❌ 게시판 설정값들을 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 게시판 설정값들을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       config.value = response.result.config
       isAdmin.value = response.result.isAdmin
       affiliateMinLevel.value = response.result.affiliateMinLevel ?? 0
       categories.value = response.result.categories
+      pickCategory(0)
       fields.value = response.result.fields ?? []
     } catch (e) {
       toast(`❌ 게시판 설정값들을 가져오지 못했습니다: ${e}`)
@@ -298,7 +305,7 @@ export const useEditorStore = defineStore("editor", () => {
       isUploading.value = true
       const response = await uploadEditorImages(config.value.uid, targets)
       if (!response.success) {
-        toast(`❌ 이미지 파일 업로드에 실패하였습니다: ${response.error}`)
+        toast(`❌ 이미지 파일 업로드에 실패하였습니다: ${apiErrorText(response.error, t)}`)
         return []
       }
       await loadInsertedImages({ reset: true })
@@ -332,7 +339,7 @@ export const useEditorStore = defineStore("editor", () => {
       const lastUid = insertedImages.value?.at(-1)?.uid || 0
       const response = await getInsertedImages(config.value.uid, lastUid, 6)
       if (!response.success) {
-        toast(`❌ 기존에 삽입했던 이미지들을 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 기존에 삽입했던 이미지들을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       insertedImageResult.value = response.result
@@ -356,7 +363,7 @@ export const useEditorStore = defineStore("editor", () => {
     try {
       const response = await removeInsertedImage(imageUid)
       if (!response.success) {
-        toast(`❌ 기존에 삽입했던 이미지를 삭제하지 못했습니다: ${response.error}`)
+        toast(`❌ 기존에 삽입했던 이미지를 삭제하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       await loadInsertedImages({ reset: true })
@@ -378,7 +385,7 @@ export const useEditorStore = defineStore("editor", () => {
       isSearchingTitles.value = true
       const response = await getSuggestionTitles(title.value, 5)
       if (!response.success) {
-        toast(`❌ 유사한 글제목들을 조회하지 못했습니다: ${response.error}`)
+        toast(`❌ 유사한 글제목들을 조회하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       titleSuggestions.value = response.result.slice(0, 5)
@@ -396,7 +403,7 @@ export const useEditorStore = defineStore("editor", () => {
       isSearchingTags.value = true
       const response = await getSuggestionTags(tag.value)
       if (!response.success) {
-        toast(`❌ 유사한 태그들을 조회하지 못했습니다: ${response.error}`)
+        toast(`❌ 유사한 태그들을 조회하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       tagSuggestions.value = response.result
@@ -526,7 +533,7 @@ export const useEditorStore = defineStore("editor", () => {
     try {
       const response = await editorRemoveAttachedFile(config.value.uid, postUid.value, fileUid)
       if (!response.success) {
-        toast(`❌ 첨부파일을 삭제하지 못했습니다: ${response.error}`)
+        toast(`❌ 첨부파일을 삭제하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
       files.value.splice(index, 1)
@@ -707,7 +714,7 @@ export const useEditorStore = defineStore("editor", () => {
     try {
       const response = await loadOriginalPost(config.value.uid, postUid.value)
       if (!response.success) {
-        toast(`❌ 게시글 내용을 가져오지 못했습니다: ${response.error}`)
+        toast(`❌ 게시글 내용을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
 
@@ -722,7 +729,7 @@ export const useEditorStore = defineStore("editor", () => {
       isNotice.value = post.status === STATUS.NOTICE
       isSecret.value = post.status === STATUS.SECRET
       commentsClosed.value = post.commentsClosed === true
-      categoryUid.value = post.category.uid
+      pickCategory(post.category.uid)
       content.value = post.content
       title.value = recoverChars(post.title)
       linkedItems.value = response.result.items ?? []
@@ -833,7 +840,7 @@ export const useEditorStore = defineStore("editor", () => {
     isSecret.value = draft.isSecret
     commentsClosed.value = draft.commentsClosed === true
     isNotice.value = draft.isNotice
-    categoryUid.value = draft.categoryUid
+    pickCategory(draft.categoryUid)
     if (draft.trade) Object.assign(trade.form, draft.trade)
     if (draft.deal) deal.value = { ...emptyDeal(), ...draft.deal }
     linkedItems.value = [...(draft.items ?? [])]

@@ -144,7 +144,7 @@ export const useAuthStore = defineStore("auth", () => {
         } else if (response.code === CODE.RATE_LIMITED) {
           toast(`⚠️ 비밀번호를 여러 번 잘못 입력했습니다. 10분 뒤에 다시 시도해 주세요`)
         } else {
-          toast(`❌ 내 프로필 정보를 업데이트하지 못했습니다: ${response.error}`)
+          toast(`❌ 내 프로필 정보를 업데이트하지 못했습니다: ${apiErrorText(response.error, t)}`)
         }
         return
       }

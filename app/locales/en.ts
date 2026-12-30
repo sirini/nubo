@@ -1410,6 +1410,13 @@ export const en = {
     appTitle: "Hang a photo straight from your phone",
   },
   apiError: {
+    serverFailed: "Something went wrong on the server. Please try again later.",
+    notFound: "This could not be found. It may have been removed.",
+    duplicated: "The same value already exists.",
+    tooLong: "One of the values is too long. Please shorten it and try again.",
+    invalidValue: "A value was not valid. Reload the page and try again.",
+    noCategory: "This board has no category, so the post cannot be saved. Please tell the administrator.",
+    lastCategory: "A board needs at least one category.",
     fieldRequired: "A required field is empty.",
     fieldValue: "A field value is not valid. Check links, numbers and dates.",
     boardFields: "Check the field names and options. Names must differ, and choice fields need options.",
