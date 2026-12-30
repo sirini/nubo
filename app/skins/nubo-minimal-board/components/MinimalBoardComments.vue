@@ -20,6 +20,7 @@
       {{ t("comment.empty") }}
     </p>
 
+    <CommentMore />
     <CommentForm class="mt-7 rounded-xl border border-border/70 bg-surface/60 p-4 sm:p-5" />
 
     <CommonVConfirmDialog
@@ -36,6 +37,7 @@
 
 <script setup lang="ts">
 import CommentForm from "~/components/comment/CommentForm.vue"
+import CommentMore from "~/components/comment/CommentMore.vue"
 import CommentNode from "~/components/comment/CommentNode.vue"
 import { useNuboViewContext } from "~/providers/contexts/view"
 import { buildCommentTree } from "~/types/comment"

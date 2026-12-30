@@ -15,7 +15,7 @@
             {{ tradePriceText(trade.current, t, locale) }}
             <span v-if="trade.current.priceType === TRADE_PRICE.NEGOTIABLE" class="text-sm font-normal text-muted-foreground">{{ t("trade.negotiable") }}</span>
           </p>
-          <p class="nubo-meta mt-2">{{ dateFull(view.post.submitted) }} · {{ t("board.views") }} {{ num(view.post.hit) }}</p>
+          <p class="nubo-meta mt-2">{{ dateFull(view.post.submitted) }}<PostEdited :submitted="view.post.submitted" :modified="view.post.modified" /> · {{ t("board.views") }} {{ num(view.post.hit) }}</p>
         </header>
 
         <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-y border-border/70 py-4 text-sm">
@@ -60,6 +60,7 @@
 
 <script setup lang="ts">
 import BoardViewShell from "~/components/board/view/BoardViewShell.vue"
+import PostEdited from "~/components/board/view/PostEdited.vue"
 import TradeBuyerActions from "~/components/trade/TradeBuyerActions.vue"
 import TradeContractPanel from "~/components/trade/TradeContractPanel.vue"
 import TradeRatingSummary from "~/components/trade/TradeRatingSummary.vue"

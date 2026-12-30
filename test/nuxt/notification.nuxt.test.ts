@@ -47,6 +47,9 @@ describe("web notification contract", () => {
     expect(getNotificationTarget(notification({ type: NOTI_LEAVE_COMMENT }))).toBe(
       "/board/photo/7522#comments",
     )
+    expect(getNotificationTarget(notification({ type: NOTI_LEAVE_COMMENT, commentUid: 31 }))).toBe(
+      "/board/photo/7522#comment-31",
+    )
   })
 
   it("opens a message sender's conversation so the recipient can reply", () => {

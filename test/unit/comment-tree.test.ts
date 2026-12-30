@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildCommentTree, COMMENT_RESULT } from "../../app/types/comment"
+import { buildCommentTree, COMMENT_RESULT, mergeComments } from "../../app/types/comment"
 import type { CommentResult } from "../../app/types/comment"
 
 const comment = (uid: number, replyUid: number, parentUid = 0, depth = 0, name = "작성자"): CommentResult => ({
@@ -9,6 +9,14 @@ const comment = (uid: number, replyUid: number, parentUid = 0, depth = 0, name =
   parentUid,
   depth,
   writer: { uid: uid + 100, name, profile: "" },
+})
+
+describe("mergeComments", () => {
+  it("keeps each comment once, with replies under their thread", () => {
+    const first = [comment(1, 1), comment(9, 1, 1, 1), comment(2, 2)]
+    const more = [comment(2, 2), comment(7, 2, 2, 1), comment(3, 3)]
+    expect(mergeComments(first, more).map((item) => item.uid)).toEqual([1, 9, 2, 7, 3])
+  })
 })
 
 describe("buildCommentTree", () => {

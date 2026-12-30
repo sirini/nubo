@@ -2,7 +2,7 @@
   <div class="comment-node relative">
     <!-- 다음 형제가 있으면 자손 전체 높이만큼 부모 쪽 레일을 잇는다. -->
     <span v-if="showConnector && !isLast" aria-hidden="true" class="connector-line"></span>
-    <div class="relative">
+    <div :id="`comment-${comment.uid}`" class="relative scroll-mt-24 rounded-md target:bg-accent/50">
       <!-- 부모 레일에서 이 댓글 아바타까지 연결한다. -->
       <span v-if="showConnector" aria-hidden="true" class="connector-elbow"></span>
       <!-- 들여쓴 자식이 있을 때만 내 아바타 아래에 새 레일을 연다. -->
@@ -32,7 +32,7 @@
                     {{ t("comment.replyTo", { name: replyTo }) }}
                   </span>
                 </div>
-                <div class="mt-1 text-xs text-muted-foreground">{{ dateFull(comment.submitted) }}</div>
+                <div class="mt-1 text-xs text-muted-foreground">{{ dateFull(comment.submitted) }}<PostEdited v-if="!removed" :submitted="comment.submitted" :modified="comment.modified" /></div>
               </div>
 
               <DropdownMenu>
@@ -48,7 +48,7 @@
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem
                     class="cursor-pointer flex items-center gap-3"
-                    :disabled="!checkPermissionComment(comment.writer.uid)"
+                    :disabled="removed || !checkPermissionComment(comment.writer.uid)"
                     @click="setModifyComment(comment.uid, comment.content)"
                   >
                     <EraserIcon class="w-4 h-4" />
@@ -56,7 +56,7 @@
                   >
                   <DropdownMenuItem
                     class="text-destructive focus:text-destructive cursor-pointer flex items-center gap-3"
-                    :disabled="comment.content === '(deleted)' || !checkPermissionComment(comment.writer.uid)"
+                    :disabled="removed || !checkPermissionComment(comment.writer.uid)"
                     @click="confirmRemoveComment(comment.uid)"
                   >
                     <ShredderIcon class="w-4 h-4" />
@@ -85,8 +85,9 @@
               {{ comment.hidden ? t("comment.secretHidden") : t("comment.secret") }}
             </p>
             <!-- eslint-disable vue/no-v-html -- 댓글 HTML은 useSanitize()로 정제합니다. -->
+            <p v-if="removed" class="pt-2 text-sm text-muted-foreground">{{ t("comment.removed") }}</p>
             <div
-              v-if="!comment.hidden"
+              v-else-if="!comment.hidden"
               class="nubo nubo-comment pt-2 text-sm leading-7 text-foreground"
               v-html="html"
             ></div>
@@ -176,8 +177,9 @@ import {
   ShredderIcon,
 } from "lucide-vue-next"
 import { toast } from "vue-sonner"
+import PostEdited from "~/components/board/view/PostEdited.vue"
 import ReportDialog from "~/components/moderation/ReportDialog.vue"
-import type { CommentNode as CommentNodeType } from "~/types/comment"
+import { REMOVED_COMMENT, type CommentNode as CommentNodeType } from "~/types/comment"
 import { useNuboViewContext } from "~/providers/contexts/view"
 import { STATUS } from "~/types/board"
 import { REPORT_TARGET } from "~/types/moderation"
@@ -197,6 +199,7 @@ const collapsed = ref(false)
 const reporting = ref(false)
 
 const comment = computed(() => props.node.comment)
+const removed = computed(() => comment.value.content === REMOVED_COMMENT)
 const replyTo = computed(() => props.node.replyTo)
 const isOwnComment = computed(() => auth.user.uid > 0 && auth.user.uid === comment.value.writer.uid)
 const helpfulDone = ref(false)

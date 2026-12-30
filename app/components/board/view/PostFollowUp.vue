@@ -1,4 +1,5 @@
 <template>
+  <PostShareButton />
   <ScrapButton />
   <DropdownMenu v-if="auth.isLoggedIn && view.post.uid > 0" @update:open="(open) => open && load()">
     <DropdownMenuTrigger as-child>
@@ -38,6 +39,7 @@ import { toast } from "vue-sonner"
 import type { MessageKey } from "~/locales"
 import { useNuboViewContext } from "~/providers/contexts/view"
 import type { PostFollowUp } from "~/types/followup"
+import PostShareButton from "./PostShareButton.vue"
 import ScrapButton from "./ScrapButton.vue"
 
 const DAY = 24 * 60 * 60 * 1000

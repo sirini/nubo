@@ -2,7 +2,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime"
 import { describe, expect, it } from "vitest"
 import { nextTick } from "vue"
 import CommentNode from "../../app/components/comment/CommentNode.vue"
-import { buildCommentTree, COMMENT_RESULT } from "../../app/types/comment"
+import { buildCommentTree, REMOVED_COMMENT, COMMENT_RESULT } from "../../app/types/comment"
 import type { CommentResult } from "../../app/types/comment"
 import { nuboViewKey } from "../../app/providers/contexts/view"
 import type { NuboViewContext } from "../../app/providers/contexts/view"
@@ -24,7 +24,12 @@ const noopAsyncBool = async () => true
 const context = {
   view: computed(() => ({}) as unknown as BoardViewResult),
   config: computed(() => ({}) as unknown as BoardConfig),
+  listUrl: computed(() => "/board/free/page/1"),
   comments: computed(() => [] as CommentResult[]),
+  hasMoreComments: computed(() => false),
+  isLoadingComments: computed(() => false),
+  loadMoreComments: noopAsyncBool,
+  findComment: noopAsyncBool,
   isAdmin: computed(() => false),
   isConfirmRemoveCommentDialog: computed({ get: () => false, set: noop }),
   isConfirmRemovePostDialog: computed({ get: () => false, set: noop }),
@@ -105,6 +110,17 @@ describe("comment node", () => {
     expect(nodes[6]!.find(".avatar-spine").exists()).toBe(false)
     expect(nodes[7]!.find(".connector-elbow").exists()).toBe(false)
     wrapper.unmount()
+  })
+
+  it("says in the reader's language that a comment was removed", async () => {
+    const removed = { ...comment(5, 5), content: REMOVED_COMMENT, submitted: 1, modified: 10_000_000 }
+    const wrapper = await mountSuspended(CommentNode, {
+      props: { node: buildCommentTree([removed])[0]!, depth: 0 },
+      global: { provide: { [nuboViewKey as symbol]: context } },
+    })
+    expect(wrapper.text()).toContain("삭제된 댓글입니다.")
+    expect(wrapper.text()).not.toContain(REMOVED_COMMENT)
+    expect(wrapper.find("#comment-5").exists()).toBe(true)
   })
 
   it("renders nested children recursively with the replyTo badge", async () => {

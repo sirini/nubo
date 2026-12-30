@@ -6,12 +6,13 @@
           <NuxtLink to="/trade">{{ t("trade.myTrades") }}</NuxtLink>
         </Button>
       </BoardListHeader>
+      <BoardListChoices class="mb-3" />
       <TradeFilterBar />
       <BoardListNotices />
 
       <ul v-if="posts.length" class="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:grid-cols-4">
         <li v-for="post in posts" :key="post.uid">
-          <TradeCard :post="post" :trade="trade.items[post.uid]" :to="`/board/${config.id}/${post.uid}?page=${page}`" />
+          <TradeCard :post="post" :trade="trade.items[post.uid]" :to="postUrl(post.uid)" />
         </li>
       </ul>
       <div v-else class="rounded-xl border border-dashed border-border/80 py-16 text-center text-sm text-muted-foreground">
@@ -21,12 +22,13 @@
         </Button>
       </div>
 
-      <BoardListFooter />
+      <BoardListFooter class="mt-8" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import BoardListChoices from "~/components/board/list/BoardListChoices.vue"
 import BoardListFooter from "~/components/board/list/BoardListFooter.vue"
 import BoardListHeader from "~/components/board/list/BoardListHeader.vue"
 import BoardListNotices from "~/components/board/list/BoardListNotices.vue"
@@ -36,6 +38,6 @@ import TradeFilterBar from "./components/TradeFilterBar.vue"
 
 const { t } = useI18n()
 const trade = useTradeStore()
-const { config, isLoggedIn, page, posts } = useNuboListContext()
-const hasFilter = computed(() => Object.keys(trade.filterQuery).length > 0)
+const { choice, config, isLoggedIn, posts, postUrl } = useNuboListContext()
+const hasFilter = computed(() => choice.value.category > 0 || Object.keys(trade.filterQuery).length > 0)
 </script>

@@ -32,6 +32,8 @@
         </div>
       </header>
 
+      <BoardListChoices class="mb-4" />
+
       <div class="overflow-hidden rounded-xl border border-border/80 bg-card">
         <Table class="table-fixed md:table-auto">
           <TableHeader class="hidden border-b border-border/70 bg-surface/80 md:table-header-group">
@@ -85,6 +87,7 @@
                       >
                         {{ notice.comment }}
                       </span>
+                      <PostMarks :post="notice" class="ml-2" />
                     </NuxtLink>
                     <ReactionSummary
                       :state="{ reactions: notice.reactions, myReaction: notice.myReaction }"
@@ -162,6 +165,7 @@
                       >
                         {{ post.comment }}
                       </span>
+                      <PostMarks :post="post" class="ml-2" />
                     </NuxtLink>
                     <ReactionSummary
                       :state="{ reactions: post.reactions, myReaction: post.myReaction }"
@@ -214,92 +218,22 @@
         </Table>
       </div>
 
-      <footer
-        class="mt-8 flex flex-col items-center justify-between gap-5 pt-2 sm:flex-row"
-      >
-        <div class="flex items-center gap-2">
-          <Button variant="outline" size="sm" class="h-8 gap-1" :disabled="page <= 1" as-child>
-            <NuxtLink :to="setPagingUrl(Math.max(1, page - 1))">
-              <ChevronLeftIcon class="size-4" /> {{ t("board.prevPage") }}
-            </NuxtLink>
-          </Button>
-          <span class="nubo-meta min-w-16 text-center">{{ page }} / {{ pageCount }}</span>
-          <Button
-            variant="outline"
-            size="sm"
-            class="h-8 gap-1"
-            :disabled="page >= pageCount"
-            as-child
-          >
-            <NuxtLink :to="setPagingUrl(Math.min(pageCount, page + 1))">
-              {{ t("board.nextPage") }} <ChevronRightIcon class="size-4" />
-            </NuxtLink>
-          </Button>
-        </div>
-
-        <form class="flex w-full max-w-md items-center gap-2" @submit.prevent="searchPost">
-          <CommonVSelect
-            v-model="option"
-            :options="searchOptions"
-            :placeholder="t('board.searchCriteria')"
-            class="w-28 shrink-0"
-          />
-          <Input
-            v-model="keyword"
-            type="search"
-            :aria-label="t('board.searchAriaBoard')"
-            :placeholder="t('board.searchPlaceholder')"
-            class="h-9"
-          />
-          <Button type="submit" variant="outline" size="icon" class="size-9 shrink-0" :aria-label="t('common.search')">
-            <SearchIcon class="size-4" />
-          </Button>
-        </form>
-      </footer>
+      <BoardListFooter class="mt-8 pt-2" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  LockIcon,
-  LogInIcon,
-  PenLineIcon,
-  PinIcon,
-  SearchIcon,
-  SettingsIcon,
-} from "lucide-vue-next"
+import { LockIcon, LogInIcon, PenLineIcon, PinIcon, SettingsIcon } from "lucide-vue-next"
+import BoardListChoices from "~/components/board/list/BoardListChoices.vue"
+import BoardListFooter from "~/components/board/list/BoardListFooter.vue"
+import PostMarks from "~/components/board/list/PostMarks.vue"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table"
 import { useNuboListContext } from "~/providers/contexts/list"
-import { SEARCH, STATUS } from "~/types/board"
+import { STATUS } from "~/types/board"
 
-const route = useRoute()
 const { t } = useI18n()
-const {
-  config,
-  isAdmin,
-  isLoggedIn,
-  keyword,
-  notices,
-  option,
-  page,
-  posts,
-  searchPost,
-  setPagingUrl,
-  totalPostCount,
-} = useNuboListContext()
-const pageCount = computed(() =>
-  Math.max(1, Math.ceil(totalPostCount.value / Math.max(1, config.value.rowCount))),
-)
+const { config, isAdmin, isLoggedIn, notices, page, postUrl, posts } = useNuboListContext()
 
-const postUrl = (uid: number) => `/board/${config.value.id}/${uid}?page=${route.params.page || 1}`
 
-const searchOptions = computed(() => [
-  { label: t("search.optionTitle"), value: SEARCH.TITLE },
-  { label: t("search.optionContent"), value: SEARCH.CONTENT },
-  { label: t("search.optionWriter"), value: SEARCH.WRITER },
-  { label: t("search.optionTag"), value: SEARCH.TAG },
-])
 </script>

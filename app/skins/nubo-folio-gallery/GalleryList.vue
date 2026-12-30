@@ -29,6 +29,8 @@
         </div>
       </header>
 
+      <BoardListChoices class="mb-6" />
+
       <GalleryPhotoRows
         v-if="posts.length"
         v-slot="{ item: post, index, onLoad }"
@@ -38,7 +40,7 @@
         :class="contact ? 'contact-sheet' : ''"
       >
         <NuxtLink
-          :to="`/board/${config.id}/${post.uid}?page=${route.params.page || 1}`"
+          :to="postUrl(post.uid)"
           class="group block focus-visible:outline-none"
           :title="contact ? recoverChars(post.title) : undefined"
         >
@@ -62,6 +64,7 @@
               <span class="flex min-w-0 items-center gap-1.5">
                 <LockIcon v-if="post.cover && post.status === STATUS.SECRET" class="size-3.5 shrink-0" :aria-label="t('board.secret')" />
                 <span class="truncate font-medium group-hover:underline group-hover:underline-offset-4">{{ recoverChars(post.title) }}</span>
+                <PostMarks only-new :post="post" />
               </span>
               <span class="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
                 <span class="truncate">{{ recoverChars(post.writer.name) }}</span>
@@ -79,35 +82,20 @@
         <p class="mt-3 text-muted-foreground">{{ t("gallery.noPhotos") }}</p>
       </div>
 
-      <footer class="mt-14 flex flex-col items-center justify-between gap-6 border-t border-border pt-8 sm:flex-row">
-        <div class="flex items-center gap-2">
-          <Button variant="outline" size="sm" class="h-8 gap-1 bg-transparent" :disabled="page <= 1" as-child>
-            <NuxtLink :to="setPagingUrl(Math.max(1, page - 1))"><ChevronLeftIcon class="size-4" /> {{ t("board.prevPage") }}</NuxtLink>
-          </Button>
-          <span class="folio-engrave min-w-16 text-center text-sm">{{ page }} / {{ pageCount }}</span>
-          <Button variant="outline" size="sm" class="h-8 gap-1 bg-transparent" :disabled="page >= pageCount" as-child>
-            <NuxtLink :to="setPagingUrl(Math.min(pageCount, page + 1))">{{ t("board.nextPage") }} <ChevronRightIcon class="size-4" /></NuxtLink>
-          </Button>
-        </div>
-
-        <form class="flex w-full max-w-md items-center gap-2" @submit.prevent="searchPost">
-          <CommonVSelect v-model="option" :options="searchOptions" :placeholder="t('board.searchCriteria')" class="w-28 shrink-0" />
-          <Input v-model="keyword" type="search" :aria-label="t('board.searchAriaGallery')" :placeholder="t('board.searchGalleryPlaceholder')" class="h-9" />
-          <Button type="submit" variant="outline" size="icon" class="size-9 shrink-0 bg-transparent" :aria-label="t('common.search')">
-            <SearchIcon class="size-4" />
-          </Button>
-        </form>
-      </footer>
+      <BoardListFooter photos class="mt-14 border-t border-border pt-8" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ChevronLeftIcon, ChevronRightIcon, Grid3x3Icon, ImageIcon, LockIcon, RectangleHorizontalIcon, SearchIcon, SettingsIcon } from "lucide-vue-next"
+import { Grid3x3Icon, ImageIcon, LockIcon, RectangleHorizontalIcon, SettingsIcon } from "lucide-vue-next"
+import BoardListChoices from "~/components/board/list/BoardListChoices.vue"
+import BoardListFooter from "~/components/board/list/BoardListFooter.vue"
+import PostMarks from "~/components/board/list/PostMarks.vue"
 import GalleryPhotoRows from "~/components/gallery/PhotoRows.vue"
 import type { MessageKey } from "~/locales"
 import { useNuboListContext } from "~/providers/contexts/list"
-import { SEARCH, STATUS } from "~/types/board"
+import { STATUS } from "~/types/board"
 import FolioLikes from "./components/FolioLikes.vue"
 
 defineOptions({ name: "NuboFolioGalleryList" })
@@ -118,9 +106,8 @@ const MODES: { value: Density; label: MessageKey; icon: Component }[] = [
   { value: "contact", label: "folioSkin.densityContact", icon: Grid3x3Icon },
 ]
 
-const route = useRoute()
 const { t } = useI18n()
-const { config, isAdmin, isLoggedIn, keyword, option, page, posts, searchPost, setPagingUrl, totalPostCount } = useNuboListContext()
+const { config, isAdmin, isLoggedIn, postUrl, posts } = useNuboListContext()
 // 사진이 화면에서 차지하는 폭. 미리 받는 사진과 그리는 사진이 같아야 하므로 함께 쓴다.
 const PHOTO_SIZES = "(min-width: 640px) 30rem, 100vw"
 usePriorityImage(() => posts.value.slice(0, 2).map((post) => coverImage(post.cover, PHOTO_SIZES)))
@@ -137,13 +124,6 @@ const writeUrl = computed(() => {
   const target = `/board/${config.value.id}/write`
   return isLoggedIn.value ? target : `/auth/login?redirect=${target}`
 })
-const pageCount = computed(() => Math.max(1, Math.ceil(totalPostCount.value / Math.max(1, config.value.rowCount))))
-const searchOptions = computed(() => [
-  { label: t("search.optionTitle"), value: SEARCH.TITLE },
-  { label: t("search.optionWriter"), value: SEARCH.WRITER },
-  { label: t("search.optionTag"), value: SEARCH.TAG },
-  { label: t("search.optionImage"), value: SEARCH.IMAGEDESC },
-])
 </script>
 
 <style scoped>

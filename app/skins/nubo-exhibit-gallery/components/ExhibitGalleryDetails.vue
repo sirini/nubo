@@ -37,7 +37,7 @@
           </div>
           <div class="flex flex-wrap gap-x-3">
             <dt class="sr-only">{{ t("board.colDate") }}</dt>
-            <dd>{{ dateFull(view.post.submitted) }}</dd>
+            <dd>{{ dateFull(view.post.submitted) }}<PostEdited :submitted="view.post.submitted" :modified="view.post.modified" /></dd>
             <dd>{{ t("board.views") }} {{ num(view.post.hit) }}</dd>
             <dd v-if="config.useCategory && view.post.category.name">
               {{ recoverChars(view.post.category.name) }}
@@ -97,7 +97,7 @@
 
       <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-5">
         <Button variant="outline" size="sm" class="h-8 gap-1.5 text-xs" as-child>
-          <NuxtLink :to="`/board/${config.id}/page/${listPage}`">
+          <NuxtLink :to="listUrl">
             <ListIcon class="size-3.5" /> {{ t("board.listShort") }}
           </NuxtLink>
         </Button>
@@ -121,6 +121,7 @@
 import { ListIcon, Maximize2Icon } from "lucide-vue-next"
 import BoardImageDescription from "~/components/board/view/BoardImageDescription.vue"
 import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton.vue"
+import PostEdited from "~/components/board/view/PostEdited.vue"
 import PostFields from "~/components/board/view/PostFields.vue"
 import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"
@@ -131,13 +132,8 @@ import ExhibitGalleryComments from "./ExhibitGalleryComments.vue"
 
 const { t } = useI18n()
 
-const listPage = computed(() => {
-  const page = useRoute().query.page
-  return typeof page === "string" && /^[1-9][0-9]*$/.test(page) ? page : "1"
-})
-
 const emit = defineEmits<{ openOriginal: [] }>()
-const { config, imgIdx, isAdmin, isLoggedIn, isWriter, setPostReaction, view } = useNuboViewContext()
+const { config, imgIdx, isAdmin, isLoggedIn, isWriter, listUrl, setPostReaction, view } = useNuboViewContext()
 const { sanitize } = useSanitize()
 const currentImage = computed(() => view.value.images[imgIdx.value])
 const camera = computed(() => formatCamera(currentImage.value?.exif))

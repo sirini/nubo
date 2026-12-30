@@ -5,6 +5,8 @@ import {
   BOARD_LIST_RESULT,
   BOARD_VIEW_RESULT,
   SEARCH,
+  STATUS,
+  type BoardListItem,
   type BoardListResult,
   type BoardItem,
   type BoardViewResult,
@@ -16,6 +18,9 @@ import type { TradeListResult, TradeViewResult } from "~/types/trade"
 import { HomeSearchOptions } from "~/types/home"
 import type { Reaction } from "~/types/reaction"
 import { normalizeReactionState } from "~/types/reaction"
+
+// 서버가 제목 대신 넣는 말
+const SECRET_POST_TITLE = "A Secret Post"
 
 export const useBoardStore = defineStore("board", () => {
   const { t } = useI18n()
@@ -32,6 +37,7 @@ export const useBoardStore = defineStore("board", () => {
     originalImage,
     removePost,
   } = useBoard()
+  const router = useRouter()
   const trade = useTradeStore()
   const keepSearching = useContinuedSearch()
   const error = ref<unknown>(null)
@@ -57,6 +63,10 @@ export const useBoardStore = defineStore("board", () => {
     return labels
   })
   const keyword = ref<string>("")
+  // 목록에서 고른 분류와 순서
+  const choice = ref<BoardChoice>({ category: 0, sort: "" })
+  // 목록을 받은 때. 새 글 표시가 서버와 브라우저에서 같도록 함께 넘긴다.
+  const loadedAt = ref(0)
   const readingProgressController = ref<AbortController | null>(null)
   const removeTargetUid = ref<number>(0)
   let isPostLikePending = false
@@ -68,6 +78,7 @@ export const useBoardStore = defineStore("board", () => {
       postUid,
       latestLimit: latestLimit.value,
       needUpdateHit: false,
+      nearby: 9,
     })
 
     if (!response || !response.success || !response.result) {
@@ -84,7 +95,8 @@ export const useBoardStore = defineStore("board", () => {
       trade.setView(result)
     }
     const result = response.result as BoardViewResult
-    Object.assign(result.post, normalizeReactionState(result.post))
+    Object.assign(result.post, normalizeReactionState(result.post), hideSecret(result.post))
+    result.nearby?.forEach(tidyPost)
     view.value = result
     return true
   }
@@ -94,11 +106,24 @@ export const useBoardStore = defineStore("board", () => {
     return response.success
   }
 
+  // 읽을 수 없는 비밀글은 서버가 정해진 영어 문구로 보낸다. 보는 사람의 언어로 바꾼다.
+  const hideSecret = (post: BoardListItem) =>
+    post.status === STATUS.SECRET && post.title === SECRET_POST_TITLE ? { title: t("board.secretTitle"), content: "" } : {}
+  const tidyPost = (post: BoardListItem) => {
+    post.title = recoverChars(post.title)
+    post.writer.name = recoverChars(post.writer.name)
+    Object.assign(post, normalizeReactionState(post), hideSecret(post))
+  }
+
+  // 주소와 요청에 함께 붙는 거래 조건, 분류, 순서
+  const listQuery = computed<Record<string, string>>(() => ({ ...boardChoiceToQuery(choice.value), ...trade.filterQuery }))
+
   // 게시글 목록 가져오기
   const getInitList = async (id: string, query: LocationQuery = {}) => {
     trade.setFilter(query)
+    choice.value = boardChoiceFromQuery(query)
     const response = await loadInitBoardList({
-      ...trade.filterQuery,
+      ...listQuery.value,
       id,
       option: option.value,
       keyword: keyword.value,
@@ -127,23 +152,16 @@ export const useBoardStore = defineStore("board", () => {
     } else {
       normalized = loaded as BoardListResult
     }
-    normalized.notices.map((notice) => {
-      notice.title = recoverChars(notice.title)
-      notice.writer.name = recoverChars(notice.writer.name)
-      Object.assign(notice, normalizeReactionState(notice))
-    })
-    normalized.posts.map((post) => {
-      post.title = recoverChars(post.title)
-      post.writer.name = recoverChars(post.writer.name)
-      Object.assign(post, normalizeReactionState(post))
-    })
+    normalized.notices.forEach(tidyPost)
+    normalized.posts.forEach(tidyPost)
     list.value = normalized
+    loadedAt.value = Date.now()
   }
 
   // 다 찾지 못한 검색을 이어서 하기
   const continueSearch = async (id: string, signal: AbortSignal) => {
     if (!list.value.isSearching) return
-    const param = { ...trade.filterQuery, id, option: option.value, keyword: keyword.value, page: page.value }
+    const param = { ...listQuery.value, id, option: option.value, keyword: keyword.value, page: page.value }
     await keepSearching(
       () => list.value.posts.length,
       async () => {
@@ -220,7 +238,9 @@ export const useBoardStore = defineStore("board", () => {
 
   // 게시글 검색하기
   const searchPost = () => {
-    const query = trade.filterQuery
+    // 검색 결과는 늘 최신순이므로 순서는 버리고 분류만 이어 간다.
+    const query = { ...listQuery.value, ...trade.filterQuery }
+    if (choice.value.sort) delete query.sort
     if (keyword.value.length < 2) {
       toast(`⚠️ 검색어는 2글자 이상 입력해주세요`)
       navigateTo({ path: `/board/${list.value.config.id}/page/1`, query })
@@ -236,14 +256,17 @@ export const useBoardStore = defineStore("board", () => {
 
   // 페이징 URL 생성하기
   const setPagingUrl = (targetPage: number) => {
-    const filter = new URLSearchParams(trade.filterQuery).toString()
-    const suffix = filter ? `?${filter}` : ""
-    if (keyword.value.length > 1) {
-      return `/board/${list.value.config.id}/search/${
-        optionLabels.value[option.value]
-      }/${encodeURIComponent(keyword.value)}/${targetPage}${suffix}`
-    }
-    return `/board/${list.value.config.id}/page/${targetPage}${suffix}`
+    const words = keyword.value.length > 1 ? `search/${optionLabels.value[option.value]}/${encodeURIComponent(keyword.value)}` : "page"
+    return withQuery(`/board/${list.value.config.id}/${words}/${targetPage}`, listQuery.value)
+  }
+
+  // 분류나 순서를 바꾼 첫 쪽의 주소
+  const choiceUrl = (next: Partial<BoardChoice>) => {
+    // 검색 칸에 적다 만 말이 아니라 지금 보고 있는 검색을 이어 간다.
+    const { option: by, keyword: words } = router.currentRoute.value.params
+    const query = { ...trade.filterQuery, ...boardChoiceToQuery({ ...choice.value, ...next }) }
+    const path = words ? `search/${String(by)}/${encodeURIComponent(String(words))}` : "page"
+    return withQuery(`/board/${list.value.config.id}/${path}/1`, query)
   }
 
   // 본문 속에 헤딩 타이틀로 목차 구성하기
@@ -387,6 +410,8 @@ export const useBoardStore = defineStore("board", () => {
     options,
     optionLabels,
     keyword,
+    choice,
+    loadedAt,
     removeTargetUid,
 
     getInitView,
@@ -398,6 +423,7 @@ export const useBoardStore = defineStore("board", () => {
     setPostReaction,
     searchPost,
     setPagingUrl,
+    choiceUrl,
     makeTableOfContents,
     updateReadingProgress,
     clearReadingProgress,

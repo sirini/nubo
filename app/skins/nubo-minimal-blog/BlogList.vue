@@ -32,6 +32,8 @@
       </div>
     </header>
 
+    <BoardListChoices class="mt-5" />
+
     <section v-if="notices.length" class="mt-6 space-y-2" :aria-label="t('board.noticePosts')">
       <NuxtLink
         v-for="notice in notices"
@@ -85,6 +87,7 @@
             class="mt-4 text-2xl font-semibold leading-snug tracking-[-0.035em] text-foreground transition-colors group-hover:text-muted-foreground sm:text-3xl"
           >
             {{ recoverChars(featuredPost.title) }}
+            <PostMarks only-new :post="featuredPost" class="align-middle" />
           </h2>
         </NuxtLink>
         <p class="mt-3.5 line-clamp-3 text-sm leading-7 text-muted-foreground sm:text-[15px]">
@@ -145,6 +148,7 @@
               class="mt-2.5 text-lg font-semibold leading-snug tracking-[-0.025em] text-foreground transition-colors group-hover:text-muted-foreground sm:text-xl"
             >
               {{ recoverChars(post.title) }}
+              <PostMarks only-new :post="post" class="align-middle" />
             </h2>
           </NuxtLink>
           <p class="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
@@ -196,94 +200,22 @@
       <p class="mt-3 text-sm text-muted-foreground">{{ t("board.noBlogPosts") }}</p>
     </div>
 
-    <footer
-      class="mt-12 flex flex-col items-center justify-between gap-6 border-t border-border/70 pt-8 sm:flex-row"
-    >
-      <div class="flex items-center gap-2">
-        <Button variant="outline" size="sm" class="h-8 gap-1" :disabled="page <= 1" as-child>
-          <NuxtLink :to="setPagingUrl(Math.max(1, page - 1))">
-            <ChevronLeftIcon class="size-4" /> {{ t("board.prevPage") }}
-          </NuxtLink>
-        </Button>
-        <span class="nubo-meta min-w-16 text-center">{{ page }} / {{ pageCount }}</span>
-        <Button
-          variant="outline"
-          size="sm"
-          class="h-8 gap-1"
-          :disabled="page >= pageCount"
-          as-child
-        >
-          <NuxtLink :to="setPagingUrl(Math.min(pageCount, page + 1))">
-            {{ t("board.nextPage") }} <ChevronRightIcon class="size-4" />
-          </NuxtLink>
-        </Button>
-      </div>
-
-      <form class="flex w-full max-w-md items-center gap-2" @submit.prevent="searchPost">
-        <CommonVSelect
-          v-model="option"
-          :options="searchOptions"
-          :placeholder="t('board.searchCriteria')"
-          class="w-28 shrink-0"
-        />
-        <Input
-          v-model="keyword"
-          type="search"
-          :aria-label="t('board.searchAriaBlog')"
-          :placeholder="t('board.searchPlaceholder')"
-          class="h-9"
-        />
-        <Button type="submit" variant="outline" size="icon" class="size-9 shrink-0" :aria-label="t('common.search')">
-          <SearchIcon class="size-4" />
-        </Button>
-      </form>
-    </footer>
+    <BoardListFooter class="mt-12 border-t border-border/70 pt-8" />
   </section>
 </template>
 
 <script setup lang="ts">
-import {
-  BookOpenIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  LogInIcon,
-  MegaphoneIcon,
-  MessageCircleIcon,
-  PenLineIcon,
-  SearchIcon,
-  SettingsIcon,
-} from "lucide-vue-next"
+import { BookOpenIcon, LogInIcon, MegaphoneIcon, MessageCircleIcon, PenLineIcon, SettingsIcon } from "lucide-vue-next"
+import BoardListChoices from "~/components/board/list/BoardListChoices.vue"
+import BoardListFooter from "~/components/board/list/BoardListFooter.vue"
+import PostMarks from "~/components/board/list/PostMarks.vue"
 import { useNuboListContext } from "~/providers/contexts/list"
-import { SEARCH } from "~/types/board"
 
-const route = useRoute()
 const { t } = useI18n()
-const {
-  config,
-  isAdmin,
-  isLoggedIn,
-  keyword,
-  notices,
-  option,
-  page,
-  posts,
-  searchPost,
-  setPagingUrl,
-  totalPostCount,
-} = useNuboListContext()
-const pageCount = computed(() =>
-  Math.max(1, Math.ceil(totalPostCount.value / Math.max(1, config.value.rowCount))),
-)
+const { config, isAdmin, isLoggedIn, notices, page, postUrl, posts } = useNuboListContext()
 
 const featuredPost = computed(() => (page.value === 1 ? posts.value[0] : undefined))
 const remainingPosts = computed(() => (page.value === 1 ? posts.value.slice(1) : posts.value))
-const postUrl = (uid: number) => `/board/${config.value.id}/${uid}?page=${route.params.page || 1}`
 const excerpt = (html: string) => recoverChars(stripTags(html)).trim()
 
-const searchOptions = computed(() => [
-  { label: t("search.optionTitle"), value: SEARCH.TITLE },
-  { label: t("search.optionContent"), value: SEARCH.CONTENT },
-  { label: t("search.optionWriter"), value: SEARCH.WRITER },
-  { label: t("search.optionTag"), value: SEARCH.TAG },
-])
 </script>

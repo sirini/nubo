@@ -1,17 +1,8 @@
 <template>
-  <footer class="mt-8 flex flex-col items-center justify-between gap-5 sm:flex-row">
-    <nav class="flex items-center gap-2" :aria-label="t('board.pagination')">
-      <Button v-if="page > 1" variant="outline" size="sm" class="h-8 gap-1" as-child>
-        <NuxtLink :to="setPagingUrl(page - 1)"><ChevronLeftIcon class="size-4" /> {{ t("board.prevPage") }}</NuxtLink>
-      </Button>
-      <span class="nubo-meta min-w-16 text-center">{{ page }} / {{ pageCount }}</span>
-      <Button v-if="page < pageCount" variant="outline" size="sm" class="h-8 gap-1" as-child>
-        <NuxtLink :to="setPagingUrl(page + 1)">{{ t("board.nextPage") }} <ChevronRightIcon class="size-4" /></NuxtLink>
-      </Button>
-    </nav>
-
+  <footer class="flex flex-col items-center justify-between gap-5 sm:flex-row">
+    <BoardPager />
     <form class="flex w-full max-w-md items-center gap-2" @submit.prevent="searchPost">
-      <CommonVSelect v-model="option" :options="searchOptions" :placeholder="t('board.searchCriteria')" class="w-28 shrink-0" />
+      <CommonVSelect v-model="option" :options="searchOptions" :placeholder="t('board.searchCriteria')" class="w-32 shrink-0" />
       <Input
         v-model="keyword"
         type="search"
@@ -27,19 +18,22 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronLeftIcon, ChevronRightIcon, SearchIcon } from "lucide-vue-next"
+import { SearchIcon } from "lucide-vue-next"
 import { useNuboListContext } from "~/providers/contexts/list"
 import { SEARCH } from "~/types/board"
+import BoardPager from "./BoardPager.vue"
 
+// 쪽 이동과 검색. photos는 사진 게시판이면 사진 설명 검색을 더한다.
+const props = defineProps<{ photos?: boolean }>()
 const { t } = useI18n()
-const { config, keyword, option, page, searchPost, setPagingUrl, totalPostCount } = useNuboListContext()
-const pageCount = computed(() =>
-  Math.max(1, Math.ceil(totalPostCount.value / Math.max(1, config.value.rowCount))),
-)
+const { keyword, option, searchPost } = useNuboListContext()
 const searchOptions = computed(() => [
   { label: t("search.optionTitle"), value: SEARCH.TITLE },
+  { label: t("search.optionAll"), value: SEARCH.TITLE_CONTENT },
   { label: t("search.optionContent"), value: SEARCH.CONTENT },
+  { label: t("search.optionComment"), value: SEARCH.COMMENT },
   { label: t("search.optionWriter"), value: SEARCH.WRITER },
   { label: t("search.optionTag"), value: SEARCH.TAG },
+  ...(props.photos ? [{ label: t("search.optionImage"), value: SEARCH.IMAGEDESC }] : []),
 ])
 </script>

@@ -37,6 +37,7 @@
       </header>
 
       <div class="bg-card p-2 sm:p-3">
+        <BoardListChoices class="mb-2 px-1 sm:px-2" />
         <ul v-if="notices.length || posts.length">
           <li v-for="{ post, notice } in rows" :key="`${notice ? 'notice' : 'post'}-${post.uid}`">
             <NuxtLink
@@ -64,6 +65,7 @@
                   <span class="truncate text-base font-semibold tracking-[-0.01em]">
                     {{ recoverChars(post.title) }}
                   </span>
+                  <PostMarks :post="post" />
                   <ReactionSummary
                     :state="{ reactions: post.reactions, myReaction: post.myReaction }"
                     class="hidden shrink-0 text-xs sm:inline-flex"
@@ -94,99 +96,30 @@
       </div>
       </div>
 
-      <footer
-        class="mt-8 flex flex-col items-center justify-between gap-5 pt-2 sm:flex-row"
-      >
-        <div class="flex items-center gap-2">
-          <Button variant="outline" size="sm" class="h-8 gap-1" :disabled="page <= 1" as-child>
-            <NuxtLink :to="setPagingUrl(Math.max(1, page - 1))">
-              <ChevronLeftIcon class="size-4" /> {{ t("board.prevPage") }}
-            </NuxtLink>
-          </Button>
-          <span class="nubo-meta min-w-16 text-center">{{ page }} / {{ pageCount }}</span>
-          <Button
-            variant="outline"
-            size="sm"
-            class="h-8 gap-1"
-            :disabled="page >= pageCount"
-            as-child
-          >
-            <NuxtLink :to="setPagingUrl(Math.min(pageCount, page + 1))">
-              {{ t("board.nextPage") }} <ChevronRightIcon class="size-4" />
-            </NuxtLink>
-          </Button>
-        </div>
-
-        <form class="flex w-full max-w-md items-center gap-2" @submit.prevent="searchPost">
-          <CommonVSelect
-            v-model="option"
-            :options="searchOptions"
-            :placeholder="t('board.searchCriteria')"
-            class="w-28 shrink-0"
-          />
-          <Input
-            v-model="keyword"
-            type="search"
-            :aria-label="t('board.searchAriaBoard')"
-            :placeholder="t('board.searchPlaceholder')"
-            class="h-9"
-          />
-          <Button type="submit" variant="outline" size="icon" class="size-9 shrink-0" :aria-label="t('common.search')">
-            <SearchIcon class="size-4" />
-          </Button>
-        </form>
-      </footer>
+      <BoardListFooter class="mt-8 pt-2" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  LockIcon,
-  MessageCircleIcon,
-  PenLineIcon,
-  SearchIcon,
-  SettingsIcon,
-} from "lucide-vue-next"
+import { LockIcon, MessageCircleIcon, PenLineIcon, SettingsIcon } from "lucide-vue-next"
+import BoardListChoices from "~/components/board/list/BoardListChoices.vue"
+import BoardListFooter from "~/components/board/list/BoardListFooter.vue"
+import PostMarks from "~/components/board/list/PostMarks.vue"
 import { useNuboListContext } from "~/providers/contexts/list"
-import { SEARCH, STATUS } from "~/types/board"
+import { STATUS } from "~/types/board"
 
-const route = useRoute()
 const { t } = useI18n()
-const {
-  config,
-  isAdmin,
-  isLoggedIn,
-  keyword,
-  notices,
-  option,
-  page,
-  posts,
-  searchPost,
-  setPagingUrl,
-  totalPostCount,
-} = useNuboListContext()
+const { config, isAdmin, isLoggedIn, notices, postUrl, posts } = useNuboListContext()
 const writeUrl = computed(() => {
   const target = `/board/${config.value.id}/write`
   return isLoggedIn.value ? target : `/auth/login?redirect=${target}`
 })
-const pageCount = computed(() =>
-  Math.max(1, Math.ceil(totalPostCount.value / Math.max(1, config.value.rowCount))),
-)
 
 const rows = computed(() => [
   ...notices.value.map((post) => ({ post, notice: true })),
   ...posts.value.map((post) => ({ post, notice: false })),
 ])
 
-const postUrl = (uid: number) => `/board/${config.value.id}/${uid}?page=${route.params.page || 1}`
 
-const searchOptions = computed(() => [
-  { label: t("search.optionTitle"), value: SEARCH.TITLE },
-  { label: t("search.optionContent"), value: SEARCH.CONTENT },
-  { label: t("search.optionWriter"), value: SEARCH.WRITER },
-  { label: t("search.optionTag"), value: SEARCH.TAG },
-])
 </script>

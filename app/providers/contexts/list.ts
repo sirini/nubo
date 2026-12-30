@@ -9,11 +9,18 @@ export interface NuboListContext {
   isAdmin: ComputedRef<boolean>
   isLoggedIn: ComputedRef<boolean>
   page: ComputedRef<number>
+  pageCount: ComputedRef<number>
   totalPostCount: ComputedRef<number>
+  // 목록에서 고른 분류와 순서
+  choice: ComputedRef<BoardChoice>
   option: WritableComputedRef<Search>
   keyword: WritableComputedRef<string>
   searchPost: () => void
   setPagingUrl: (targetUrl: number) => string
+  // 분류나 순서를 바꾼 첫 쪽의 주소
+  choiceUrl: (next: Partial<BoardChoice>) => string
+  // 글 주소. 목록으로 돌아올 때 쓸 쪽 번호와 고른 조건을 붙인다.
+  postUrl: (postUid: number) => string
 }
 
 export const nuboListKey: InjectionKey<NuboListContext> = Symbol("nuboListContext")

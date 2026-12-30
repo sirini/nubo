@@ -68,6 +68,8 @@
         </div>
       </header>
 
+      <BoardListChoices class="mb-6" />
+
       <div
         v-if="posts.length"
         :class="
@@ -83,7 +85,7 @@
           :class="layoutMode === 'masonry' ? 'mb-7 break-inside-avoid' : ''"
         >
           <NuxtLink
-            :to="`/board/${config.id}/${post.uid}?page=${useRoute().params.page || 1}`"
+            :to="postUrl(post.uid)"
             class="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background rounded-lg"
           >
             <div
@@ -120,6 +122,7 @@
                   class="truncate text-sm font-medium tracking-[-0.015em] text-foreground transition-colors group-hover:text-muted-foreground"
                 >
                   {{ recoverChars(post.title) }}
+                  <PostMarks only-new :post="post" />
                 </h2>
                 <p class="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                   <span class="truncate">{{ recoverChars(post.writer.name) }}</span>
@@ -143,84 +146,25 @@
         <p class="mt-3 text-sm text-muted-foreground">{{ t("gallery.noPhotos") }}</p>
       </div>
 
-      <footer
-        class="mt-14 flex flex-col items-center justify-between gap-6 border-t border-border/70 pt-8 sm:flex-row"
-      >
-        <div class="flex items-center gap-2">
-          <Button variant="outline" size="sm" class="h-8 gap-1" :disabled="page <= 1" as-child>
-            <NuxtLink :to="setPagingUrl(Math.max(1, page - 1))">
-              <ChevronLeftIcon class="size-4" /> {{ t("board.prevPage") }}
-            </NuxtLink>
-          </Button>
-          <span class="nubo-meta min-w-16 text-center">{{ page }} / {{ pageCount }}</span>
-          <Button
-            variant="outline"
-            size="sm"
-            class="h-8 gap-1"
-            :disabled="page >= pageCount"
-            as-child
-          >
-            <NuxtLink :to="setPagingUrl(Math.min(pageCount, page + 1))">
-              {{ t("board.nextPage") }} <ChevronRightIcon class="size-4" />
-            </NuxtLink>
-          </Button>
-        </div>
-
-        <form class="flex w-full max-w-md items-center gap-2" @submit.prevent="searchPost">
-          <CommonVSelect
-            v-model="option"
-            :options="searchOptions"
-            :placeholder="t('board.searchCriteria')"
-            class="w-28 shrink-0"
-          />
-          <Input
-            v-model="keyword"
-            type="search"
-            :aria-label="t('board.searchAriaGallery')"
-            :placeholder="t('board.searchGalleryPlaceholder')"
-            class="h-9"
-          />
-          <Button type="submit" variant="outline" size="icon" class="size-9 shrink-0" :aria-label="t('common.search')">
-            <SearchIcon class="size-4" />
-          </Button>
-        </form>
-      </footer>
+      <BoardListFooter photos class="mt-14 border-t border-border/70 pt-8" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  Columns3Icon,
-  ImageIcon,
-  ImageUpIcon,
-  LayoutGridIcon,
-  LockIcon,
-  LogInIcon,
-  SearchIcon,
-  SettingsIcon,
-} from "lucide-vue-next"
+import { Columns3Icon, ImageIcon, ImageUpIcon, LayoutGridIcon, LockIcon, LogInIcon, SettingsIcon } from "lucide-vue-next"
+import BoardListChoices from "~/components/board/list/BoardListChoices.vue"
+import BoardListFooter from "~/components/board/list/BoardListFooter.vue"
+import PostMarks from "~/components/board/list/PostMarks.vue"
 import { useNuboListContext } from "~/providers/contexts/list"
-import { SEARCH, STATUS } from "~/types/board"
+import { STATUS } from "~/types/board"
 
 const { t } = useI18n()
-const { config, isAdmin, isLoggedIn, keyword, option, page, posts, searchPost, setPagingUrl, totalPostCount } =
-  useNuboListContext()
+const { config, isAdmin, isLoggedIn, page, postUrl, posts } = useNuboListContext()
 // 사진이 화면에서 차지하는 폭. 미리 받는 사진과 그리는 사진이 같아야 하므로 함께 쓴다.
 const PHOTO_SIZES = "(min-width: 1280px) 18rem, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
 usePriorityImage(() => posts.value.slice(0, 2).map((post) => coverImage(post.cover, PHOTO_SIZES)))
-const pageCount = computed(() =>
-  Math.max(1, Math.ceil(totalPostCount.value / Math.max(1, config.value.rowCount))),
-)
 
 const layoutMode = ref<"grid" | "masonry">("grid")
 
-const searchOptions = computed(() => [
-  { label: t("search.optionTitle"), value: SEARCH.TITLE },
-  { label: t("search.optionWriter"), value: SEARCH.WRITER },
-  { label: t("search.optionTag"), value: SEARCH.TAG },
-  { label: t("search.optionImage"), value: SEARCH.IMAGEDESC },
-])
 </script>

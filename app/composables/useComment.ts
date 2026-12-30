@@ -20,6 +20,14 @@ export const useComment = () => {
     return await loadOnce<Resp<CommentListResult>>("/comment/list", param)
   }
 
+  // 화면이 뜬 뒤에 남은 댓글을 이어서 불러온다.
+  const loadMoreCommentList = async (param: CommentListParam) => {
+    return await $fetch<Resp<CommentListResult>>("/comment/list", {
+      baseURL: config.public.apiBase,
+      query: param,
+    })
+  }
+
   // 댓글에 좋아요 남기기
   const like = async (param: CommentLikeParam) => {
     return await $fetch<Resp<null>>("/comment/like", {
@@ -76,6 +84,7 @@ export const useComment = () => {
 
   return {
     loadInitCommentList,
+    loadMoreCommentList,
     like,
     reaction,
     modify,

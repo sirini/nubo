@@ -26,7 +26,7 @@
       <dl class="folio-engrave flex flex-wrap gap-x-4 gap-y-1 border-y border-border py-2.5 text-sm text-muted-foreground">
         <div class="flex gap-1.5">
           <dt class="sr-only">{{ t("board.colDate") }}</dt>
-          <dd>{{ dateFull(view.post.submitted) }}</dd>
+          <dd>{{ dateFull(view.post.submitted) }}<PostEdited :submitted="view.post.submitted" :modified="view.post.modified" /></dd>
         </div>
         <div class="flex gap-1.5">
           <dt>{{ t("board.views") }}</dt>
@@ -86,7 +86,7 @@
 
       <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5">
         <Button variant="outline" size="sm" class="h-8 gap-1.5 bg-transparent text-xs" as-child>
-          <NuxtLink :to="`/board/${config.id}/page/${listPage}`"><ListIcon class="size-3.5" /> {{ t("board.listShort") }}</NuxtLink>
+          <NuxtLink :to="listUrl"><ListIcon class="size-3.5" /> {{ t("board.listShort") }}</NuxtLink>
         </Button>
         <div class="flex flex-wrap items-center justify-end gap-1.5">
           <Button v-if="isWriter || isAdmin" variant="outline" size="sm" class="h-8 bg-transparent text-xs" as-child>
@@ -111,6 +111,7 @@ import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton
 import PostFollowUp from "~/components/board/view/PostFollowUp.vue"
 import GalleryExposureScales from "~/components/gallery/ExposureScales.vue"
 import GalleryPhotoHistogram from "~/components/gallery/PhotoHistogram.vue"
+import PostEdited from "~/components/board/view/PostEdited.vue"
 import PostFields from "~/components/board/view/PostFields.vue"
 import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"
@@ -120,13 +121,8 @@ import FolioGalleryComments from "./FolioGalleryComments.vue"
 
 const { t } = useI18n()
 
-const listPage = computed(() => {
-  const page = useRoute().query.page
-  return typeof page === "string" && /^[1-9][0-9]*$/.test(page) ? page : "1"
-})
-
 const emit = defineEmits<{ openOriginal: [] }>()
-const { config, imgIdx, isAdmin, isLoggedIn, isWriter, setPostReaction, view } = useNuboViewContext()
+const { config, imgIdx, isAdmin, isLoggedIn, isWriter, listUrl, setPostReaction, view } = useNuboViewContext()
 const { sanitize } = useSanitize()
 const currentImage = computed(() => view.value.images[imgIdx.value])
 const camera = computed(() => formatCamera(currentImage.value?.exif))

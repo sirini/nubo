@@ -1,7 +1,7 @@
 <template>
   <article class="min-h-[calc(100dvh-3.5rem)] bg-background">
     <section
-      class="grid bg-background lg:h-[calc(100dvh-3.5rem)] lg:overflow-hidden"
+      class="grid grid-cols-1 bg-background lg:h-[calc(100dvh-3.5rem)] lg:overflow-hidden"
       :class="infoOpen ? 'lg:grid-cols-[minmax(0,1fr)_26rem]' : 'lg:grid-cols-1'"
     >
       <div class="relative flex flex-col overflow-hidden lg:min-h-0">
@@ -107,6 +107,8 @@
         <FolioGalleryDetails @open-original="openOriginal" />
       </aside>
     </section>
+
+    <NearbyPosts photos class="border-t border-border/70 px-4 py-10 sm:px-8" />
 
     <ClientOnly>
       <Teleport to="body">
@@ -240,6 +242,7 @@ import {
   ScanIcon,
   XIcon,
 } from "lucide-vue-next"
+import NearbyPosts from "~/components/board/view/NearbyPosts.vue"
 import { useNuboViewContext } from "~/providers/contexts/view"
 import FolioGalleryDetails from "./components/FolioGalleryDetails.vue"
 

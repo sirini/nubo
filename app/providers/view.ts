@@ -17,7 +17,12 @@ export const useViewProvider = (): NuboViewContext => {
   return {
     view: computed(() => board.view),
     config: computed(() => board.view.config),
+    listUrl: computed(() => boardListPath(board.view.config.id, route.query)),
     comments: computed(() => comment.comments),
+    hasMoreComments: computed(() => comment.hasMore),
+    isLoadingComments: computed(() => comment.isLoadingMore),
+    loadMoreComments: () => comment.loadMore(),
+    findComment: (commentUid: number) => comment.find(commentUid),
     isConfirmRemoveCommentDialog: computed({
       get: () => comment.isConfirmDialog,
       set: (val) => (comment.isConfirmDialog = val),

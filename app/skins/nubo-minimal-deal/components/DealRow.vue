@@ -23,6 +23,7 @@
       </span>
       <span class="line-clamp-2 break-keep text-sm font-medium leading-6 group-hover:underline sm:text-base" :class="post.deal?.ended ? 'text-muted-foreground' : 'text-foreground'">
         <LockIcon v-if="post.status === STATUS.SECRET" class="mr-1 inline size-3.5" />{{ recoverChars(post.title) }}
+        <PostMarks only-new :post="post" class="align-middle" />
       </span>
       <DealPrice v-if="post.deal" :deal="post.deal" />
       <span class="nubo-meta block">
@@ -36,6 +37,7 @@
 
 <script setup lang="ts">
 import { LockIcon, TagIcon } from "lucide-vue-next"
+import PostMarks from "~/components/board/list/PostMarks.vue"
 import DealPrice from "~/components/deal/DealPrice.vue"
 import { useNuboListContext } from "~/providers/contexts/list"
 import { STATUS, type BoardListItem } from "~/types/board"

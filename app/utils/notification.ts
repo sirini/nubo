@@ -162,7 +162,8 @@ export const getNotificationTarget = (notification: NotificationItem): string | 
       NOTI_LIKE_POST, NOTI_TRADE_PRICE, NOTI_TRADE_STATUS,
       NOTI_DEAL_REPORT, NOTI_DEAL_CLOSED, NOTI_DEAL_POPULAR, NOTI_KEYWORD, NOTI_REMINDER, NOTI_SPOTLIGHT,
     ]
-    return showsPost.includes(notification.type) ? postPath : `${postPath}#comments`
+    if (showsPost.includes(notification.type)) return postPath
+    return `${postPath}#${notification.commentUid ? `comment-${notification.commentUid}` : "comments"}`
   }
 
   return null

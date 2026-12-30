@@ -21,7 +21,7 @@
       </CardHeader>
       <CardContent class="space-y-1">
         <NuxtLink v-for="(comment, index) in userLatestComments" :key="`${comment.board.id}-${comment.postUid}-${index}`" :to="`/board/${comment.board.id}/${comment.postUid}`" class="flex items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-muted">
-          <span class="min-w-0 flex-1 truncate">{{ commentSummary(comment.content, { sticker: t("comment.summarySticker"), photo: t("comment.summaryPhoto") }) }}</span>
+          <span class="min-w-0 flex-1 truncate">{{ commentSummary(comment.content, { sticker: t("comment.summarySticker"), photo: t("comment.summaryPhoto"), removed: t("comment.removed") }) }}</span>
           <span class="shrink-0 text-xs text-muted-foreground">{{ date(comment.submitted) }}</span>
         </NuxtLink>
         <p v-if="!userLatestComments.length" class="py-10 text-center text-sm text-muted-foreground">{{ t("profile.noRecentComments") }}</p>

@@ -68,10 +68,12 @@ export type HomeLatestPostsParams = {
 // 홈화면, 게시판에서 검색 옵션 정의
 export const HomeSearchOptions = {
   title: SEARCH.TITLE,
+  all: SEARCH.TITLE_CONTENT,
   content: SEARCH.CONTENT,
   writer: SEARCH.WRITER,
   tag: SEARCH.TAG,
   imagedesc: SEARCH.IMAGEDESC,
+  comment: SEARCH.COMMENT,
 }
 
 // 알림 타입 고유값들
@@ -103,6 +105,8 @@ export type NotificationItem = {
   id: string
   boardType: Board
   postUid: number
+  // 댓글에 관한 알림이면 그 댓글 번호. 이전 GOAPI에는 없다.
+  commentUid?: number
   checked: boolean
   timestamp: number
 }

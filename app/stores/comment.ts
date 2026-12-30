@@ -14,9 +14,12 @@ import type { UserMyResult } from "~/types/user"
 import { normalizeReactionState } from "~/types/reaction"
 import { withSticker } from "~/utils/sticker"
 
+// 한 번에 더 불러오는 댓글 수. 서버가 한 번에 주는 가장 많은 수와 같다.
+const MORE_COMMENTS = 100
+
 export const useCommentStore = defineStore("comment", () => {
   const { t } = useI18n()
-  const { loadInitCommentList, write, reply, remove, modify, reaction } = useComment()
+  const { loadInitCommentList, loadMoreCommentList, write, reply, remove, modify, reaction } = useComment()
   const { notifyAchievementCheck } = useAchievementInbox()
   const comments = ref<CommentResult[]>([])
   const isLoading = ref<boolean>(false)
@@ -24,6 +27,10 @@ export const useCommentStore = defineStore("comment", () => {
   const page = ref<number>(1)
   const totalCommentCount = ref<number>(0)
   const limit = ref<number>(20)
+  // 첫 화면에 넣지 않은 댓글이 남아 있는지
+  const hasMore = ref(false)
+  const isLoadingMore = ref(false)
+  let morePage = 1
   const view = ref<BoardViewResult | null>(null)
   const target = ref({ reply: 0, remove: 0, modify: 0 })
   // 비밀 댓글로 남길지
@@ -58,6 +65,8 @@ export const useCommentStore = defineStore("comment", () => {
       }
       comments.value = response.result.comments.map((comment) => ({ ...comment, ...normalizeReactionState(comment) }))
       totalCommentCount.value = response.result.totalCommentCount
+      hasMore.value = comments.value.length >= limit.value && comments.value.length < totalCommentCount.value
+      morePage = 1
 
       comments.value.map((comment) => {
         comment.writer.name = recoverChars(comment.writer.name)
@@ -67,6 +76,53 @@ export const useCommentStore = defineStore("comment", () => {
     } finally {
       isLoading.value = false
     }
+  }
+
+  // 남은 댓글을 이어서 불러온다. 처음 받은 댓글과 겹치는 것은 한 번만 남긴다.
+  const loadMore = async () => {
+    const current = view.value
+    if (!current || isLoadingMore.value) return false
+    isLoadingMore.value = true
+    try {
+      const response = await loadMoreCommentList({
+        boardUid: current.config.uid,
+        postUid: current.post.uid,
+        userUid: 0 /* not used */,
+        page: morePage,
+        limit: MORE_COMMENTS,
+      })
+      if (view.value !== current) return false
+      if (!response?.success || !response.result) {
+        toast.error(t("comment.moreFailed"))
+        return false
+      }
+      const loaded = response.result.comments.map((comment) => ({
+        ...comment,
+        ...normalizeReactionState(comment),
+        writer: { ...comment.writer, name: recoverChars(comment.writer.name) },
+      }))
+      comments.value = mergeComments(comments.value, loaded)
+      totalCommentCount.value = response.result.totalCommentCount
+      hasMore.value = loaded.length >= MORE_COMMENTS
+      morePage++
+      return true
+    } catch {
+      toast.error(t("comment.moreFailed"))
+      return false
+    } finally {
+      isLoadingMore.value = false
+    }
+  }
+
+  // 댓글 하나가 나올 때까지 불러온다. 화면을 연 뒤에 달린 댓글도 찾는다.
+  const find = async (commentUid: number) => {
+    const has = () => comments.value.some((comment) => comment.uid === commentUid)
+    if (has()) return true
+    if (!hasMore.value) morePage = Math.max(1, Math.ceil(comments.value.length / MORE_COMMENTS))
+    do {
+      if (!(await loadMore())) break
+    } while (!has() && hasMore.value)
+    return has()
   }
 
   // 댓글에 다중 리액션 남기기
@@ -138,7 +194,7 @@ export const useCommentStore = defineStore("comment", () => {
         if (child) {
           const parent = comments.value.at(target)
           if (parent) {
-            parent.content = "(deleted)"
+            parent.content = REMOVED_COMMENT
           }
         } else {
           comments.value.splice(target, 1)
@@ -235,7 +291,11 @@ export const useCommentStore = defineStore("comment", () => {
     target,
     totalCommentCount,
 
+    hasMore,
+    isLoadingMore,
     getInitComments,
+    loadMore,
+    find,
     setCommentReaction,
     modifyComment,
     removeComment,

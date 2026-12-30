@@ -17,10 +17,17 @@ export const useListProvider = (): NuboListContext => {
     isAdmin: computed(() => board.list.isAdmin),
     isLoggedIn: computed(() => auth.isLoggedIn),
     page: computed(() => board.page),
+    pageCount: computed(() =>
+      boardPageCount(board.list.totalPostCount, board.list.config.rowCount, board.list.notices.length),
+    ),
     totalPostCount: computed(() => board.list.totalPostCount),
+    choice: computed(() => board.choice),
     option: computed({ get: () => board.option, set: (val: Search) => (board.option = val) }),
     keyword: computed({ get: () => board.keyword, set: (val: string) => (board.keyword = val) }),
     searchPost: () => board.searchPost(),
     setPagingUrl: (targetPage: number) => board.setPagingUrl(targetPage),
+    choiceUrl: (next) => board.choiceUrl(next),
+    postUrl: (postUid) =>
+      withQuery(`/board/${board.list.config.id}/${postUid}`, { page: String(board.page), ...boardChoiceToQuery(board.choice) }),
   }
 }

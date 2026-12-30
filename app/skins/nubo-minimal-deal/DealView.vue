@@ -6,7 +6,7 @@
         <NuxtLink :to="`/user/${view.post.writer.uid}`" class="font-medium text-foreground hover:underline">{{ recoverChars(view.post.writer.name) }}</NuxtLink>
         <UserMemo editable :user="view.post.writer" />
         <UserInlineBadges v-if="view.post.writer.badges?.length" :badges="view.post.writer.badges" />
-        <span>· {{ dateFull(view.post.submitted) }} · {{ t("board.views") }} {{ num(view.post.hit) }}</span>
+        <span>· {{ dateFull(view.post.submitted) }}<PostEdited :submitted="view.post.submitted" :modified="view.post.modified" /> · {{ t("board.views") }} {{ num(view.post.hit) }}</span>
       </p>
     </header>
     <div v-if="view.post.deal" class="grid gap-6" :class="cover ? 'lg:grid-cols-2 lg:gap-8' : ''">
@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
 import BoardViewShell from "~/components/board/view/BoardViewShell.vue"
+import PostEdited from "~/components/board/view/PostEdited.vue"
 import DealIntro from "~/components/deal/DealIntro.vue"
 import DealPanel from "~/components/deal/DealPanel.vue"
 import { useNuboViewContext } from "~/providers/contexts/view"

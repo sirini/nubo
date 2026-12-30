@@ -1,7 +1,7 @@
 <template>
   <article class="min-h-[calc(100dvh-57px)] bg-background">
     <section
-      class="grid min-h-[62vh] bg-media lg:h-[calc(100dvh-57px)] lg:grid-cols-[minmax(0,1fr)_24rem] lg:overflow-hidden"
+      class="grid grid-cols-1 min-h-[62vh] bg-media lg:h-[calc(100dvh-57px)] lg:grid-cols-[minmax(0,1fr)_24rem] lg:overflow-hidden"
     >
       <div class="relative flex min-h-[58vh] flex-col overflow-hidden lg:min-h-0">
         <div class="relative flex flex-1 items-center justify-center p-4 sm:p-8">
@@ -90,6 +90,8 @@
         <MinimalGalleryDetails @open-original="openOriginal" />
       </aside>
     </section>
+
+    <NearbyPosts photos class="border-t border-border/70 px-4 py-10 sm:px-8" />
 
     <ClientOnly>
       <Teleport to="body">
@@ -223,6 +225,7 @@ import {
   ScanIcon,
   XIcon,
 } from "lucide-vue-next"
+import NearbyPosts from "~/components/board/view/NearbyPosts.vue"
 import { useNuboViewContext } from "~/providers/contexts/view"
 import MinimalGalleryDetails from "./components/MinimalGalleryDetails.vue"
 

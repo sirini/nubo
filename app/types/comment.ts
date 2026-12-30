@@ -109,6 +109,16 @@ export type CommentNode = {
   replyTo: string | null
 }
 
+// 답글이 남아 있어 자리만 지킨 댓글에 서버가 저장하는 본문
+export const REMOVED_COMMENT = "(deleted)"
+
+// 이미 있는 댓글에 새로 받은 댓글을 합친다. 순서는 서버와 같이 스레드 루트, 번호순이다.
+export const mergeComments = (current: CommentResult[], loaded: CommentResult[]): CommentResult[] => {
+  const all = new Map([...current, ...loaded].map((comment) => [comment.uid, comment]))
+  const root = (comment: CommentResult) => comment.replyUid || comment.uid
+  return [...all.values()].sort((a, b) => root(a) - root(b) || a.uid - b.uid)
+}
+
 // 평면 댓글 목록을 parentUid 기반 트리로 만든다.
 // parentUid가 없는 구 GOAPI 응답은 기존 계약(replyUid가 스레드 루트)으로 폴백해 2단계를 유지한다.
 // 부모가 목록에 없는 고아(이전 페이지 등)는 최상위로 승격시킨다.

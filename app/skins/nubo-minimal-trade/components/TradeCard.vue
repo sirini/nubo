@@ -13,6 +13,7 @@
     </div>
     <h2 class="mt-3 line-clamp-2 break-keep text-sm leading-5 text-foreground group-hover:underline">
       <LockIcon v-if="post.status === STATUS.SECRET" class="mr-1 inline size-3.5 text-muted-foreground" />{{ recoverChars(post.title) }}
+      <PostMarks only-new :post="post" class="align-middle" />
     </h2>
     <p class="mt-1 text-base font-semibold tabular-nums" :class="isClosed ? 'text-muted-foreground' : 'text-foreground'">
       {{ tradePriceText(trade, t, locale) }}
@@ -24,6 +25,7 @@
 
 <script setup lang="ts">
 import { LockIcon } from "lucide-vue-next"
+import PostMarks from "~/components/board/list/PostMarks.vue"
 import { STATUS, type BoardListItem } from "~/types/board"
 import { TRADE_PRICE, TRADE_STATUS, type TradeInfo } from "~/types/trade"
 import { tradeConditionKeys, tradePriceText, tradeShippingKeys, tradeStatusKeys } from "~/utils/trade"

@@ -188,7 +188,7 @@
           >
             <div class="min-w-0">
               <p class="truncate text-sm text-foreground">
-                {{ commentSummary(comment.content, { sticker: t("comment.summarySticker"), photo: t("comment.summaryPhoto") }) }}
+                {{ commentSummary(comment.content, { sticker: t("comment.summarySticker"), photo: t("comment.summaryPhoto"), removed: t("comment.removed") }) }}
               </p>
               <p class="nubo-meta mt-0.5 truncate">
                 {{ recoverChars(comment.writer.name) }} · {{ date(comment.date) }}

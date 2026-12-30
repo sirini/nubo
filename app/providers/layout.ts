@@ -30,6 +30,7 @@ export const useLayoutProvider = (): NuboLayoutContext => {
     ),
     searchOptions: computed(() => [
       { label: t("search.optionTitle"), value: SEARCH.TITLE },
+      { label: t("search.optionAll"), value: SEARCH.TITLE_CONTENT },
       { label: t("search.optionContent"), value: SEARCH.CONTENT },
       { label: t("search.optionWriter"), value: SEARCH.WRITER },
       { label: t("search.optionTag"), value: SEARCH.TAG },

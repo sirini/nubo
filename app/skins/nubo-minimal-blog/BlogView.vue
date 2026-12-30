@@ -13,7 +13,7 @@
     <header class="mx-auto max-w-3xl px-4 pb-8 pt-10 sm:px-6 sm:pt-14">
       <div class="flex flex-wrap items-center gap-2.5">
         <NuxtLink
-          :to="`/board/${config.id}/page/${listPage}`"
+          :to="listUrl"
           class="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeftIcon class="size-3.5" /> {{ recoverChars(config.name) }}
@@ -57,7 +57,7 @@
             </NuxtLink>
             <UserMemo editable :user="view.post.writer" />
             <p class="nubo-meta mt-0.5">
-              {{ date(view.post.submitted) }} · {{ t("board.readingTime", { min: getReadingTime(view.post.content) }) }} ·
+              {{ date(view.post.submitted) }}<PostEdited :submitted="view.post.submitted" :modified="view.post.modified" /> · {{ t("board.readingTime", { min: getReadingTime(view.post.content) }) }} ·
               {{ t("board.views") }} {{ num(view.post.hit) }}
             </p>
           </div>
@@ -183,7 +183,7 @@
       class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 border-t border-border/70 px-4 py-8 sm:px-6"
     >
       <Button variant="outline" size="sm" class="h-8 gap-1.5 text-xs" as-child>
-        <NuxtLink :to="`/board/${config.id}/page/${listPage}`">
+        <NuxtLink :to="listUrl">
           <ListIcon class="size-3.5" /> {{ t("board.listView") }}
         </NuxtLink>
       </Button>
@@ -199,12 +199,16 @@
         </Button>
       </div>
     </footer>
+
+    <NearbyPosts class="mx-auto mt-10 max-w-3xl px-4 pb-10 sm:px-6" />
   </article>
 </template>
 
 <script setup lang="ts">
 import { ArrowLeftIcon, ListIcon, MessageCircleIcon, PaperclipIcon } from "lucide-vue-next"
 import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton.vue"
+import NearbyPosts from "~/components/board/view/NearbyPosts.vue"
+import PostEdited from "~/components/board/view/PostEdited.vue"
 import PostFields from "~/components/board/view/PostFields.vue"
 import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"
@@ -216,12 +220,8 @@ import MinimalBlogContent from "./components/MinimalBlogContent.vue"
 import MinimalBlogToc from "./components/MinimalBlogToc.vue"
 
 const { t } = useI18n()
-const { config, downloadFile, isAdmin, isLoggedIn, isWriter, setPostReaction, view } =
+const { config, downloadFile, isAdmin, isLoggedIn, isWriter, listUrl, setPostReaction, view } =
   useNuboViewContext()
-const listPage = computed(() => {
-  const page = useRoute().query.page
-  return typeof page === "string" && /^[1-9][0-9]*$/.test(page) ? page : "1"
-})
 const coverImage = computed(
   () => view.value.post.cover || view.value.images[0]?.thumbnail.large || "",
 )

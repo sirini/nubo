@@ -16,7 +16,9 @@
         </div>
       </header>
 
-      <div class="mt-7 border-t-2 border-foreground">
+      <BoardListChoices class="mt-6" />
+
+      <div class="mt-4 border-t-2 border-foreground">
         <div class="hidden grid-cols-[4.5rem_1fr_9rem_6.5rem_4rem] gap-x-4 border-b border-border px-2 py-2 text-sm font-semibold text-muted-foreground md:grid" aria-hidden="true">
           <span class="text-right">{{ t("bbsSkin.colNumber") }}</span>
           <span>{{ t("bbsSkin.colTitle") }}</span>
@@ -43,6 +45,7 @@
                 <span v-if="config.useCategory && post.category.name" class="hidden shrink-0 text-sm text-muted-foreground sm:inline">{{ recoverChars(post.category.name) }}</span>
                 <span class="truncate" :class="notice ? '' : 'font-medium'">{{ recoverChars(post.title) }}</span>
                 <span v-if="post.comment > 0" class="shrink-0 text-sm font-bold tabular-nums text-primary" :aria-label="t('blockSkin.commentCount', { count: post.comment })">[{{ num(post.comment) }}]</span>
+                <PostMarks :post="post" />
                 <ReactionSummary :state="{ reactions: post.reactions, myReaction: post.myReaction }" class="hidden shrink-0 text-xs sm:inline-flex" />
               </span>
               <span class="truncate text-sm">{{ recoverChars(post.writer.name) }} <UserMemo :user="post.writer" /></span>
@@ -56,55 +59,33 @@
 
       <p v-if="rows.length" class="mt-3 hidden text-sm text-muted-foreground md:block">{{ t("bbsSkin.keysHint") }}</p>
 
-      <footer class="mt-8 flex flex-col items-center justify-between gap-5 sm:flex-row">
-        <div class="flex items-center gap-2">
-          <Button variant="outline" size="sm" class="h-8 gap-1" :disabled="page <= 1" as-child>
-            <NuxtLink :to="setPagingUrl(Math.max(1, page - 1))"><ChevronLeftIcon class="size-4" /> {{ t("board.prevPage") }}</NuxtLink>
-          </Button>
-          <span class="nubo-meta min-w-16 text-center">{{ page }} / {{ pageCount }}</span>
-          <Button variant="outline" size="sm" class="h-8 gap-1" :disabled="page >= pageCount" as-child>
-            <NuxtLink :to="setPagingUrl(Math.min(pageCount, page + 1))">{{ t("board.nextPage") }} <ChevronRightIcon class="size-4" /></NuxtLink>
-          </Button>
-        </div>
-
-        <form class="flex w-full max-w-md items-center gap-2" @submit.prevent="searchPost">
-          <CommonVSelect v-model="option" :options="searchOptions" :placeholder="t('board.searchCriteria')" class="w-28 shrink-0" />
-          <Input v-model="keyword" type="search" :aria-label="t('board.searchAriaBoard')" :placeholder="t('board.searchPlaceholder')" class="h-9" />
-          <Button type="submit" variant="outline" size="icon" class="size-9 shrink-0" :aria-label="t('common.search')"><SearchIcon class="size-4" /></Button>
-        </form>
-      </footer>
+      <BoardListFooter class="mt-8" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ChevronLeftIcon, ChevronRightIcon, LockIcon, PenLineIcon, SearchIcon, SettingsIcon } from "lucide-vue-next"
+import { LockIcon, PenLineIcon, SettingsIcon } from "lucide-vue-next"
+import BoardListChoices from "~/components/board/list/BoardListChoices.vue"
+import BoardListFooter from "~/components/board/list/BoardListFooter.vue"
+import PostMarks from "~/components/board/list/PostMarks.vue"
 import PixelIcon from "~/components/pixel/PixelIcon.vue"
 import { useNuboListContext } from "~/providers/contexts/list"
-import { SEARCH, STATUS } from "~/types/board"
+import { STATUS } from "~/types/board"
 
 defineOptions({ name: "NuboBbsBoardList" })
 
-const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
-const { config, isAdmin, isLoggedIn, keyword, notices, option, page, posts, searchPost, setPagingUrl, totalPostCount } = useNuboListContext()
+const { config, isAdmin, isLoggedIn, notices, postUrl, posts } = useNuboListContext()
 
 const writeUrl = computed(() => {
   const target = `/board/${config.value.id}/write`
   return isLoggedIn.value ? target : `/auth/login?redirect=${target}`
 })
-const pageCount = computed(() => Math.max(1, Math.ceil(totalPostCount.value / Math.max(1, config.value.rowCount))))
 const rows = computed(() => [
   ...notices.value.map((post) => ({ post, notice: true })),
   ...posts.value.map((post) => ({ post, notice: false })),
-])
-const postUrl = (uid: number) => `/board/${config.value.id}/${uid}?page=${route.params.page || 1}`
-const searchOptions = computed(() => [
-  { label: t("search.optionTitle"), value: SEARCH.TITLE },
-  { label: t("search.optionContent"), value: SEARCH.CONTENT },
-  { label: t("search.optionWriter"), value: SEARCH.WRITER },
-  { label: t("search.optionTag"), value: SEARCH.TAG },
 ])
 
 // j와 k로 커서를 옮기고 Enter로 연다. 입력 칸에서 글자를 칠 때는 끼어들지 않는다.

@@ -13,7 +13,7 @@
     <header class="bg-(--board,var(--primary)) text-(--board-on,var(--primary-foreground))">
       <div class="mx-auto max-w-5xl px-5 pt-8 sm:px-6 sm:pt-12" :class="coverImage ? 'pb-32 sm:pb-48' : 'pb-10 sm:pb-14'">
         <NuxtLink
-          :to="`/board/${config.id}/page/${listPage}`"
+          :to="listUrl"
           class="inline-flex items-center gap-2 hover:underline"
         >
           <ArrowLeftIcon class="size-4" aria-hidden="true" />
@@ -39,7 +39,7 @@
             </NuxtLink>
             <UserMemo editable :user="view.post.writer" />
             <p class="mt-0.5 flex flex-wrap gap-x-3 tabular-nums">
-              <time>{{ date(view.post.submitted) }}</time>
+              <time>{{ date(view.post.submitted) }}<PostEdited :submitted="view.post.submitted" :modified="view.post.modified" /></time>
               <span>{{ t("board.readingTime", { min: getReadingTime(view.post.content) }) }}</span>
               <span>{{ t("board.views") }} {{ num(view.post.hit) }}</span>
               <span v-if="config.useCategory && view.post.category.name">{{
@@ -169,7 +169,7 @@
       class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 border-t border-border/70 px-4 py-8 sm:px-6"
     >
       <Button variant="outline" size="sm" class="h-8 gap-1.5 text-xs" as-child>
-        <NuxtLink :to="`/board/${config.id}/page/${listPage}`">
+        <NuxtLink :to="listUrl">
           <ListIcon class="size-3.5" /> {{ t("board.listView") }}
         </NuxtLink>
       </Button>
@@ -185,12 +185,16 @@
         </Button>
       </div>
     </footer>
+
+    <NearbyPosts class="mx-auto mt-10 max-w-3xl px-4 pb-10 sm:px-6" />
   </article>
 </template>
 
 <script setup lang="ts">
 import { ArrowLeftIcon, ListIcon, MessageCircleIcon, PaperclipIcon } from "lucide-vue-next"
 import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton.vue"
+import NearbyPosts from "~/components/board/view/NearbyPosts.vue"
+import PostEdited from "~/components/board/view/PostEdited.vue"
 import PostFields from "~/components/board/view/PostFields.vue"
 import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"
@@ -202,12 +206,8 @@ import BlockBlogContent from "./components/BlockBlogContent.vue"
 import BlockBlogToc from "./components/BlockBlogToc.vue"
 
 const { t } = useI18n()
-const { config, downloadFile, isAdmin, isLoggedIn, isWriter, setPostReaction, view } =
+const { config, downloadFile, isAdmin, isLoggedIn, isWriter, listUrl, setPostReaction, view } =
   useNuboViewContext()
-const listPage = computed(() => {
-  const page = useRoute().query.page
-  return typeof page === "string" && /^[1-9][0-9]*$/.test(page) ? page : "1"
-})
 const coverImage = computed(
   () => view.value.images[0]?.thumbnail.large || view.value.post.cover || "",
 )

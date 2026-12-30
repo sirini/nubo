@@ -1,6 +1,6 @@
 import { registerEndpoint } from "@nuxt/test-utils/runtime"
 import { beforeEach, describe, expect, it } from "vitest"
-import { BOARD_LIST_ITEM, BOARD_LIST_RESULT, SEARCH, type Search } from "~/types/board"
+import { BOARD_LIST_ITEM, BOARD_LIST_RESULT, SEARCH, STATUS, type Search, type Status } from "~/types/board"
 
 let answers: unknown[] = []
 let asked = 0
@@ -61,5 +61,22 @@ describe("unfinished board search", () => {
     board.list = { ...BOARD_LIST_RESULT }
     await board.continueSearch("free", new AbortController().signal)
     expect(asked).toBe(0)
+  })
+})
+
+describe("board list choices", () => {
+  it("carries the category and order into every page address", async () => {
+    const board = useBoardStore()
+    board.keyword = ""
+    const list = answer([5, 4], false)
+    list.result.config = { ...list.result.config, id: "free" }
+    list.result.posts[1] = { ...list.result.posts[1]!, status: STATUS.SECRET as Status, title: "A Secret Post", content: "Unauthorized access: secret post" }
+    answers = [list]
+    await board.getInitList("free", { category: "3", sort: "likes" })
+    expect(board.setPagingUrl(2)).toBe("/board/free/page/2?category=3&sort=likes")
+    expect(board.choiceUrl({ category: 0 })).toBe("/board/free/page/1?sort=likes")
+    expect(board.choiceUrl({ sort: "" })).toBe("/board/free/page/1?category=3")
+    expect(board.list.posts.map((post) => post.title)).toEqual(["글 5", "비밀글입니다."])
+    expect(board.list.posts[1]!.content).toBe("")
   })
 })

@@ -3,7 +3,7 @@
     <div class="mx-auto" :style="`max-width: ${Math.max(config.width, 920)}px`">
       <article class="overflow-hidden rounded-lg bg-card">
         <NuxtLink
-          :to="`/board/${config.id}/page/${listPage}`"
+          :to="listUrl"
           class="flex items-center gap-2 bg-(--board,var(--primary)) px-5 py-3.5 text-(--board-on,var(--primary-foreground)) hover:underline sm:px-8"
         >
           <ArrowLeftIcon class="size-4" aria-hidden="true" />
@@ -49,7 +49,7 @@
                 </NuxtLink>
                 <UserMemo editable :user="view.post.writer" />
                 <p class="nubo-meta">
-                  {{ dateFull(view.post.submitted) }} · {{ t("board.views") }} {{ num(view.post.hit) }} · {{ t("board.comments") }}
+                  {{ dateFull(view.post.submitted) }}<PostEdited :submitted="view.post.submitted" :modified="view.post.modified" /> · {{ t("board.views") }} {{ num(view.post.hit) }} · {{ t("board.comments") }}
                   {{ num(view.post.comment) }}
                 </p>
               </div>
@@ -149,7 +149,7 @@
 
       <footer class="mt-8 flex flex-wrap items-center justify-between gap-3">
         <Button variant="outline" size="sm" class="h-8 gap-1.5 text-xs" as-child>
-          <NuxtLink :to="`/board/${config.id}/page/${listPage}`">
+          <NuxtLink :to="listUrl">
             <ListIcon class="size-3.5" /> {{ t("board.listView") }}
           </NuxtLink>
         </Button>
@@ -166,6 +166,8 @@
           </Button>
         </div>
       </footer>
+
+      <NearbyPosts class="mt-10" />
     </div>
   </section>
 </template>
@@ -174,6 +176,8 @@
 import { ArrowLeftIcon, ListIcon, LockIcon, PaperclipIcon } from "lucide-vue-next"
 import BoardImageDescription from "~/components/board/view/BoardImageDescription.vue"
 import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton.vue"
+import NearbyPosts from "~/components/board/view/NearbyPosts.vue"
+import PostEdited from "~/components/board/view/PostEdited.vue"
 import PostFields from "~/components/board/view/PostFields.vue"
 import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"
@@ -185,10 +189,6 @@ import BlockBoardComments from "./components/BlockBoardComments.vue"
 import BlockBoardContent from "./components/BlockBoardContent.vue"
 
 const { t } = useI18n()
-const { config, downloadFile, isAdmin, isLoggedIn, isWriter, setPostReaction, view } =
+const { config, downloadFile, isAdmin, isLoggedIn, isWriter, listUrl, setPostReaction, view } =
   useNuboViewContext()
-const listPage = computed(() => {
-  const page = useRoute().query.page
-  return typeof page === "string" && /^[1-9][0-9]*$/.test(page) ? page : "1"
-})
 </script>

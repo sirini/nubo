@@ -24,10 +24,12 @@ const keyword = computed(() => route.params.keyword as string)
 
 const options: Record<string, number> = {
   title: SEARCH.TITLE,
+  all: SEARCH.TITLE_CONTENT,
   content: SEARCH.CONTENT,
   writer: SEARCH.WRITER,
   tag: SEARCH.TAG,
   imagedesc: SEARCH.IMAGEDESC,
+  comment: SEARCH.COMMENT,
 }
 
 // 게시판 타입에 따른 목록 미지원 시 기본 목록 스킨 출력

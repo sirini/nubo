@@ -6,7 +6,14 @@ import type { Reaction } from "~/types/reaction"
 export interface NuboViewContext {
   view: ComputedRef<BoardViewResult>
   config: ComputedRef<BoardConfig>
+  // 목록으로 돌아갈 주소. 글을 열 때의 쪽 번호와 고른 조건을 되살린다.
+  listUrl: ComputedRef<string>
   comments: ComputedRef<CommentResult[]>
+  hasMoreComments: ComputedRef<boolean>
+  isLoadingComments: ComputedRef<boolean>
+  loadMoreComments: () => Promise<boolean>
+  // 그 댓글이 나올 때까지 불러온다. 없으면 false다.
+  findComment: (commentUid: number) => Promise<boolean>
   isAdmin: ComputedRef<boolean>
   isConfirmRemoveCommentDialog: WritableComputedRef<boolean>
   isConfirmRemovePostDialog: WritableComputedRef<boolean>

@@ -203,7 +203,13 @@ export type BoardExif = {
 
 // 게시글 목록보기용 리턴 타입 정의
 // deal은 구매 게시판 글에만, 예전 GOAPI에서는 전혀 오지 않는다.
-export type BoardListItem = BoardCommonPostItem & BoardCommonListItem & { deal?: DealInfo; commentsClosed?: boolean }
+export type BoardListItem = BoardCommonPostItem & BoardCommonListItem & {
+  deal?: DealInfo
+  commentsClosed?: boolean
+  // 사진이 있는지, 사진이 아닌 첨부 파일이 있는지. 목록에만 온다.
+  hasImage?: boolean
+  hasFile?: boolean
+}
 
 // 게시글 목록보기용 기본값 정의
 export const BOARD_LIST_ITEM: BoardListItem = {
@@ -327,6 +333,8 @@ export type BoardViewParam = {
   postUid: number
   latestLimit: number
   needUpdateHit: boolean
+  // 앞뒤 글을 합쳐 이만큼 함께 받는다.
+  nearby?: number
 }
 
 // 게시글 보기 반환 타입 정의
@@ -346,6 +354,8 @@ export type BoardViewResult = {
   poll?: Poll
   // 로그인한 회원이 이 글을 스크랩했는지
   scrapped?: boolean
+  // 이 글을 가운데 둔 앞뒤 글. 최신순이고 이전 GOAPI에는 없다.
+  nearby?: BoardListItem[]
 }
 
 // 게시글 보기 반환 기본값 정의
@@ -449,6 +459,8 @@ export const SEARCH = {
   },
   IMAGEDESC: 12,
   NONE: 13,
+  TITLE_CONTENT: 14,
+  COMMENT: 15,
 }
 
 // 목차 타입 정의

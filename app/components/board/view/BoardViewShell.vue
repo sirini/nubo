@@ -66,6 +66,8 @@
           <BoardPostDeleteButton />
         </div>
       </footer>
+
+      <NearbyPosts class="mt-10" />
     </div>
   </section>
 </template>
@@ -80,14 +82,9 @@ import { useNuboViewContext } from "~/providers/contexts/view"
 import BoardComments from "./BoardComments.vue"
 import BoardContent from "./BoardContent.vue"
 import BoardPostDeleteButton from "./BoardPostDeleteButton.vue"
+import NearbyPosts from "./NearbyPosts.vue"
 import PostFollowUp from "./PostFollowUp.vue"
 
 const { t } = useI18n()
-const route = useRoute()
-const { config, downloadFile, isAdmin, isLoggedIn, isWriter, setPostReaction, view } = useNuboViewContext()
-const listUrl = computed(() => {
-  const page = route.query.page
-  const listPage = typeof page === "string" && /^[1-9][0-9]*$/.test(page) ? page : "1"
-  return `/board/${config.value.id}/page/${listPage}`
-})
+const { config, downloadFile, isAdmin, isLoggedIn, isWriter, listUrl, setPostReaction, view } = useNuboViewContext()
 </script>
