@@ -96,17 +96,6 @@ export const useBoardFormSchema = () => {
         .max(100000, "다운로드시 획득 가능한 포인트는 100,000 이하여야 합니다")
         .default(0),
       useCategory: z.boolean(),
-      categories: z
-        .string()
-        .transform((val) =>
-          val
-            .split(",")
-            .map((s) => s.trim())
-            .filter((s) => s !== "")
-            .join(","),
-        )
-        .optional()
-        .default(""),
     }),
   )
 

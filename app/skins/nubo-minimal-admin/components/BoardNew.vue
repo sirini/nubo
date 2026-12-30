@@ -3,7 +3,7 @@
     <FieldSet>
       <FieldLegend class="text-xl">새 게시판 만들기</FieldLegend>
       <FieldDescription>아래의 설정값으로 새로운 게시판을 생성합니다</FieldDescription>
-      <BoardFieldGroup />
+      <BoardFieldGroup v-model:categories="categories" :show-problem="isTried" />
     </FieldSet>
 
     <div class="flex items-center justify-between mt-12">
@@ -25,7 +25,7 @@
             type="button"
             variant="ghost"
             class="items-center gap-2 cursor-pointer"
-            @click="resetForm"
+            @click="reset"
           >
             <RotateCcwIcon class="w-4 h-4" />
             <span>초기화</span>
@@ -50,6 +50,7 @@ import { ArrowLeftIcon, RotateCcwIcon, SquareCheckBigIcon } from "lucide-vue-nex
 import { useForm } from "vee-validate"
 import { toast } from "vue-sonner"
 import type { AdminBoardCreateParam } from "~/types/admin"
+import { categoryEditOf, categoryProblem, categoryRow } from "~/types/category"
 import { BOARD } from "~/types/board"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
 import BoardFieldGroup from "./BoardFieldGroup.vue"
@@ -69,7 +70,6 @@ const { handleSubmit, resetForm } = useForm({
     groupUid: groupInfo.value.config.uid,
     type: BOARD.DEFAULT,
     skinKey: "nubo-minimal-board",
-    categories: "일반,유머,정보",
     rowCount: 20,
     width: 1000,
     levelList: 0,
@@ -85,10 +85,23 @@ const { handleSubmit, resetForm } = useForm({
   },
 })
 
+const startingCategories = () => ["일반", "유머", "정보"].map((name) => categoryRow(name))
+const categories = ref(startingCategories())
+const isTried = ref(false)
+const reset = () => {
+  resetForm()
+  categories.value = startingCategories()
+  isTried.value = false
+}
+
 // 새 게시판 생성 요청 전송
 const onSubmit = handleSubmit(
   async (data) => {
-    const param = data as AdminBoardCreateParam
+    isTried.value = true
+    // 분류를 쓰지 않는 게시판도 글을 담을 분류는 있어야 하므로 함께 보낸다.
+    const problem = data.useCategory ? categoryProblem(categories.value) : ""
+    if (problem) return void toast.error(problem)
+    const param = { ...data, categories: categoryEditOf(categories.value).items.map((item) => item.name) } as AdminBoardCreateParam
     const boardUid = await createBoard(param)
     if (boardUid > 0) {
       props.changePanel("list")

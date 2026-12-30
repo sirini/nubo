@@ -142,9 +142,20 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 
 - 글쓰기와 수정(`/editor/{write,modify}`, 거래 글 포함)의 `categoryUid`가 그 게시판의 분류가 아니면 오류 대신 다른 분류로 저장한다. 새 글은 첫 분류,
   수정은 지금 분류를 쓴다. 고르지 않았으면 `0`을 보낸다. 게시판에 분류가 없으면 `this board has no category`다.
-- `/editor/config`의 `categories`는 번호 순서다. 화면은 첫 분류를 미리 고른다.
+- `/editor/config`의 `categories`와 게시판 설정의 `category`는 관리자가 정한 순서다(v2.6.0, 그전에는 번호 순서). 화면은 첫 분류를 미리 고른다.
 - `error`에는 DB·파일·네트워크 오류의 원문이 오지 않는다. 대신 `the request could not be completed`, `the requested information was not found`,
   `the same value already exists`, `a value is too long`, `a value in the request is not valid` 가운데 하나가 온다. 원문은 GOAPI 기록에 남는다.
+
+## 분류 관리 (v2.6.0)
+
+- `GET /admin/board/load`는 `categories: [{uid, name, posts}]`를 함께 준다. `posts`는 지우지 않은 글의 수다.
+- `POST /admin/board/modify`는 `categoryEdit: {items: [{uid, name}], removed: [{uid, to}]}`를 받는다. `items`가 저장할 분류 전체이고 순서가 화면의 순서다.
+  `uid`가 `0`이면 새 분류다. 이름을 바꾼 분류는 번호가 그대로라 글이 따라온다. `removed`의 글은 `items`의 `to`번째(0부터) 분류로 옮긴 뒤 지운다. 휴지통에 든 글도 옮긴다.
+- 지금 있는 분류는 `items`나 `removed`에 빠짐없이 있어야 한다. 아니면 `the categories were changed by someone else`이고 아무것도 바뀌지 않는다.
+  다른 이유는 `invalid category name`(1~30자), `duplicated category name`(대소문자를 가리지 않음), `a board needs at least one category`다.
+- `POST /admin/board/create`의 `categories`는 이름 배열이다. 쉼표로 이은 글자도 받는다. `modify`에 `categoryEdit` 없이 `categories`만 보내면 이름이 같은 분류를 남기고
+  빠진 분류의 글은 첫 분류로 옮긴다. 둘 다 보내지 않으면 분류를 그대로 둔다.
+- 다른 게시판으로 옮긴 글은 같은 이름의 분류가 있으면 그 분류로, 없으면 첫 분류로 간다.
 
 ## 비밀 댓글과 댓글 닫기
 

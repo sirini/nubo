@@ -57,17 +57,8 @@
       placeholder="자유롭게 이야기를 나누는 공간"
     />
 
-    <InputCheckbox name="useCategory" label="분류" description="카테고리 사용 여부 선택" />
-
-    <div v-show="values.useCategory">
-      <InputField
-        name="categories"
-        label="분류들"
-        input-class="max-w-52"
-        description="분류명을 콤마(,)로 구분"
-        placeholder="일반,유머,정보,구매"
-      />
-    </div>
+    <InputCheckbox name="useCategory" label="분류" description="글을 쓸 때 분류를 고르고, 목록과 글에 분류를 보여 줍니다" />
+    <BoardCategoryEditor v-if="values.useCategory" v-model="categories" :problem="problem" />
 
     <Separator class="my-4" />
 
@@ -156,11 +147,16 @@
 import { Field as VeeField, useFormValues } from "vee-validate"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
 import { BOARD } from "~/types/board"
+import { categoryProblem, type CategoryRow } from "~/types/category"
+import BoardCategoryEditor from "./BoardCategoryEditor.vue"
 import InputCheckbox from "./InputCheckbox.vue"
 import InputField from "./InputField.vue"
 import InputSelect from "./InputSelect.vue"
 import AdminCandidateSelect from "./AdminCandidateSelect.vue"
 
+const categories = defineModel<CategoryRow[]>("categories", { required: true })
+const { showProblem = false } = defineProps<{ showProblem?: boolean }>()
+const problem = computed(() => (showProblem ? categoryProblem(categories.value) : ""))
 const values = useFormValues()
 const { groups } = useNuboAdminContext()
 const isModifying = computed(() => values.value.boardUid > 0)

@@ -8,6 +8,7 @@ import {
   type Search,
   type Status,
 } from "./board"
+import type { BoardCategory, CategoryEdit } from "./category"
 import type { Pair } from "./common"
 import type { ReportReason, ReportResolution, ReportTargetInfo, UserSanction } from "./moderation"
 import type { UserBadge, UserBasicInfo } from "./user"
@@ -257,7 +258,7 @@ export type AdminGroupBoardStatus = {
 // 새 게시판 생성하기에 필요한 파라미터 정의
 export type AdminBoardCreateParam = {
   adminUid: number
-  categories: string
+  categories: string[]
   groupUid: number
   id: string
   info: string
@@ -279,14 +280,17 @@ export type AdminBoardCreateParam = {
 }
 
 // 게시판 수정하기에 필요한 파라미터 정의
-export type AdminBoardModifyParam = AdminBoardCreateParam & {
+export type AdminBoardModifyParam = Omit<AdminBoardCreateParam, "categories"> & {
   boardUid: number
+  // 보내지 않으면 분류를 그대로 둔다.
+  categoryEdit?: CategoryEdit
 }
 
 // 게시판 설정값 및 그룹 목록 반환값 정의
 export type AdminBoardResult = {
   config: BoardConfig
   groups: Pair[]
+  categories: BoardCategory[]
 }
 
 // 새 사용자 계정 추가시 필요한 파라미터 정의

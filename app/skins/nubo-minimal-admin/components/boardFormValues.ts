@@ -9,7 +9,6 @@ export const createBoardEditInitialValues = (config: BoardConfig) => ({
   info: config.info,
   type: config.type,
   skinKey: config.skinKey,
-  categories: config.category.map((cat) => cat.name).join(","),
   rowCount: config.rowCount,
   width: config.width,
   levelList: config.level.list,

@@ -44,7 +44,7 @@ describe("admin navigation with real asynchronous skins", () => {
     } })
     mocks.boardConfig.mockImplementation(async (id: string) => {
       await new Promise((resolve) => setTimeout(resolve, 20))
-      return { success: true, result: { config: { ...BOARD_CONFIG, id, name: `Board ${id}` }, groups: [] } }
+      return { success: true, result: { config: { ...BOARD_CONFIG, id, name: `Board ${id}` }, groups: [], categories: [] } }
     })
     const router = useRouter()
     const renderErrors = vi.fn()
@@ -115,7 +115,7 @@ describe("admin navigation with real asynchronous skins", () => {
       await router.push("/admin/board/news")
       await waitFor(() => expect(resolveConfig).toBeTypeOf("function"))
       await router.push("/admin/members")
-      resolveConfig({ success: true, result: { config: { ...BOARD_CONFIG, id: "news", name: "News" }, groups: [] } })
+      resolveConfig({ success: true, result: { config: { ...BOARD_CONFIG, id: "news", name: "News" }, groups: [], categories: [] } })
       await waitFor(() => expect(wrapper.findAll("h2").some((heading) => heading.text() === "사용자 관리")).toBe(true))
       expect(wrapper.find("input#id").exists()).toBe(false)
     } finally {

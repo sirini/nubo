@@ -283,7 +283,7 @@ export const useAdminStore = defineStore("admin", () => {
 
   // 기존 게시판 정보 가져오기
   const getBoardConfig = async (id: string): Promise<AdminBoardResult> => {
-    let result: AdminBoardResult = { config: BOARD_CONFIG, groups: [] }
+    let result: AdminBoardResult = { config: BOARD_CONFIG, groups: [], categories: [] }
     try {
       const response = await loadBoardConfig(id)
       if (!response.success) {

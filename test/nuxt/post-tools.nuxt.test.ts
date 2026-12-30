@@ -10,8 +10,10 @@ import UserNotiCard from "../../app/components/user/UserNotiCard.vue"
 import UserScrapCard from "../../app/components/user/UserScrapCard.vue"
 import UserSessionCard from "../../app/components/user/UserSessionCard.vue"
 import { nuboViewKey, type NuboViewContext } from "../../app/providers/contexts/view"
+import BoardCategoryEditor from "../../app/skins/nubo-minimal-admin/components/BoardCategoryEditor.vue"
 import BoardExtraFields from "../../app/skins/nubo-minimal-admin/components/BoardExtraFields.vue"
 import { BOARD_CONFIG, BOARD_LIST_ITEM, type BoardViewResult } from "../../app/types/board"
+import { categoryEditOf, categoryRow, type CategoryRow } from "../../app/types/category"
 import { emptyPoll, pollParamOf, type Poll } from "../../app/types/extra"
 
 const ok = (result: unknown) => ({ success: true, error: "", code: 0, result })
@@ -189,5 +191,21 @@ describe("post tools", () => {
     await vi.waitFor(() => expect((section.get("textarea").element as HTMLTextAreaElement).value).toBe("서울\n부산 & 경남"))
     press(section.element as HTMLElement, "항목 저장")
     await vi.waitFor(() => expect(sent.at(-1)?.body).toMatchObject({ boardUid: 3, fields: [{ uid: 3, options: ["서울", "부산 & 경남"] }] }))
+  })
+
+  it("lets an administrator rename, order and remove categories", async () => {
+    const rows = ref<CategoryRow[]>([categoryRow("질문", 1, 12), categoryRow("소식", 2, 3), categoryRow("잡담", 3)])
+    const editor = await mountSuspended(BoardCategoryEditor, { props: { modelValue: rows.value } })
+    const click = (label: string) => editor.get(`[aria-label="${label}"]`).trigger("click")
+    await editor.get('[aria-label="분류 1 이름"]').setValue("Q&A")
+    await click("Q&A 아래로")
+    await click("Q&A 지우기")
+    expect(editor.text()).toContain("글 12개를 옮길 분류")
+    await editor.get("select").setValue(String(rows.value.find((row) => row.uid === 3)?.key))
+    expect(categoryEditOf(rows.value)).toEqual({ items: [{ uid: 2, name: "소식" }, { uid: 3, name: "잡담" }], removed: [{ uid: 1, to: 1 }] })
+    press(editor.element as HTMLElement, "되돌리기")
+    await vi.waitFor(() => expect(categoryEditOf(rows.value).items.map((item) => item.name)).toEqual(["소식", "Q&A", "잡담"]))
+    await editor.get('[aria-label="분류 1 이름"]').trigger("keydown", { key: "Enter" })
+    expect(rows.value).toHaveLength(4)
   })
 })
