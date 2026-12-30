@@ -619,6 +619,11 @@ export const ko = {
     olderPost: "이전 글",
     searchCriteria: "검색 조건",
     searchAriaBoard: "게시판 검색어",
+    // 예전 목록 스킨을 복사해 쓰는 사이트를 위해 남겨 둔다.
+    searchAriaBlog: "블로그 검색어",
+    searchAriaNews: "뉴스 검색어",
+    searchAriaGallery: "갤러리 검색어",
+    searchGalleryPlaceholder: "제목·작성자·태그·이미지 검색",
     searchPlaceholder: "제목·본문·댓글·작성자·태그 검색",
     listView: "목록 보기",
     listShort: "목록",

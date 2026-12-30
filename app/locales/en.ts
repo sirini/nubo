@@ -622,6 +622,11 @@ export const en = {
     olderPost: "Older",
     searchCriteria: "Search by",
     searchAriaBoard: "Board search keyword",
+    // Kept for sites that copied an older list skin.
+    searchAriaBlog: "Blog search keyword",
+    searchAriaNews: "News search keyword",
+    searchAriaGallery: "Gallery search keyword",
+    searchGalleryPlaceholder: "Search title, author, tag, image",
     searchPlaceholder: "Search title, content, comments, author, tag",
     listView: "Back to list",
     listShort: "List",
