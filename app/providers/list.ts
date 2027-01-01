@@ -16,6 +16,7 @@ export const useListProvider = (): NuboListContext => {
     config: computed(() => board.list.config),
     isAdmin: computed(() => board.list.isAdmin),
     isLoggedIn: computed(() => auth.isLoggedIn),
+    canWrite: computed(() => canWriteOn(board.list.config, auth.user, board.list.isAdmin)),
     page: computed(() => board.page),
     pageCount: computed(() =>
       boardPageCount(board.list.totalPostCount, board.list.config.rowCount, board.list.notices.length),

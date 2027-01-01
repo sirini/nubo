@@ -18,12 +18,12 @@
             <SettingsIcon class="size-4" />
           </NuxtLink>
         </Button>
-        <Button v-if="isLoggedIn" size="sm" class="h-8 gap-1.5" as-child>
+        <Button v-if="isLoggedIn && canWrite" size="sm" class="h-8 gap-1.5" as-child>
           <NuxtLink :to="`/board/${config.id}/write`">
             <PenLineIcon class="size-3.5" /> {{ t("board.writeArticle") }}
           </NuxtLink>
         </Button>
-        <Button v-else variant="outline" size="sm" class="h-8 gap-1.5" as-child>
+        <Button v-else-if="canWrite" variant="outline" size="sm" class="h-8 gap-1.5" as-child>
           <NuxtLink :to="`/auth/login?redirect=/board/${config.id}/page/${page}`">
             <LogInIcon class="size-3.5" /> {{ t("account.login") }}
           </NuxtLink>
@@ -253,7 +253,7 @@ defineOptions({ name: "NuboMinimalNewsBoardList" })
 
 const route = useRoute()
 const { t } = useI18n()
-const { config, isAdmin, isLoggedIn, notices, page, postUrl, posts } = useNuboListContext()
+const { canWrite, config, isAdmin, isLoggedIn, notices, page, postUrl, posts } = useNuboListContext()
 
 
 const isSearching = computed(

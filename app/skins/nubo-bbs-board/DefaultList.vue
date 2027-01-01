@@ -10,7 +10,7 @@
           <Button v-if="isAdmin" variant="ghost" size="icon" as-child>
             <NuxtLink :to="`/admin/board/${config.id}`" :aria-label="t('board.manage')"><SettingsIcon class="size-4" /></NuxtLink>
           </Button>
-          <Button class="gap-1.5 font-semibold" as-child>
+          <Button v-if="canWrite" class="gap-1.5 font-semibold" as-child>
             <NuxtLink :to="writeUrl"><PenLineIcon class="size-4" /> {{ t("board.writePost") }}</NuxtLink>
           </Button>
         </div>
@@ -77,7 +77,7 @@ defineOptions({ name: "NuboBbsBoardList" })
 
 const router = useRouter()
 const { t } = useI18n()
-const { config, isAdmin, isLoggedIn, notices, postUrl, posts } = useNuboListContext()
+const { canWrite, config, isAdmin, isLoggedIn, notices, postUrl, posts } = useNuboListContext()
 
 const writeUrl = computed(() => {
   const target = `/board/${config.value.id}/write`

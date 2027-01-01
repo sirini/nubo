@@ -122,7 +122,7 @@
           <PostFollowUp />
           <PostReportButton />
           <BoardPostDeleteButton />
-          <Button v-if="isLoggedIn" size="sm" class="h-8 text-xs" as-child>
+          <Button v-if="isLoggedIn && canWrite" size="sm" class="h-8 text-xs" as-child>
             <NuxtLink :to="`/board/${config.id}/write`">{{ t("board.uploadPhoto") }}</NuxtLink>
           </Button>
         </div>
@@ -147,7 +147,7 @@ import MinimalGalleryComments from "./MinimalGalleryComments.vue"
 const { t } = useI18n()
 
 const emit = defineEmits<{ openOriginal: [] }>()
-const { canEditPost, config, imgIdx, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
+const { canEditPost, canWrite, config, imgIdx, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
 const { sanitize } = useSanitize()
 const currentImage = computed(() => view.value.images[imgIdx.value])
 </script>

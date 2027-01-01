@@ -27,7 +27,7 @@
               <SettingsIcon class="size-4" />
             </NuxtLink>
           </Button>
-          <Button variant="secondary" class="gap-1.5 bg-card font-semibold text-foreground hover:bg-accent" as-child>
+          <Button v-if="canWrite" variant="secondary" class="gap-1.5 bg-card font-semibold text-foreground hover:bg-accent" as-child>
             <NuxtLink :to="writeUrl">
               <PenLineIcon class="size-4" /> {{ t("board.writePost") }}
             </NuxtLink>
@@ -154,7 +154,7 @@ import PostMarks from "~/components/board/list/PostMarks.vue"
 import { useNuboListContext } from "~/providers/contexts/list"
 
 const { t } = useI18n()
-const { config, isAdmin, isLoggedIn, notices, page, postUrl, posts } = useNuboListContext()
+const { canWrite, config, isAdmin, isLoggedIn, notices, page, postUrl, posts } = useNuboListContext()
 const writeUrl = computed(() => {
   const target = `/board/${config.value.id}/write`
   return isLoggedIn.value ? target : `/auth/login?redirect=${target}`

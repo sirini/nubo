@@ -55,12 +55,12 @@
               <SettingsIcon class="size-4" />
             </NuxtLink>
           </Button>
-          <Button v-if="isLoggedIn" size="sm" class="h-8 gap-1.5" as-child>
+          <Button v-if="isLoggedIn && canWrite" size="sm" class="h-8 gap-1.5" as-child>
             <NuxtLink :to="`/board/${config.id}/write`">
               <ImageUpIcon class="size-3.5" /> {{ t("board.uploadPhoto") }}
             </NuxtLink>
           </Button>
-          <Button v-else variant="outline" size="sm" class="h-8 gap-1.5" as-child>
+          <Button v-else-if="canWrite" variant="outline" size="sm" class="h-8 gap-1.5" as-child>
             <NuxtLink :to="`/auth/login?redirect=/board/${config.id}/page/${page}`">
               <LogInIcon class="size-3.5" /> {{ t("account.login") }}
             </NuxtLink>
@@ -160,7 +160,7 @@ import { useNuboListContext } from "~/providers/contexts/list"
 import { STATUS } from "~/types/board"
 
 const { t } = useI18n()
-const { config, isAdmin, isLoggedIn, page, postUrl, posts } = useNuboListContext()
+const { canWrite, config, isAdmin, isLoggedIn, page, postUrl, posts } = useNuboListContext()
 // 사진이 화면에서 차지하는 폭. 미리 받는 사진과 그리는 사진이 같아야 하므로 함께 쓴다.
 const PHOTO_SIZES = "(min-width: 1280px) 18rem, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
 usePriorityImage(() => posts.value.slice(0, 2).map((post) => coverImage(post.cover, PHOTO_SIZES)))

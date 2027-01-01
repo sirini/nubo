@@ -146,7 +146,7 @@ app/skins/my-photo-board/
 | :--- | :--- | :--- |
 | **레이아웃** | `useNuboLayoutContext()` | `menus`, `isLoggedIn`, `user`, `notifications`, 검색·로그아웃 |
 | **홈 화면** | `useNuboHomeContext()` | `posts`, `menus`, `search`, 최신글 무한 스크롤, 리액션 |
-| **게시판 목록** | `useNuboListContext()` | `posts`, `notices`, `config`, `page`, `totalPostCount`, 카테고리·검색 |
+| **게시판 목록** | `useNuboListContext()` | `posts`, `notices`, `config`, `page`, `totalPostCount`, `canWrite`(글쓰기 버튼을 보여 줄지), 카테고리·검색 |
 | **게시글 상세** | `useNuboViewContext()` | `post`, `images`, `files`, `tags`, `comments`, 리액션·댓글·삭제·이동 |
 | **글쓰기 / 수정** | `useNuboWriteContext()` / `useNuboEditorContext()` | `title`, `content`, `tags`, `categories`, 임시저장·업로드·발행 |
 | **프로필** | `useNuboProfileContext()` | `profileUser`, `isMe`, 활동 내역, 작품 스튜디오, 1:1 대화 |

@@ -2,7 +2,8 @@
   <component :is="skin" v-if="skin && view" :key="view" :title="title" :close-label="t('common.close')" @close="close">
     <template v-if="view === 'policy' && policy">
       <p v-if="policy.effective">{{ appliesFrom(policy) }}</p>
-      <ul class="mt-2 space-y-1">
+      <!-- 처음 온 손님의 휴대전화 화면을 덜 가리도록 자세한 문장은 문서에서 보게 한다. -->
+      <ul class="mt-2 space-y-1" :class="!auth.isLoggedIn && 'max-sm:hidden'">
         <li v-for="item in policy.documents" :key="item.kind">{{ sentence(item) }}</li>
       </ul>
       <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1">

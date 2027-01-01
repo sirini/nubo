@@ -8,6 +8,8 @@ export interface NuboListContext {
   config: ComputedRef<BoardConfig>
   isAdmin: ComputedRef<boolean>
   isLoggedIn: ComputedRef<boolean>
+  // 글쓰기 버튼을 보여 줄지. 손님이면 가입해서 바로 쓸 수 있는 곳인지다.
+  canWrite: ComputedRef<boolean>
   page: ComputedRef<number>
   pageCount: ComputedRef<number>
   totalPostCount: ComputedRef<number>

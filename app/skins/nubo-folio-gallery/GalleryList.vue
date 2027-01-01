@@ -23,7 +23,7 @@
           <Button v-if="isAdmin" variant="ghost" size="icon" as-child>
             <NuxtLink :to="`/admin/board/${config.id}`" :aria-label="t('board.manage')"><SettingsIcon class="size-4" /></NuxtLink>
           </Button>
-          <Button as-child>
+          <Button v-if="canWrite" as-child>
             <NuxtLink :to="writeUrl">{{ t("board.uploadPhoto") }}</NuxtLink>
           </Button>
         </div>
@@ -107,7 +107,7 @@ const MODES: { value: Density; label: MessageKey; icon: Component }[] = [
 ]
 
 const { t } = useI18n()
-const { config, isAdmin, isLoggedIn, postUrl, posts } = useNuboListContext()
+const { canWrite, config, isAdmin, isLoggedIn, postUrl, posts } = useNuboListContext()
 // 사진이 화면에서 차지하는 폭. 미리 받는 사진과 그리는 사진이 같아야 하므로 함께 쓴다.
 const PHOTO_SIZES = "(min-width: 640px) 30rem, 100vw"
 usePriorityImage(() => posts.value.slice(0, 2).map((post) => coverImage(post.cover, PHOTO_SIZES)))

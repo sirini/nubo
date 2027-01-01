@@ -23,6 +23,8 @@ export interface NuboViewContext {
   moveTargets: ComputedRef<BoardItem[]>
   moveTargetUid: WritableComputedRef<number>
   isLoggedIn: ComputedRef<boolean>
+  // 글쓰기 버튼을 보여 줄지. 손님이면 가입해서 바로 쓸 수 있는 곳인지다.
+  canWrite: ComputedRef<boolean>
   isWriter: ComputedRef<boolean>
   // 관리자도 다른 사람의 익명 글은 고칠 수 없다.
   canEditPost: ComputedRef<boolean>

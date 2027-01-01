@@ -9,10 +9,10 @@
       <Button v-if="isAdmin" variant="outline" size="icon" class="size-8" as-child>
         <NuxtLink :to="`/admin/board/${config.id}`" :aria-label="t('board.manage')"><SettingsIcon class="size-4" /></NuxtLink>
       </Button>
-      <Button v-if="isLoggedIn" size="sm" class="h-8 gap-1.5" as-child>
+      <Button v-if="isLoggedIn && canWrite" size="sm" class="h-8 gap-1.5" as-child>
         <NuxtLink :to="`/board/${config.id}/write`"><PenLineIcon class="size-3.5" /> {{ writeLabel }}</NuxtLink>
       </Button>
-      <Button v-else variant="outline" size="sm" class="h-8 gap-1.5" as-child>
+      <Button v-else-if="canWrite" variant="outline" size="sm" class="h-8 gap-1.5" as-child>
         <NuxtLink :to="{ path: '/auth/login', query: { redirect: route.fullPath } }">
           <LogInIcon class="size-3.5" /> {{ t("account.login") }}
         </NuxtLink>
@@ -28,5 +28,5 @@ import { useNuboListContext } from "~/providers/contexts/list"
 defineProps<{ writeLabel: string }>()
 const { t } = useI18n()
 const route = useRoute()
-const { config, isAdmin, isLoggedIn } = useNuboListContext()
+const { canWrite, config, isAdmin, isLoggedIn } = useNuboListContext()
 </script>

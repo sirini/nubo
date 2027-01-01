@@ -162,7 +162,7 @@
           <PostFollowUp />
           <PostReportButton />
           <BoardPostDeleteButton />
-          <Button v-if="isLoggedIn" size="sm" class="h-8 text-xs" as-child>
+          <Button v-if="isLoggedIn && canWrite" size="sm" class="h-8 text-xs" as-child>
             <NuxtLink :to="`/board/${config.id}/write`">{{ t("board.writePost") }}</NuxtLink>
           </Button>
         </div>
@@ -191,5 +191,5 @@ import BlockBoardComments from "./components/BlockBoardComments.vue"
 import BlockBoardContent from "./components/BlockBoardContent.vue"
 
 const { t } = useI18n()
-const { canEditPost, config, downloadFile, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
+const { canEditPost, canWrite, config, downloadFile, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
 </script>

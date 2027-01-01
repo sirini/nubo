@@ -39,6 +39,7 @@ const context = {
   moveTargets: computed(() => []),
   moveTargetUid: computed({ get: () => 0, set: noop }),
   isLoggedIn: computed(() => true),
+  canWrite: computed(() => true),
   isWriter: computed(() => false),
   canEditPost: computed(() => false),
   imgIdx: computed({ get: () => 0, set: noop }),

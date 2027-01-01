@@ -55,6 +55,7 @@ export const useViewProvider = (): NuboViewContext => {
     }),
     isAdmin: computed(() => board.view.isAdmin),
     isLoggedIn: computed(() => auth.isLoggedIn),
+    canWrite: computed(() => canWriteOn(board.view.config, auth.user, board.view.isAdmin)),
     isWriter,
     canEditPost: computed(() => isWriter.value || (board.view.isAdmin && !isAnonymousPost())),
     imgIdx: computed({

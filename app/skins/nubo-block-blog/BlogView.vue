@@ -186,7 +186,7 @@
         <PostFollowUp />
         <PostReportButton />
         <BoardPostDeleteButton />
-        <Button v-if="isLoggedIn" size="sm" class="h-8 text-xs" as-child>
+        <Button v-if="isLoggedIn && canWrite" size="sm" class="h-8 text-xs" as-child>
           <NuxtLink :to="`/board/${config.id}/write`">{{ t("board.writePost") }}</NuxtLink>
         </Button>
       </div>
@@ -215,7 +215,7 @@ import BlockBlogContent from "./components/BlockBlogContent.vue"
 import BlockBlogToc from "./components/BlockBlogToc.vue"
 
 const { t } = useI18n()
-const { canEditPost, config, downloadFile, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
+const { canEditPost, canWrite, config, downloadFile, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
 const coverImage = computed(
   () => view.value.images[0]?.thumbnail.large || leadCover(view.value.post.content, view.value.post.cover) || "",
 )
