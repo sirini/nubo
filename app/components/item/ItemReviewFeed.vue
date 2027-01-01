@@ -9,7 +9,7 @@
         :show-item="showItem"
         :show-writer="!filter.userUid"
         @edit="write({ ...review.item, kind: review.kind })"
-        @remove="removing = review.uid"
+        @remove="askRemove(review.uid)"
       />
     </div>
     <slot v-else name="empty"></slot>
@@ -19,13 +19,12 @@
 
     <ItemReviewDialog v-model:target="target" @saved="reload" />
     <CommonVConfirmDialog
-      :model-value="removing > 0"
+      v-model="isRemoving"
       :title="t('common.delete')"
       :desc="t('itemReview.removeConfirm')"
       :confirm-text="t('common.delete')"
       :cancel-text="t('common.cancel')"
       variant="destructive"
-      @update:model-value="(open) => !open && (removing = 0)"
       @confirm="drop(removing)"
     />
   </section>
@@ -45,7 +44,13 @@ const auth = useAuthStore()
 const { loadReviews, removeReview } = useItem()
 const BUNCH = 10
 const target = ref<ItemReviewTarget | null>(null)
+// 확인 창은 닫힌 다음에 confirm을 보내므로, 닫힐 때 지울 번호를 비우면 안 된다.
+const isRemoving = ref(false)
 const removing = ref(0)
+const askRemove = (uid: number) => {
+  removing.value = uid
+  isRemoving.value = true
+}
 const loading = ref(false)
 const finished = ref(false)
 const added = ref<ItemReview[]>([])

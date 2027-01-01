@@ -12,8 +12,8 @@
       <AlertDialogFooter>
         <AlertDialogCancel class="cursor-pointer">{{ cancelText || "취소" }}</AlertDialogCancel>
         <AlertDialogAction
-          :class="variant === 'destructive' ? 'bg-red-500 hover:bg-red-700' : ''"
-          class="text-foreground cursor-pointer"
+          :class="variant === 'destructive' ? 'bg-red-600 text-white hover:bg-red-700' : ''"
+          class="cursor-pointer"
           @click="emit('confirm')"
         >
           {{ confirmText || "확인" }}

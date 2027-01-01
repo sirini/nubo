@@ -123,4 +123,19 @@ describe("item reviews", () => {
     expect(empty.text()).toBe("")
     empty.unmount()
   })
+
+  // 확인 창은 닫힌 다음에 confirm을 보낸다. 닫힐 때 번호를 비우면 0번 후기를 지우려 한다.
+  it("removes the review that was chosen", async () => {
+    const list = await mountSuspended(ItemReviews, { props: { item } })
+    try {
+      await vi.waitFor(() => expect(button("삭제", list.element as HTMLElement)).toBeDefined())
+      button("삭제", list.element as HTMLElement)!.click()
+      await vi.waitFor(() => expect(document.querySelector("[role=alertdialog]")).not.toBeNull())
+      button("삭제", document.querySelector("[role=alertdialog]")!)!.click()
+      await vi.waitFor(() => expect(removed).toHaveLength(1))
+      expect(removed).toEqual([{ uid: 2 }])
+    } finally {
+      list.unmount()
+    }
+  })
 })
