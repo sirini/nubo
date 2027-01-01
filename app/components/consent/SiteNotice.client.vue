@@ -3,7 +3,7 @@
     <template v-if="view === 'policy' && policy">
       <p v-if="policy.effective">{{ appliesFrom(policy) }}</p>
       <ul class="mt-2 space-y-1">
-        <li v-for="item in policy.documents" :key="item.kind">{{ item.notice?.[locale === "en" ? "en" : "ko"] }}<template v-if="!policy.effective"> {{ appliesFrom(item) }}</template></li>
+        <li v-for="item in policy.documents" :key="item.kind">{{ sentence(item) }}</li>
       </ul>
       <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
         <NuxtLink
@@ -39,7 +39,7 @@
 import { toast } from "vue-sonner"
 import type { ConsentItem } from "~/types/consent"
 import { kstDate, type LegalKind } from "~/utils/legalVersions"
-import { canAskNewsletter, noticeAllowed, pickPolicyNotice, seenByMember } from "~/utils/siteNotice"
+import { canAskNewsletter, noticeAllowed, type PolicyNotice, pickPolicyNotice, seenByMember } from "~/utils/siteNotice"
 import ContactEmail from "./ContactEmail.vue"
 
 // 화면 한쪽에 한 번에 하나만 띄우는 안내. 내용은 여기서 정하고, 모양은 레이아웃 스킨의 Notice.vue가 그린다.
@@ -87,6 +87,9 @@ const appliesFrom = ({ effective, started }: { effective: string; started: boole
   t(started ? "consent.policyStarted" : "consent.policyUpcoming", {
     date: new Intl.DateTimeFormat(locale.value, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(effective)),
   })
+// 시행일이 서로 다르면 문서마다 날짜를 붙인다.
+const sentence = (item: PolicyNotice["documents"][number]) =>
+  [item.notice?.[locale.value === "en" ? "en" : "ko"], !policy.value?.effective && appliesFrom(item)].filter(Boolean).join(" ")
 const newsletter = computed(() => {
   if (!state.value || !newsletterIntro.value || !canAskNewsletter(state.value.latest.newsletter, Date.now())) return false
   if (asking.value || offer.value) return true
