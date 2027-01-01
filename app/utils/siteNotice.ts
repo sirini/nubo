@@ -17,8 +17,10 @@ const ANNOUNCE_DAYS = 30
 export const ASK_AGAIN_DAYS = 182
 
 export interface PolicyNotice {
-  documents: { kind: LegalKind; version: string; notice?: LegalVersion["notice"] }[]
+  documents: { kind: LegalKind; version: string; effective: string; started: boolean; notice?: LegalVersion["notice"] }[]
+  /** 모든 문서의 시행일이 같을 때만 있다. 다르면 문서마다 날짜를 보여 준다. */
   effective: string
+  /** 알리는 문서를 모두 시행했는지 */
   started: boolean
 }
 
@@ -35,11 +37,15 @@ export const pickPolicyNotice = (
   const documents = (["terms", "privacy"] as const).flatMap((kind) => {
     const item = legal[kind].upcoming ?? legal[kind].current
     if (!schedule[kind]?.[item.version] || item.effective < earliest || (seen[kind] ?? "") >= item.version) return []
-    return [{ kind, version: item.version, effective: item.effective, notice: item.notice }]
+    return [{ kind, version: item.version, effective: item.effective, started: item.effective <= today, notice: item.notice }]
   })
   if (!documents.length) return null
-  const effective = documents.map((item) => item.effective).sort()[0]!
-  return { documents: documents.map(({ kind, version, notice }) => ({ kind, version, notice })), effective, started: effective <= today }
+  const { effective } = documents[0]!
+  return {
+    documents,
+    effective: documents.every((item) => item.effective === effective) ? effective : "",
+    started: documents.every((item) => item.started),
+  }
 }
 
 export interface LegalAnnouncement {

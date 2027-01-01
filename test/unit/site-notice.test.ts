@@ -74,6 +74,14 @@ describe("site notice", () => {
     expect(pickPolicyNotice(legalOn(both, "2027-02-08"), both, {}, "2027-02-08")).toBeNull()
   })
 
+  it("gives each document its own date when the dates differ", () => {
+    const schedule = { terms: { [NEW]: "2027-01-06" }, privacy: { [NEW]: "2027-01-10" } }
+    const dates = (today: string) => pickPolicyNotice(legalOn(schedule, today), schedule, {}, today)
+    expect(dates("2027-01-02")).toMatchObject({ effective: "", started: false, documents: [{ effective: "2027-01-06", started: false }, { effective: "2027-01-10", started: false }] })
+    expect(dates("2027-01-07")).toMatchObject({ started: false, documents: [{ started: true }, { started: false }] })
+    expect(dates("2027-01-10")).toMatchObject({ effective: "", started: true })
+  })
+
   it("treats an agreement as having seen the document", () => {
     const record = (version: string) => ({ version, granted: true }) as ConsentRecord
     expect(seenByMember({ terms: record(NEW) }).terms).toBe(NEW)

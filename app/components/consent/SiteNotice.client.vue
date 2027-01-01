@@ -1,9 +1,9 @@
 <template>
   <component :is="skin" v-if="skin && view" :key="view" :title="title" :close-label="t('common.close')" @close="close">
     <template v-if="view === 'policy' && policy">
-      <p>{{ t(policy.started ? "consent.policyStarted" : "consent.policyUpcoming", { date: policyDate }) }}</p>
+      <p v-if="policy.effective">{{ appliesFrom(policy) }}</p>
       <ul class="mt-2 space-y-1">
-        <li v-for="item in policy.documents" :key="item.kind">{{ item.notice?.[locale === "en" ? "en" : "ko"] }}</li>
+        <li v-for="item in policy.documents" :key="item.kind">{{ item.notice?.[locale === "en" ? "en" : "ko"] }}<template v-if="!policy.effective"> {{ appliesFrom(item) }}</template></li>
       </ul>
       <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
         <NuxtLink
@@ -83,11 +83,10 @@ const policy = computed(() => {
   const seen = state.value ? seenByMember(state.value.latest) : seenHere.value
   return pickPolicyNotice({ terms: legal("terms"), privacy: legal("privacy") }, settings.value.schedule, seen, kstDate())
 })
-const policyDate = computed(() =>
-  policy.value
-    ? new Intl.DateTimeFormat(locale.value, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(policy.value.effective))
-    : "",
-)
+const appliesFrom = ({ effective, started }: { effective: string; started: boolean }) =>
+  t(started ? "consent.policyStarted" : "consent.policyUpcoming", {
+    date: new Intl.DateTimeFormat(locale.value, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(effective)),
+  })
 const newsletter = computed(() => {
   if (!state.value || !newsletterIntro.value || !canAskNewsletter(state.value.latest.newsletter, Date.now())) return false
   if (asking.value || offer.value) return true
