@@ -1,4 +1,5 @@
 import DOMPurify, { type ElementHook } from "isomorphic-dompurify"
+import { withPhotoSizes } from "~/utils/bodyPhoto"
 import { sanitizeSimpleHtml } from "~/utils/simpleHtml"
 
 const secureLinks: ElementHook = (node) => {
@@ -18,12 +19,12 @@ export const useSanitize = () => {
   const sanitize = (dirty: string): string => {
     if (typeof dirty !== "string") return purify(dirty)
     const simple = sanitizeSimpleHtml(dirty)
-    if (simple !== undefined) return simple
-    if (!import.meta.server || dirty.length > RECENT_LENGTH) return purify(dirty)
+    if (simple !== undefined) return withPhotoSizes(simple)
+    if (!import.meta.server || dirty.length > RECENT_LENGTH) return withPhotoSizes(purify(dirty))
 
     let clean = recent.get(dirty)
     if (clean === undefined) {
-      clean = purify(dirty)
+      clean = withPhotoSizes(purify(dirty))
       if (recent.size >= RECENT_COUNT) recent.delete(recent.keys().next().value!)
     } else recent.delete(dirty)
     recent.set(dirty, clean)
@@ -46,6 +47,8 @@ export const purify = (dirty: string): string => {
         "br",
         "caption",
         "code",
+        "col",
+        "colgroup",
         "div",
         "em",
         "h1",
@@ -82,6 +85,8 @@ export const purify = (dirty: string): string => {
         "alt",
         "autoplay",
         "class",
+        "colspan",
+        "colwidth",
         "data-align",
         "data-youtube-video",
         "disablekbcontrols",
@@ -97,6 +102,7 @@ export const purify = (dirty: string): string => {
         "origin",
         "playlist",
         "referrerpolicy",
+        "rowspan",
         "src",
         "start",
         "style",

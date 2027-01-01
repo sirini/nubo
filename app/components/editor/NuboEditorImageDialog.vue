@@ -79,7 +79,7 @@
                 @click="insertImageToEditor(url.name)"
               >
                 <img
-                  :src="url.name"
+                  :src="smallBodyPhoto(url.name)"
                   alt="Inserted image"
                   class="h-full w-full object-cover rounded-xl aspect-square"
                 />

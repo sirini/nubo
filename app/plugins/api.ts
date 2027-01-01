@@ -12,7 +12,7 @@ export default defineNuxtPlugin(() => {
 
   const preserveDraftAndLogin = async () => {
     const route = router.currentRoute.value
-    if (route.path.endsWith("/write")) {
+    if (/^\/board\/.+\/(?:write|edit)$/.test(route.path)) {
       useEditorStore().flushDraft()
     }
     useAuthStore().expireLocalSession()

@@ -2,6 +2,7 @@
   <ClientOnly>
     <div v-if="ready" class="contents">
       <EditorRuleNote />
+      <KeptEditNotice />
       <component :is="selectedSkin" />
     </div>
     <div v-else class="mx-auto max-w-4xl space-y-4 px-4 py-10 sm:px-6">
@@ -21,6 +22,7 @@
 
 <script setup lang="ts">
 import EditorRuleNote from "~/components/editor/EditorRuleNote.vue"
+import KeptEditNotice from "~/components/editor/KeptEditNotice.vue"
 import { nuboEditorKey } from "~/providers/contexts/editor"
 import { nuboWriteKey } from "~/providers/contexts/write"
 import { useEditorProvider } from "~/providers/editor"
@@ -39,6 +41,10 @@ const auth = useAuthStore()
 const boardId = computed(() => String(route.params.id || ""))
 const targetPostUid = computed(() => parseInt(String(route.params.editTargetUid || "0"), 10))
 const ready = ref(false)
+let alive = true
+const flushHidden = () => {
+  if (document.visibilityState === "hidden") edit.flushDraft()
+}
 
 const selectedSkin = computed(() => {
   const skinName = edit.config.skinKey || "nubo-minimal-board"
@@ -68,13 +74,42 @@ onMounted(async () => {
     await edit.loadInsertedImages()
   }
 
+  if (!alive) return
+  edit.startEditSession()
   ready.value = true
+  window.addEventListener("pagehide", edit.flushDraft)
+  document.addEventListener("visibilitychange", flushHidden)
 })
 
 watch(() => edit.tag, edit.searchTags)
 watch(() => edit.title, edit.searchTitles)
+watch(
+  [
+    () => edit.title,
+    () => edit.content,
+    () => edit.tags,
+    () => edit.isSecret,
+    () => edit.commentsClosed,
+    () => edit.isNotice,
+    () => edit.categoryUid,
+    () => (edit.config.type === BOARD.TRADE ? { ...trade.form } : null),
+    () => (edit.config.type === BOARD.DEAL ? { ...edit.deal } : null),
+    () => edit.linkedItems,
+    () => edit.fieldValues,
+    () => edit.poll,
+  ],
+  () => {
+    if (ready.value) edit.saveEdit()
+  },
+  { deep: true },
+)
 onBeforeUnmount(() => {
-  if (import.meta.client) edit.resetForm()
+  alive = false
+  if (!import.meta.client) return
+  window.removeEventListener("pagehide", edit.flushDraft)
+  document.removeEventListener("visibilitychange", flushHidden)
+  edit.endEditSession()
+  edit.resetForm()
 })
 
 provide(nuboWriteKey, useWriteProvider())

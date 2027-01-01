@@ -27,12 +27,14 @@ import type {
   EditorWriteParam,
 } from "~/types/editor"
 import { useLocalStorage, useDebounceFn } from "#imports"
+import { findKeptEdit, sameDraft, storeKeptEdit, type KeptEdit } from "~/utils/keptEdit"
 import { isOnlyTemplate } from "~/utils/postTemplate"
 
 export const useEditorStore = defineStore("editor", () => {
   const newsletterOffer = useNewsletterOffer()
   const { t } = useI18n()
   const trade = useTradeStore()
+  const auth = useAuthStore()
   const { notifyAchievementCheck } = useAchievementInbox()
   const { editPhoto } = usePhotoEditor()
   const draftApi = usePostTools()
@@ -283,14 +285,20 @@ export const useEditorStore = defineStore("editor", () => {
     toast(`⚠️ 업로드 버튼을 클릭하셔야 파일이 올라갑니다`)
   }
 
-  // 본문 작성란에 이미지 삽입하기
-  const insertImageToEditor = (src: string) => {
-    if (editor.value) {
-      editor.value.commands.focus()
-      editor.value.commands.setImage({ src })
-      editor.value.commands.enter()
-    }
+  // 본문 작성란에 이미지들을 차례대로 삽입하고 그 아래에서 이어 쓰게 하기
+  // 고른 자리의 뒤에 넣는다. 방금 넣은 사진이 골라진 채여도 새 사진으로 바뀌지 않는다.
+  const insertImagesToEditor = (sources: string[]) => {
+    if (!editor.value || sources.length < 1) return
+    editor.value
+      .chain()
+      .focus()
+      .insertContentAt(editor.value.state.selection.to, [
+        ...sources.map((src) => ({ type: "image", attrs: { src } })),
+        { type: "paragraph" },
+      ])
+      .run()
   }
+  const insertImageToEditor = (src: string) => insertImagesToEditor([src])
 
   // 선택된 이미지 파일들 업로드하고 작성란에 추가하기
   const uploadContentImages = async (files: File[]) => {
@@ -333,7 +341,7 @@ export const useEditorStore = defineStore("editor", () => {
   const uploadingImages = async () => {
     try {
       const sources = await uploadContentImages(images.value)
-      for (const src of sources) insertImageToEditor(src)
+      insertImagesToEditor(sources)
       if (sources.length > 0) toast(`✅ 본문에 이미지를 삽입하였습니다`)
     } finally {
       images.value = []
@@ -722,6 +730,7 @@ export const useEditorStore = defineStore("editor", () => {
         toast(`❌ 게시글을 수정하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
       }
+      endEditSession(true)
       resetForm()
       navigateTo(`/board/${config.value.id}/${postUid.value}`)
     } catch (e) {
@@ -742,6 +751,7 @@ export const useEditorStore = defineStore("editor", () => {
 
       resetForm()
       const post = response.result.post
+      editBase.value = post.modified
 
       if (post.status === STATUS.REMOVED) {
         toast(`❌ 게시글이 삭제되어 수정할 수 없습니다`)
@@ -790,29 +800,31 @@ export const useEditorStore = defineStore("editor", () => {
     return ""
   }
 
+  // 지금 입력 칸에 있는 내용
+  const formDraft = (): WriteDraftParam => ({
+    boardId: config.value.id,
+    title: title.value,
+    content: content.value,
+    tags: [...tags.value],
+    isSecret: isSecret.value,
+    commentsClosed: commentsClosed.value,
+    isNotice: isNotice.value,
+    categoryUid: categoryUid.value,
+    trade: config.value.type === BOARD.TRADE ? { ...trade.form } : undefined,
+    deal: config.value.type === BOARD.DEAL ? { ...deal.value } : undefined,
+    items: [...linkedItems.value],
+    fields: { ...fieldValues.value },
+    poll: poll.value ? { ...poll.value, choices: [...poll.value.choices] } : undefined,
+    updatedAt: Date.now(),
+  })
+
   const persistDraft = () => {
     if (!hasCurrentContent()) {
       draftPost.value = null
       canRestoreDraft.value = false
       return
     }
-    draftPost.value = {
-      boardId: config.value.id,
-      title: title.value,
-      content: content.value,
-      tags: [...tags.value],
-      isSecret: isSecret.value,
-      commentsClosed: commentsClosed.value,
-      isNotice: isNotice.value,
-      categoryUid: categoryUid.value,
-      trade: config.value.type === BOARD.TRADE ? { ...trade.form } : undefined,
-      deal: config.value.type === BOARD.DEAL ? { ...deal.value } : undefined,
-      items: [...linkedItems.value],
-      fields: { ...fieldValues.value },
-      poll: poll.value ? { ...poll.value, choices: [...poll.value.choices] } : undefined,
-      updatedAt: Date.now(),
-      savedUid: draftUid.value || undefined,
-    }
+    draftPost.value = { ...formDraft(), savedUid: draftUid.value || undefined }
     queueSavedDraft()
   }
 
@@ -822,6 +834,63 @@ export const useEditorStore = defineStore("editor", () => {
       (hasMeaningfulContent(content.value) && !isOnlyTemplate(content.value, template.value)) ||
       tags.value.length > 0
     )
+  }
+
+  // 이미 올린 글을 고치는 동안의 내용은 글마다 따로 이 브라우저에 둔다. 새 글의 임시 저장과 섞이지 않는다.
+  const keptEdit = ref<KeptEdit | null>(null)
+  const isPostChangedSince = computed(() => !!keptEdit.value && keptEdit.value.base !== editBase.value)
+  const editBase = ref(0)
+  let editTimer: ReturnType<typeof setTimeout> | undefined
+  let editStart: WriteDraftParam | null = null
+  // 로그인이 풀린 뒤에 저장해도 누구의 글인지 남도록 시작할 때 적어 둔다.
+  let editUser = 0
+
+  const writeKeptEdit = (edit?: KeptEdit) => storeKeptEdit(postUid.value, edit)
+
+  // 글을 불러온 다음에 부른다. 지난번에 고치던 내용이 있으면 keptEdit에 담아 화면이 물어보게 한다.
+  const startEditSession = () => {
+    editStart = formDraft()
+    editUser = auth.user.uid
+    const found = findKeptEdit(postUid.value)
+    keptEdit.value = found && found.userUid === editUser && !sameDraft(found.draft, editStart) ? found : null
+  }
+
+  const flushEdit = () => {
+    clearTimeout(editTimer)
+    editTimer = undefined
+    if (!editStart) return
+    const draft = formDraft()
+    // 고친 것이 없으면 지난번에 남긴 내용을 그대로 둔다.
+    if (sameDraft(draft, editStart)) return void (keptEdit.value || writeKeptEdit())
+    writeKeptEdit({ userUid: editUser, base: editBase.value, updatedAt: Date.now(), draft })
+  }
+
+  const saveEdit = () => {
+    if (!editStart) return
+    clearTimeout(editTimer)
+    editTimer = setTimeout(flushEdit, 1000)
+  }
+
+  const restoreEdit = () => {
+    if (!keptEdit.value) return
+    applyDraft(normalizeDraft(keptEdit.value.draft) ?? keptEdit.value.draft)
+    keptEdit.value = null
+  }
+
+  const discardEdit = () => {
+    keptEdit.value = null
+    writeKeptEdit()
+    saveEdit()
+  }
+
+  // 고친 글을 올렸으면 남긴 내용을 지우고, 그냥 떠나면 남긴다.
+  const endEditSession = (submitted = false) => {
+    if (submitted) writeKeptEdit()
+    else flushEdit()
+    clearTimeout(editTimer)
+    editTimer = undefined
+    editStart = null
+    keptEdit.value = null
   }
 
   // 쓰다 만 글을 서버에도 두어 다른 기기에서 이어 쓰게 한다. 이 브라우저의 보관본은 그대로 두므로 서버에 닿지 않아도 잃지 않는다.
@@ -963,6 +1032,7 @@ export const useEditorStore = defineStore("editor", () => {
   }
 
   const flushDraft = () => {
+    if (editStart) return flushEdit()
     cancelDraftSave()
     if (hasCurrentContent()) persistDraft()
   }
@@ -1076,6 +1146,13 @@ export const useEditorStore = defineStore("editor", () => {
     flushDraft,
     getThumb,
     insertImageToEditor,
+    keptEdit,
+    isPostChangedSince,
+    startEditSession,
+    saveEdit,
+    restoreEdit,
+    discardEdit,
+    endEditSession,
     isHeadingActive,
     loadBoardConfig,
     loadDraft,

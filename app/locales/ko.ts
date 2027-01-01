@@ -1979,6 +1979,10 @@ export const ko = {
     empty: "임시 저장한 글이 없습니다.",
     keepFirst: "지금 쓰던 글을 저장하지 못해 다른 글을 열지 않았습니다.",
     removeAria: "‘{title}’ 지우기",
+    keptEdit: "{time}에 고치던 내용이 이 브라우저에 남아 있습니다.",
+    keptEditChanged: "그 뒤에 글이 다른 곳에서 바뀌었습니다. 이어서 고치고 올리면 그때 바뀐 내용은 덮어씁니다.",
+    continueEdit: "이어서 고치기",
+    discardEdit: "지우기",
   },
   reactors: {
     action: "반응한 회원",

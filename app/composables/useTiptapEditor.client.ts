@@ -1,4 +1,4 @@
-import { Editor } from "@tiptap/vue-3"
+import { Editor, Node } from "@tiptap/vue-3"
 
 // Tiptap Extensions
 import Blockquote from "@tiptap/extension-blockquote"
@@ -33,6 +33,7 @@ import Typography from "@tiptap/extension-typography"
 import Youtube from "@tiptap/extension-youtube"
 import { Markdown } from "@tiptap/markdown"
 import type { EditorProfile } from "~/types/editor"
+import { cleanPastedHtml } from "~/utils/pastedHtml"
 
 type TiptapEditorOptions = {
   profile: EditorProfile
@@ -102,6 +103,29 @@ const NuboImage = TiptapImage.extend({
   },
 })
 
+// 예전에 저장한 글에는 영상 표시(data-youtube-video)가 없다. 그래도 영상으로 알아본다.
+const NuboYoutube = Youtube.extend({
+  parseHTML() {
+    return [...(this.parent?.() ?? []), { tag: 'iframe[src*="youtube.com/embed/"], iframe[src*="youtube-nocookie.com/embed/"]' }]
+  },
+})
+
+// 다른 동영상이나 지도처럼 본문에 이미 들어 있는 것. 새로 넣지는 못하지만 글을 고쳐도 사라지지 않게 한다.
+const Embed = Node.create({
+  name: "embed",
+  group: "block",
+  atom: true,
+  draggable: true,
+  addAttributes: () => ({
+    src: { default: null },
+    width: { default: null },
+    height: { default: null },
+    allowfullscreen: { default: null },
+  }),
+  parseHTML: () => [{ tag: "iframe[src]", priority: 10 }],
+  renderHTML: ({ HTMLAttributes }) => ["iframe", HTMLAttributes],
+})
+
 // Tiptap 에디터 객체 반환
 export const useTiptapEditor = (
   content: Ref<string>,
@@ -134,7 +158,8 @@ export const useTiptapEditor = (
     HorizontalRule,
     Highlight,
     NuboImage.configure({ inline: false }),
-    Youtube.configure({
+    Embed,
+    NuboYoutube.configure({
       nocookie: true,
       controls: true,
       modestBranding: true,
@@ -168,6 +193,7 @@ export const useTiptapEditor = (
     extensions,
     editorProps: {
       attributes: { class: "prose max-w-none" },
+      transformPastedHTML: cleanPastedHtml,
       handlePaste: (view, event) => {
         const images = getClipboardImages(event.clipboardData)
         if (images.length > 0 && onUploadImages) {

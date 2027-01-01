@@ -1982,6 +1982,10 @@ export const en = {
     empty: "You have no drafts.",
     keepFirst: "The post you were writing could not be saved, so the other draft was not opened.",
     removeAria: "Delete “{title}”",
+    keptEdit: "This browser still has the changes you were making at {time}.",
+    keptEditChanged: "The post has since been changed elsewhere. If you continue and update it, those changes will be overwritten.",
+    continueEdit: "Continue editing",
+    discardEdit: "Discard",
   },
   reactors: {
     action: "Who reacted",

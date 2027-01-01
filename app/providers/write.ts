@@ -49,6 +49,7 @@ export const useWriteProvider = (): NuboWriteContext => {
       router.back()
     },
     cancelEditPost: () => {
+      edit.endEditSession()
       edit.resetForm()
       router.back()
     },

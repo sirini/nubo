@@ -203,7 +203,7 @@ export default defineNuxtConfig({
       adminId: env.NUXT_PUBLIC_ADMIN_ID || "example-admin@nubohub.org",
       // env.sample의 이름과 같은 1단계 키를 사용해야 prebuilt 실행 시 값이 덮어써진다.
       profileSize: env.NUXT_PUBLIC_PROFILE_SIZE || "256",
-      contentInsertSize: env.NUXT_PUBLIC_CONTENT_INSERT_SIZE || "1024",
+      contentInsertSize: env.NUXT_PUBLIC_CONTENT_INSERT_SIZE || "2048",
       thumbnailSize: env.NUXT_PUBLIC_THUMBNAIL_SIZE || "512",
       fullSize: env.NUXT_PUBLIC_FULL_SIZE || "2048",
       fileSizeLimit: env.NUXT_PUBLIC_FILE_SIZE_LIMIT || "104857600",
