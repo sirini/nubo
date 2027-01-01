@@ -23,4 +23,4 @@ export type PostReactor = { uid: number; name: string; profile: string; reaction
 export type PostReactorList = { items: PostReactor[]; total: number }
 
 // 서버에 둔 쓰다 만 글. data는 이 웹이 저장한 WriteDraftParam의 JSON이고 목록에는 없다.
-export type SavedDraft = { uid: number; boardId: string; boardName: string; title: string; data?: string; modified: number }
+export type SavedDraft = { uid: number; boardId: string; boardName: string; title: string; data?: string; modified: number; publishAt?: number; publishError?: string }

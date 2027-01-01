@@ -229,15 +229,16 @@ describe("photo editor entry points", () => {
 
   it("offers editing in every built-in post editor", () => {
     for (const file of [
-      "app/components/editor/PostEditorForm.vue",
+      "app/components/editor/PostAttachments.vue",
       "app/skins/nubo-minimal-board/components/MinimalBoardEditor.vue",
-      "app/skins/nubo-minimal-blog/components/MinimalBlogEditor.vue",
       "app/skins/nubo-minimal-gallery/components/MinimalGalleryEditor.vue",
       "app/skins/nubo-block-board/components/BlockBoardEditor.vue",
-      "app/skins/nubo-block-blog/components/BlockBlogEditor.vue",
       "app/skins/nubo-exhibit-gallery/components/ExhibitGalleryEditor.vue",
     ]) {
       expect(source(file)).toContain("<PhotoAttachments />")
+    }
+    for (const file of ["app/components/editor/PostEditorForm.vue", "app/components/editor/PublishSheet.vue"]) {
+      expect(source(file)).toContain("<PostAttachments ")
     }
   })
 

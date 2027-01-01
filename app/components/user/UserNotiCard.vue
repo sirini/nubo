@@ -30,7 +30,7 @@ const GROUPS: { label: MessageKey; types: number[] }[] = [
   { label: "notiSetting.trade", types: [noti.NOTI_TRADE_PRICE, noti.NOTI_TRADE_STATUS, noti.NOTI_TRADE_REQUEST, noti.NOTI_TRADE_CONFIRMED, noti.NOTI_TRADE_REVIEW] },
   { label: "notiSetting.deal", types: [noti.NOTI_DEAL_REPORT, noti.NOTI_DEAL_CLOSED, noti.NOTI_DEAL_POPULAR] },
   { label: "notiSetting.keyword", types: [noti.NOTI_KEYWORD] },
-  { label: "notiSetting.reminder", types: [noti.NOTI_REMINDER] },
+  { label: "notiSetting.reminder", types: [noti.NOTI_REMINDER, noti.NOTI_POST_PUBLISHED, noti.NOTI_PUBLISH_FAILED] },
   { label: "notiSetting.activity", types: [noti.NOTI_LEVEL_UP, noti.NOTI_SPOTLIGHT, noti.NOTI_STICKER_REVIEWED, noti.NOTI_SUGGESTION_REVIEWED] },
 ]
 

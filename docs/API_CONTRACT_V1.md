@@ -147,6 +147,15 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 - 본문은 `figure`·`figcaption`, `details`·`summary`, `div[data-photo-row]`(1~3), `div[data-callout]`(note·tip·warn), `div[data-item-card]`와 `img`의 `width`·`height`를 담을 수 있다.
   모르는 화면은 안의 글과 그림만 보여 주면 된다.
 
+## 글의 요약과 표지, 예약 발행 (v2.11.0)
+
+- `/editor/{write,modify}`는 `summary`(200자까지, 글자만)와 `cover`(이 사이트의 `/upload/…` 사진 주소)를 받는다. 둘 다 보내지 않으면 저장한 값을 그대로 두고, 빈 값을 보내면 지운다.
+- 목록과 글 보기의 글에는 `summary`가 있다. 적지 않았으면 빈 값이다. `cover`는 글쓴이가 고른 표지이며, 고르지 않았으면 지금까지처럼 첫 첨부 사진이다. 익명 글에는 둘 다 없다.
+- 블로그 게시판의 `/board/view`는 `similar: [{uid, title, cover, submitted}]`를 준다. 같은 블로그에서 태그가 겹치는 글이고 많아야 3개다. `writerPosts`에는 지금 보는 글이 나오지 않는다.
+- `PUT /editor/draft/publish` `{uid, publishAt}`는 임시 저장한 글을 그 시각(ms, 1년 안)에 올린다. `publishAt`이 `0`이면 예약을 취소한다. 1분마다 확인하며 올린 뒤에는 저장본을 지운다.
+  예약한 글을 다시 저장하면 고친 내용으로 올라간다. 익명·거래·쇼핑 게시판은 `posts on this board cannot be scheduled`, 시각이 잘못되면 `invalid publishing time`이다.
+- `/editor/drafts`와 `/editor/draft`의 저장본에는 `publishAt`과 `publishError`(올리지 못한 까닭)가 있다. 알림 종류 `20`은 예약한 글이 올라간 것, `21`은 올리지 못한 것이다. `21`은 `postUid`가 `0`이다.
+
 ## 글의 분류와 오류 문구 (v2.5.1)
 
 - 글쓰기와 수정(`/editor/{write,modify}`, 거래 글 포함)의 `categoryUid`가 그 게시판의 분류가 아니면 오류 대신 다른 분류로 저장한다. 새 글은 첫 분류,

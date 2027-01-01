@@ -28,6 +28,7 @@ import type {
 import { useLocalStorage, useDebounceFn } from "#imports"
 import { photoPixels, rememberPixels, type BodyPhoto } from "~/utils/photoPixels"
 import { findKeptEdit, sameDraft, storeKeptEdit, type KeptEdit } from "~/utils/keptEdit"
+import { bodyPhotos, coverPhoto, coverToSave, isOwnCover } from "~/utils/postMeta"
 import { isOnlyTemplate } from "~/utils/postTemplate"
 
 export const useEditorStore = defineStore("editor", () => {
@@ -60,6 +61,9 @@ export const useEditorStore = defineStore("editor", () => {
   const fields = ref<BoardField[]>([])
   const fieldValues = ref<Record<string, string>>({})
   const poll = ref<PollForm | null>(null)
+  const summary = ref("")
+  // 표지로 고른 본문 사진. 비어 있으면 알아서 고른다.
+  const cover = ref("")
   // 고치는 글에 이미 있던 투표. 표가 들어왔으면 질문과 보기를 바꿀 수 없다.
   const savedPoll = ref<"none" | "empty" | "voted">("none")
   const categories = ref<Pair[]>([])
@@ -136,6 +140,8 @@ export const useEditorStore = defineStore("editor", () => {
       fields: draft.fields && typeof draft.fields === "object" ? (draft.fields as Record<string, string>) : undefined,
       poll: draft.poll && typeof draft.poll === "object" ? (draft.poll as PollForm) : undefined,
       items: Array.isArray(draft.items) ? (draft.items as ItemLink[]) : undefined,
+      summary: typeof draft.summary === "string" ? draft.summary : "",
+      cover: typeof draft.cover === "string" ? draft.cover : "",
       updatedAt:
         typeof draft.updatedAt === "number" && Number.isFinite(draft.updatedAt)
           ? draft.updatedAt
@@ -147,7 +153,7 @@ export const useEditorStore = defineStore("editor", () => {
   const normalizedDraft = computed(() => normalizeDraft(draftPost.value))
 
   const hasMeaningfulContent = (html: string) => {
-    const hasContentNode = /<(img|table|pre|blockquote|ul|ol)\b/i.test(html)
+    const hasContentNode = /<(img|table|pre|blockquote|ul|ol|iframe)\b/i.test(html)
     const textContent = html
       .replace(/<[^>]*>/g, "")
       .replaceAll("&nbsp;", " ")
@@ -542,6 +548,8 @@ export const useEditorStore = defineStore("editor", () => {
     fieldValues.value = {}
     poll.value = null
     savedPoll.value = "none"
+    summary.value = ""
+    cover.value = ""
     itemHint.value = { brand: "", name: "" }
     files.value = []
     isNotice.value = false
@@ -580,6 +588,17 @@ export const useEditorStore = defineStore("editor", () => {
     return ""
   }
 
+  const coverOfPost = () =>
+    coverToSave(
+      content.value,
+      cover.value,
+      attaches.value.some((file) => file.type.startsWith("image/")) || thumbnails.value.some(({ thumbnail }) => thumbnail),
+    )
+
+  // 블로그 글에만 요약과 표지를 둔다.
+  const metaOfPost = () =>
+    config.value.type === BOARD.BLOG && !config.value.anonymous ? { summary: summary.value.trim(), cover: coverOfPost() } : {}
+
   // 공통 파라미터들 반환
   const getParams = () => {
     return {
@@ -595,6 +614,7 @@ export const useEditorStore = defineStore("editor", () => {
       tags: tags.value,
       title: title.value.trim(),
       fields: fields.value.length ? { ...fieldValues.value } : undefined,
+      ...metaOfPost(),
       poll: poll.value
         ? (pollParamOf(poll.value) ?? undefined)
         : savedPoll.value !== "none"
@@ -603,17 +623,16 @@ export const useEditorStore = defineStore("editor", () => {
     }
   }
 
+  // 올리기 전에 빠진 것을 찾는다. 없으면 빈 글이다.
+  const formProblem = () => {
+    if (title.value.trim().length < 2) return t("publish.needTitle")
+    if (!hasMeaningfulContent(content.value)) return t("publish.needContent")
+    return checkPurchaseInfo()
+  }
+
   // 서버에 새로운 글쓰기 전송하기
   const submit = async () => {
-    if (title.value.trim().length < 2) {
-      toast(`⚠️ 글 제목은 2글자 이상이어야 합니다`)
-      return
-    }
-    if (content.value.trim().length < 2) {
-      toast(`⚠️ 글 내용은 3글자 이상이어야 합니다`)
-      return
-    }
-    const missing = checkPurchaseInfo()
+    const missing = formProblem()
     if (missing) {
       toast(`⚠️ ${missing}`)
       return
@@ -650,15 +669,7 @@ export const useEditorStore = defineStore("editor", () => {
 
   // 서버에 기존글 수정 내용 전송하기
   const modify = async () => {
-    if (title.value.trim().length < 2) {
-      toast(`⚠️ 글 제목은 2글자 이상이어야 합니다`)
-      return
-    }
-    if (content.value.trim().length < 2) {
-      toast(`⚠️ 글 내용은 3글자 이상이어야 합니다`)
-      return
-    }
-    const missing = checkPurchaseInfo()
+    const missing = formProblem()
     if (missing) {
       toast(`⚠️ ${missing}`)
       return
@@ -713,6 +724,8 @@ export const useEditorStore = defineStore("editor", () => {
       pickCategory(post.category.uid)
       content.value = post.content
       title.value = recoverChars(post.title)
+      summary.value = recoverChars(post.summary ?? "")
+      cover.value = pickedCover(post.cover)
       linkedItems.value = response.result.items ?? []
       for (const field of response.result.fields ?? []) fieldValues.value[field.uid] = recoverChars(field.value)
       if (response.result.poll) {
@@ -724,6 +737,8 @@ export const useEditorStore = defineStore("editor", () => {
       files.value = response.result.files
       files.value.forEach(async (file) => {
         const thumbnail = await getThumb(file.uid)
+        // 첨부 사진이라 저절로 표지가 된 것은 고른 표지가 아니다.
+        if (thumbnail && getPreviewImage(thumbnail) === getPreviewImage(cover.value)) cover.value = ""
         thumbnails.value.push({
           fileUid: file.uid,
           isPopOver: false,
@@ -749,6 +764,13 @@ export const useEditorStore = defineStore("editor", () => {
     return ""
   }
 
+  // 저장한 표지가 저절로 고른 첫 사진이면 고르지 않은 것으로 본다. 나중에 첫 사진이 바뀌면 표지도 따라 바뀐다.
+  const pickedCover = (saved: string) => {
+    if (isOwnCover(saved)) return saved
+    const photo = coverPhoto(content.value, saved)
+    return photo === bodyPhotos(content.value)[0] ? "" : photo
+  }
+
   // 지금 입력 칸에 있는 내용
   const formDraft = (): WriteDraftParam => ({
     boardId: config.value.id,
@@ -763,6 +785,7 @@ export const useEditorStore = defineStore("editor", () => {
     deal: config.value.type === BOARD.DEAL ? { ...deal.value } : undefined,
     items: [...linkedItems.value],
     fields: { ...fieldValues.value },
+    ...metaOfPost(),
     poll: poll.value ? { ...poll.value, choices: [...poll.value.choices] } : undefined,
     updatedAt: Date.now(),
   })
@@ -851,6 +874,8 @@ export const useEditorStore = defineStore("editor", () => {
   const draftUid = ref(0)
   const draftState = ref<"" | "saving" | "saved" | "failed">("")
   const draftSavedAt = ref(0)
+  // 지금 쓰는 글을 올리기로 예약한 시각
+  const draftPublishAt = ref(0)
 
   const startSavedDraft = (uid = 0, savedAt = 0) => {
     clearTimeout(savedDraftTimer)
@@ -858,6 +883,7 @@ export const useEditorStore = defineStore("editor", () => {
     session = { uid, paused: false }
     draftUid.value = uid
     draftSavedAt.value = savedAt
+    draftPublishAt.value = 0
     draftState.value = savedAt ? "saved" : ""
   }
 
@@ -932,6 +958,46 @@ export const useEditorStore = defineStore("editor", () => {
     else if (!session.paused) toast(t("draft.onlyHere"))
   }
 
+  // 정한 시각에 올리게 한다. 임시 저장한 글이 그대로 올라가므로 먼저 저장한다.
+  const schedulePost = async (publishAt: number) => {
+    const missing = formProblem()
+    if (missing) return void toast(`⚠️ ${missing}`)
+    if (attaches.value.length) return void toast(`⚠️ ${t("publish.noFiles")}`)
+    isWriting.value = true
+    try {
+      session.paused = false
+      cancelDraftSave()
+      persistDraft()
+      if (!(await saveToServer())) return void (session.paused || toast.error(t("publish.saveFirst")))
+      const response = await draftApi.publishDraft(session.uid, publishAt)
+      if (!response.success) return void toast.error(apiErrorText(response.error, t))
+      toast.success(t("publish.scheduled", { time: dateMinute(publishAt) }))
+      const list = `/board/${config.value.id}`
+      // 서버의 저장본은 올릴 때까지 남긴다.
+      isDraftSaveSuspended.value = true
+      startSavedDraft()
+      resetForm()
+      draftPost.value = null
+      canRestoreDraft.value = false
+      await navigateTo(list)
+    } catch (e) {
+      toast.error(apiErrorText(e, t))
+    } finally {
+      isWriting.value = false
+    }
+  }
+
+  const cancelSchedule = async () => {
+    try {
+      const response = await draftApi.publishDraft(draftUid.value, 0)
+      if (!response.success) return void toast.error(apiErrorText(response.error, t))
+      draftPublishAt.value = 0
+      toast.success(t("publish.cancelled"))
+    } catch (e) {
+      toast.error(apiErrorText(e, t))
+    }
+  }
+
   // 다른 글을 열기 전에 지금 글을 저장하고 비운다. 저장하지 못하면 그대로 둔다.
   const leaveDraft = async () => {
     if (hasCurrentContent()) {
@@ -962,6 +1028,7 @@ export const useEditorStore = defineStore("editor", () => {
       const draft = normalizeDraft(JSON.parse(response.result.data ?? "null"))
       if (!draft) return void toast(t("apiError.draftInvalid"))
       startSavedDraft(uid, response.result.modified)
+      draftPublishAt.value = response.result.publishAt ?? 0
       applyDraft(draft)
     } catch (e) {
       toast(apiErrorText(e, t))
@@ -1027,6 +1094,8 @@ export const useEditorStore = defineStore("editor", () => {
     linkedItems.value = [...(draft.items ?? [])]
     fieldValues.value = { ...draft.fields }
     poll.value = draft.poll ?? null
+    summary.value = draft.summary ?? ""
+    cover.value = pickedCover(draft.cover ?? "")
     canRestoreDraft.value = false
   }
 
@@ -1066,6 +1135,8 @@ export const useEditorStore = defineStore("editor", () => {
     fields,
     fieldValues,
     poll,
+    summary,
+    cover,
     savedPoll,
     itemHint,
     hasMeaningfulContent,
@@ -1094,6 +1165,10 @@ export const useEditorStore = defineStore("editor", () => {
     insertPhotos,
     keptEdit,
     isPostChangedSince,
+    formProblem,
+    schedulePost,
+    cancelSchedule,
+    draftPublishAt,
     startEditSession,
     saveEdit,
     restoreEdit,

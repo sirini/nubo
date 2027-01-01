@@ -48,6 +48,9 @@ export const dateFull = (timestamp: number, d1: string = "/", d2: string = ":") 
   return `${year.slice(2)}${d1}${month}${d1}${day} ${hour}${d2}${minute}${d2}${second}`
 }
 
+// 날짜와 분까지. 앞으로 올 시각을 알릴 때 쓴다.
+export const dateMinute = (timestamp: number) => dateFull(timestamp).slice(0, -3)
+
 // 큰 숫자는 K, M 단위를 뒤에 붙여서 표현
 export const num = (big: number) => {
   if (big > 999999) {

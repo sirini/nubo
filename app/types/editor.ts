@@ -24,6 +24,9 @@ export type EditorWriteParam = {
   // 게시판이 정한 추가 입력 항목의 값. 보내지 않으면 서버가 그대로 둔다.
   fields?: Record<string, string>
   poll?: PollParam
+  // 블로그 글의 요약과 표지. 보내지 않으면 서버가 그대로 둔다.
+  summary?: string
+  cover?: string
 }
 
 // 기존글 수정에 필요한 파라미터들 정의

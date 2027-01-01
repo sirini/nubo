@@ -27,11 +27,9 @@ describe("shared NUBO editor contract", () => {
   it("uses the platform editor in every built-in post editor", () => {
     const editors = [
       "app/skins/nubo-minimal-board/components/MinimalBoardEditor.vue",
-      "app/skins/nubo-minimal-blog/components/MinimalBlogEditor.vue",
       "app/skins/nubo-minimal-gallery/components/MinimalGalleryEditor.vue",
       "app/components/editor/PostEditorForm.vue",
       "app/skins/nubo-block-board/components/BlockBoardEditor.vue",
-      "app/skins/nubo-block-blog/components/BlockBlogEditor.vue",
       "app/skins/nubo-exhibit-gallery/components/ExhibitGalleryEditor.vue",
     ]
 
@@ -40,6 +38,16 @@ describe("shared NUBO editor contract", () => {
       expect(source(file)).toContain("<NuboTiptapEditor")
       expect(source(file)).toContain("<PostOptions")
     }
+  })
+
+  it("builds both blog editors on the shared writer", () => {
+    for (const file of ["app/skins/nubo-minimal-blog/components/MinimalBlogEditor.vue", "app/skins/nubo-block-blog/components/BlockBlogEditor.vue"]) {
+      expect(source(file)).toContain("<BlogWriter")
+    }
+    const writer = source("app/components/editor/BlogWriter.vue")
+    expect(writer).toContain("<NuboTiptapEditor")
+    expect(writer).toContain("<DraftBox")
+    expect(source("app/components/editor/PublishSheet.vue")).toContain("<PostOptions")
   })
 
   it("builds the trade and deal editors on the shared post form", () => {

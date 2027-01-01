@@ -30,6 +30,8 @@ export const usePostTools = () => {
     loadDrafts: () => reqGet<Resp<SavedDraft[]>>("/editor/drafts", {}),
     loadDraft: (uid: number) => reqGet<Resp<SavedDraft>>("/editor/draft", { uid }),
     saveDraft: (uid: number, boardUid: number, title: string, data: string) => reqPut<Resp<SavedDraft>>("/editor/draft", { uid, boardUid, title, data }),
+    // publishAt이 0이면 예약을 취소한다.
+    publishDraft: (uid: number, publishAt: number) => reqPut<Resp<null>>("/editor/draft/publish", { uid, publishAt }),
     removeDraft: (uid: number) => reqDelete<Resp<null>>("/editor/draft", { uid }),
 
     votePoll: (postUid: number, choices: number[]) => reqPut<Resp<Poll>>("/board/poll/vote", { postUid, choices }),

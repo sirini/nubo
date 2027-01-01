@@ -64,7 +64,7 @@
             <PostMarks only-new :post="featuredPost" class="ml-2 align-middle" />
           </h2>
           <p class="line-clamp-3 text-base leading-7 text-muted-foreground">
-            {{ excerpt(featuredPost.content) }}
+            {{ excerpt(featuredPost) }}
           </p>
           <div class="nubo-meta flex flex-wrap items-center gap-x-4 gap-y-2">
             <time>{{ date(featuredPost.submitted) }}</time>
@@ -122,7 +122,7 @@
             class="mt-2 text-sm leading-6 text-muted-foreground"
             :class="post.cover ? 'line-clamp-2' : 'line-clamp-6'"
           >
-            {{ excerpt(post.content) }}
+            {{ excerpt(post) }}
           </p>
           <div class="nubo-meta mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-5">
             <time>{{ date(post.submitted) }}</time>
@@ -146,6 +146,7 @@
 </template>
 
 <script setup lang="ts">
+import type { BoardListItem } from "~/types/board"
 import { BookOpenIcon, MegaphoneIcon, PenLineIcon, SettingsIcon } from "lucide-vue-next"
 import BoardListChoices from "~/components/board/list/BoardListChoices.vue"
 import BoardListFooter from "~/components/board/list/BoardListFooter.vue"
@@ -161,6 +162,6 @@ const writeUrl = computed(() => {
 
 const featuredPost = computed(() => (page.value === 1 ? posts.value[0] : undefined))
 const remainingPosts = computed(() => (page.value === 1 ? posts.value.slice(1) : posts.value))
-const excerpt = (html: string) => recoverChars(stripTags(html)).trim()
+const excerpt = (post: BoardListItem) => recoverChars(post.summary || stripTags(post.content)).trim()
 
 </script>

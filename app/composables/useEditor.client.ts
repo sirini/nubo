@@ -14,9 +14,11 @@ export const appendPostExtras = (fd: FormData, param: Pick<EditorWriteParam, "fi
 }
 
 // 아이템 연결과 구매 정보를 게시글과 같은 요청에 싣는다.
-const appendExtras = (fd: FormData, param: EditorWriteParam) => {
+export const appendExtras = (fd: FormData, param: EditorWriteParam) => {
   if (param.itemUids) fd.append("itemUids", param.itemUids.join(","))
   appendPostExtras(fd, param)
+  if (param.summary !== undefined) fd.append("summary", param.summary)
+  if (param.cover !== undefined) fd.append("cover", param.cover)
   const deal = param.deal
   if (!deal) return
   fd.append("dealUrl", deal.url)

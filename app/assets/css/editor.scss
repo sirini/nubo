@@ -455,6 +455,24 @@
   min-height: 10rem;
 }
 
+.nubo-blocks .ProseMirror {
+  min-height: 18rem;
+  padding-bottom: 3rem;
+  outline: none;
+}
+
+.nubo-blocks .ProseMirror > :is(img, figure, [data-photo-row]) {
+  margin-block: 1rem;
+}
+
+.nubo-blocks .ProseMirror > p:only-child:has(> br.ProseMirror-trailingBreak:only-child)::before {
+  content: var(--placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
 // Keep line breaks in legacy plain-text comments without Firefox's pre-wrap/justify conflict.
 .nubo-comment {
   white-space: pre-wrap;

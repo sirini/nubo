@@ -9,6 +9,8 @@ import {
   NOTI_LEVEL_UP,
   NOTI_LIKE_COMMENT,
   NOTI_LIKE_POST,
+  NOTI_POST_PUBLISHED,
+  NOTI_PUBLISH_FAILED,
   NOTI_REMINDER,
   NOTI_REPLY_COMMENT,
   NOTI_SPOTLIGHT,
@@ -127,6 +129,18 @@ export const getNotificationPresentation = (
         callToAction: tr("noti.ctaLikePost", "게시글 보기"),
         own: true,
       }
+    case NOTI_POST_PUBLISHED:
+      return {
+        action: tr("noti.actionPublished", "예약한 글이 올라갔습니다"),
+        callToAction: tr("noti.ctaLikePost", "게시글 보기"),
+        own: true,
+      }
+    case NOTI_PUBLISH_FAILED:
+      return {
+        action: tr("noti.actionPublishFailed", "예약한 글을 올리지 못했습니다"),
+        callToAction: tr("noti.ctaPublishFailed", "임시 저장함에서 까닭 보기"),
+        own: true,
+      }
     case NOTI_STICKER_REVIEWED:
       return {
         action: tr("noti.actionStickerReviewed", "올린 이모티콘의 검토가 끝났습니다"),
@@ -169,13 +183,14 @@ export const getNotificationTarget = (notification: NotificationItem): string | 
   if (notification.type === NOTI_STICKER_REVIEWED) return "/sticker"
   if (notification.type === NOTI_SUGGESTION_NEW) return "/admin/suggestions"
   if (notification.type === NOTI_SUGGESTION_REVIEWED) return "/suggestion"
-  if (notification.type === NOTI_LEVEL_UP) return `/user/${notification.fromUser.uid}`
+  if (notification.type === NOTI_LEVEL_UP || notification.type === NOTI_PUBLISH_FAILED) return `/user/${notification.fromUser.uid}`
 
   if (notification.id && notification.postUid > 0) {
     const postPath = `/board/${encodeURIComponent(notification.id)}/${notification.postUid}`
     const showsPost: Noti[] = [
       NOTI_LIKE_POST, NOTI_TRADE_PRICE, NOTI_TRADE_STATUS,
       NOTI_DEAL_REPORT, NOTI_DEAL_CLOSED, NOTI_DEAL_POPULAR, NOTI_KEYWORD, NOTI_REMINDER, NOTI_SPOTLIGHT,
+      NOTI_POST_PUBLISHED,
     ]
     if (showsPost.includes(notification.type)) return postPath
     return `${postPath}#${notification.commentUid ? `comment-${notification.commentUid}` : "comments"}`

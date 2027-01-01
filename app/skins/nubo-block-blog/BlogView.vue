@@ -26,6 +26,8 @@
           {{ recoverChars(view.post.title) }}
         </h1>
 
+        <p v-if="view.post.summary" class="mt-5 max-w-[40em] text-base leading-7 sm:text-lg sm:leading-8">{{ recoverChars(view.post.summary) }}</p>
+
         <div class="mt-8 flex items-center gap-3">
           <Avatar class="size-10">
             <AvatarImage :src="view.post.writer.profile" alt="" />
@@ -163,6 +165,8 @@
       </div>
     </section>
 
+    <SimilarPosts class="mx-auto max-w-3xl border-t border-border/70 px-4 py-10 sm:px-6" />
+
     <ItemLinks class="mx-auto max-w-3xl px-4 sm:px-6" />
 
     <BlockBlogComments id="comments" class="scroll-mt-24" />
@@ -199,11 +203,13 @@ import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton
 import NearbyPosts from "~/components/board/view/NearbyPosts.vue"
 import PostEdited from "~/components/board/view/PostEdited.vue"
 import PostFields from "~/components/board/view/PostFields.vue"
+import SimilarPosts from "~/components/board/view/SimilarPosts.vue"
 import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"
 import PostFollowUp from "~/components/board/view/PostFollowUp.vue"
 import PostReportButton from "~/components/moderation/PostReportButton.vue"
 import { useNuboViewContext } from "~/providers/contexts/view"
+import { leadCover } from "~/utils/postMeta"
 import BlockBlogComments from "./components/BlockBlogComments.vue"
 import BlockBlogContent from "./components/BlockBlogContent.vue"
 import BlockBlogToc from "./components/BlockBlogToc.vue"
@@ -211,7 +217,7 @@ import BlockBlogToc from "./components/BlockBlogToc.vue"
 const { t } = useI18n()
 const { canEditPost, config, downloadFile, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
 const coverImage = computed(
-  () => view.value.images[0]?.thumbnail.large || view.value.post.cover || "",
+  () => view.value.images[0]?.thumbnail.large || leadCover(view.value.post.content, view.value.post.cover) || "",
 )
 
 let controller: AbortController | undefined

@@ -34,7 +34,6 @@ definePageMeta({ middleware: "auth" as never })
 const route = useRoute()
 const edit = useEditorStore()
 const trade = useTradeStore()
-const auth = useAuthStore()
 const boardId = computed(() => String(route.params.id || ""))
 const ready = ref(false)
 
@@ -60,9 +59,6 @@ onMounted(async () => {
   const draftUid = Number(route.query.draft)
   if (Number.isInteger(draftUid) && draftUid > 0 && !edit.config.anonymous) await edit.openDraft(draftUid)
 
-  if (auth.isLoggedIn) {
-  }
-
   ready.value = true
   window.addEventListener("pagehide", edit.flushDraft)
   document.addEventListener("visibilitychange", flushHiddenDraft)
@@ -84,6 +80,8 @@ watch(
     () => edit.linkedItems,
     () => edit.fieldValues,
     () => edit.poll,
+    () => edit.summary,
+    () => edit.cover,
   ],
   () => {
     if (ready.value) edit.saveDraft()

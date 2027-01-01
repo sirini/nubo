@@ -216,6 +216,8 @@ export type BoardListItem = BoardCommonPostItem & BoardCommonListItem & {
   // 사진이 있는지, 사진이 아닌 첨부 파일이 있는지. 목록에만 온다.
   hasImage?: boolean
   hasFile?: boolean
+  // 글쓴이가 적은 요약
+  summary?: string
 }
 
 // 게시글 목록보기용 기본값 정의
@@ -363,7 +365,11 @@ export type BoardViewResult = {
   scrapped?: boolean
   // 이 글을 가운데 둔 앞뒤 글. 최신순이고 이전 GOAPI에는 없다.
   nearby?: BoardListItem[]
+  // 같은 블로그에서 태그가 겹치는 글
+  similar?: SimilarPost[]
 }
+
+export type SimilarPost = { uid: number; title: string; cover: string; submitted: number }
 
 // 게시글 보기 반환 기본값 정의
 export const BOARD_VIEW_RESULT: BoardViewResult = {
@@ -498,6 +504,9 @@ export type WriteDraftParam = {
   items?: ItemLink[]
   fields?: Record<string, string>
   poll?: PollForm
+  summary?: string
+  // 본문에 든 사진 가운데 고른 표지. 비어 있으면 알아서 고른다.
+  cover?: string
   updatedAt?: number
   // 서버에 둔 임시 저장의 번호. 이어 쓰면 같은 자리에 다시 저장한다.
   savedUid?: number

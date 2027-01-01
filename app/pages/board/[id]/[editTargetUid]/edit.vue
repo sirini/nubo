@@ -96,6 +96,8 @@ watch(
     () => edit.linkedItems,
     () => edit.fieldValues,
     () => edit.poll,
+    () => edit.summary,
+    () => edit.cover,
   ],
   () => {
     if (ready.value) edit.saveEdit()

@@ -11,7 +11,7 @@ export const postSeo = (view: BoardViewResult, postUid: number): PageSeo | null 
   if (config.level.view > 0 || config.level.list > 0 || config.point.view < 0) return null
   return {
     title: recoverChars(post.title),
-    description: summarizeHtml(post.content) || summarizeHtml(post.deal?.previewDescription ?? ""),
+    description: recoverChars(post.summary ?? "") || summarizeHtml(post.content) || summarizeHtml(post.deal?.previewDescription ?? ""),
     image:
       (images[0] ? getPreviewImage(images[0].thumbnail.large) : "") ||
       post.cover ||

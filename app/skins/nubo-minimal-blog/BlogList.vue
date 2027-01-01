@@ -91,7 +91,7 @@
           </h2>
         </NuxtLink>
         <p class="mt-3.5 line-clamp-3 text-sm leading-7 text-muted-foreground sm:text-[15px]">
-          {{ excerpt(featuredPost.content) }}
+          {{ excerpt(featuredPost) }}
         </p>
         <div class="mt-6 flex items-center justify-between gap-4">
           <NuxtLink
@@ -152,7 +152,7 @@
             </h2>
           </NuxtLink>
           <p class="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
-            {{ excerpt(post.content) }}
+            {{ excerpt(post) }}
           </p>
           <div class="mt-4 flex items-center justify-between gap-4">
             <NuxtLink
@@ -205,6 +205,7 @@
 </template>
 
 <script setup lang="ts">
+import type { BoardListItem } from "~/types/board"
 import { BookOpenIcon, LogInIcon, MegaphoneIcon, MessageCircleIcon, PenLineIcon, SettingsIcon } from "lucide-vue-next"
 import BoardListChoices from "~/components/board/list/BoardListChoices.vue"
 import BoardListFooter from "~/components/board/list/BoardListFooter.vue"
@@ -216,6 +217,6 @@ const { config, isAdmin, isLoggedIn, notices, page, postUrl, posts } = useNuboLi
 
 const featuredPost = computed(() => (page.value === 1 ? posts.value[0] : undefined))
 const remainingPosts = computed(() => (page.value === 1 ? posts.value.slice(1) : posts.value))
-const excerpt = (html: string) => recoverChars(stripTags(html)).trim()
+const excerpt = (post: BoardListItem) => recoverChars(post.summary || stripTags(post.content)).trim()
 
 </script>

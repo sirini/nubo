@@ -33,7 +33,7 @@
         {{ recoverChars(view.post.title) }}
       </h1>
 
-      <p v-if="description" class="mt-4 line-clamp-2 text-base leading-7 text-muted-foreground sm:text-lg">
+      <p v-if="description" class="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">
         {{ description }}
       </p>
 
@@ -177,6 +177,8 @@
       </div>
     </section>
 
+    <SimilarPosts class="mx-auto max-w-3xl border-t border-border/70 px-4 py-10 sm:px-6" />
+
     <ItemLinks class="mx-auto max-w-3xl px-4 sm:px-6" />
 
     <MinimalBlogComments id="comments" class="scroll-mt-24" />
@@ -213,11 +215,13 @@ import BoardPostDeleteButton from "~/components/board/view/BoardPostDeleteButton
 import NearbyPosts from "~/components/board/view/NearbyPosts.vue"
 import PostEdited from "~/components/board/view/PostEdited.vue"
 import PostFields from "~/components/board/view/PostFields.vue"
+import SimilarPosts from "~/components/board/view/SimilarPosts.vue"
 import PostPoll from "~/components/board/view/PostPoll.vue"
 import ItemLinks from "~/components/item/ItemLinks.vue"
 import PostFollowUp from "~/components/board/view/PostFollowUp.vue"
 import PostReportButton from "~/components/moderation/PostReportButton.vue"
 import { useNuboViewContext } from "~/providers/contexts/view"
+import { leadCover } from "~/utils/postMeta"
 import MinimalBlogComments from "./components/MinimalBlogComments.vue"
 import MinimalBlogContent from "./components/MinimalBlogContent.vue"
 import MinimalBlogToc from "./components/MinimalBlogToc.vue"
@@ -225,11 +229,10 @@ import MinimalBlogToc from "./components/MinimalBlogToc.vue"
 const { t } = useI18n()
 const { canEditPost, config, downloadFile, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
 const coverImage = computed(
-  () => view.value.post.cover || view.value.images[0]?.thumbnail.large || "",
+  () => leadCover(view.value.post.content, view.value.post.cover) || view.value.images[0]?.thumbnail.large || "",
 )
-const description = computed(() =>
-  recoverChars(stripTags(view.value.post.content)).trim().slice(0, 180),
-)
+// 글쓴이가 적은 요약만 제목 아래에 둔다. 본문의 앞부분은 바로 아래에 나오므로 되풀이하지 않는다.
+const description = computed(() => recoverChars(view.value.post.summary ?? ""))
 
 let controller: AbortController | undefined
 const updateProgress = () => {

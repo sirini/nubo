@@ -4,7 +4,8 @@
     <div
       v-if="ed"
       ref="editorShellRef"
-      class="relative rounded-xl border border-border/80 bg-card transition-colors focus-within:border-foreground/30"
+      class="relative"
+      :class="blocks ? '' : 'rounded-xl border border-border/80 bg-card transition-colors focus-within:border-foreground/30'"
     >
       <div
         v-if="isUploading && profile === 'post'"
@@ -15,11 +16,12 @@
       </div>
 
       <div
-        class="z-20 rounded-t-xl border-b border-border/75 bg-background/95 backdrop-blur-md"
-        :class="profile === 'post' ? 'sticky top-14' : ''"
+        class="z-20 border-b border-border/75 bg-background/95 backdrop-blur-md"
+        :class="[profile === 'post' ? 'sticky top-14' : '', blocks ? '' : 'rounded-t-xl']"
       >
         <div
-          class="flex flex-wrap items-center gap-0.5 px-2 py-1.5"
+          class="flex items-center gap-0.5 py-1.5"
+          :class="blocks ? 'overflow-x-auto [scrollbar-width:none] *:shrink-0' : 'flex-wrap px-2'"
           role="toolbar"
           :aria-label="t('editor.toolbarAria')"
         >
@@ -54,6 +56,15 @@
           </div>
 
           <div class="mx-1 h-5 w-px bg-border/80" ></div>
+
+          <template v-if="blocks">
+            <Button type="button" size="sm" variant="ghost" class="h-8 w-8 cursor-pointer p-0" :title="t('block.insert')" :aria-label="t('block.insert')" @mousedown.prevent @click="blockLayer?.startHere()">
+              <PlusIcon class="size-4" />
+            </Button>
+            <Button type="button" size="sm" variant="ghost" class="h-8 w-8 cursor-pointer p-0" :title="t('block.handle')" :aria-label="t('block.handle')" @mousedown.prevent @click="blockLayer?.menuHere($event.currentTarget as HTMLElement)">
+              <LayoutListIcon class="size-4" />
+            </Button>
+          </template>
 
           <Select
             v-if="profile === 'post'"
@@ -111,6 +122,7 @@
             </Button>
 
             <Button
+              v-if="!blocks"
               type="button"
               size="sm"
               :variant="isStrike ? 'secondary' : 'ghost'"
@@ -124,7 +136,7 @@
             </Button>
 
             <Button
-              v-if="profile === 'post'"
+              v-if="profile === 'post' && !blocks"
               type="button"
               size="sm"
               :variant="isHighlight ? 'secondary' : 'ghost'"
@@ -194,7 +206,7 @@
             </Popover>
 
             <Button
-              v-if="profile === 'post'"
+              v-if="profile === 'post' && !blocks"
               type="button"
               size="sm"
               variant="ghost"
@@ -246,6 +258,7 @@
             </Button>
 
             <Button
+              v-if="!blocks"
               type="button"
               size="sm"
               :variant="isOrderedList ? 'secondary' : 'ghost'"
@@ -259,6 +272,7 @@
             </Button>
 
             <Button
+              v-if="!blocks"
               type="button"
               size="sm"
               :variant="isBlockquote ? 'secondary' : 'ghost'"
@@ -272,7 +286,7 @@
             </Button>
 
             <Button
-              v-if="profile === 'post'"
+              v-if="profile === 'post' && !blocks"
               type="button"
               size="sm"
               variant="ghost"
@@ -317,7 +331,7 @@
             </Button>
 
             <Button
-              v-if="profile === 'post'"
+              v-if="profile === 'post' && !blocks"
               type="button"
               size="sm"
               variant="ghost"
@@ -331,6 +345,7 @@
             </Button>
 
             <Button
+              v-if="!blocks"
               type="button"
               size="sm"
               :variant="isCode ? 'secondary' : 'ghost'"
@@ -344,7 +359,7 @@
             </Button>
 
             <Button
-              v-if="profile === 'post'"
+              v-if="profile === 'post' && !blocks"
               type="button"
               size="sm"
               :variant="isCodeBlock ? 'secondary' : 'ghost'"
@@ -358,7 +373,7 @@
             </Button>
 
             <NuboEditorTableMenu
-              v-if="profile === 'post'"
+              v-if="profile === 'post' && !blocks"
               :editor="ed"
               :active="isTable"
             />
@@ -413,13 +428,24 @@
 
       <EditorContent
         :editor="ed as unknown as Editor"
-        class="tiptap px-4 py-4 focus:outline-none sm:px-5 sm:py-5"
-        :class="profile === 'post' ? 'min-h-72' : 'min-h-28'"
+        class="tiptap focus:outline-none"
+        :class="[blocks ? 'nubo-blocks py-5' : 'px-4 py-4 sm:px-5 sm:py-5', profile === 'post' ? 'min-h-72' : 'min-h-28']"
+        :style="blocks ? { '--placeholder': JSON.stringify(t('block.placeholder')) } : undefined"
+      />
+
+      <BlockLayer
+        v-if="blocks"
+        ref="blockLayer"
+        :editor="ed as unknown as Editor"
+        :container="editorShellRef"
+        @photo="isImageUploadDialog = true"
+        @video="isYoutubeDialog = true"
       />
 
       <div
         v-if="profile === 'post'"
-        class="flex flex-wrap items-center justify-between gap-2 rounded-b-xl border-t border-border/60 bg-surface/50 px-3.5 py-2 text-[11px] text-muted-foreground"
+        class="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 py-2 text-[11px] text-muted-foreground"
+        :class="blocks ? '' : 'rounded-b-xl bg-surface/50 px-3.5'"
       >
         <div class="flex items-center gap-3 tabular-nums">
           <span>{{ t("editor.charCount", { count: charCount.toLocaleString() }) }}</span>
@@ -479,11 +505,13 @@ import {
   Highlighter as HighlighterIcon,
   Image as ImageIcon,
   Italic as ItalicIcon,
+  LayoutList as LayoutListIcon,
   Link as LinkIcon,
   List as ListIcon,
   ListOrdered as ListOrderedIcon,
   Minus as MinusIcon,
   Palette as PaletteIcon,
+  Plus as PlusIcon,
   Quote as QuoteIcon,
   Redo as RedoIcon,
   RemoveFormatting as RemoveFormattingIcon,
@@ -502,6 +530,7 @@ import { getCodeLanguageLabel } from "~/composables/useShiki"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { canJoinPhotos, isInPhotoRow } from "~/utils/editorBlocks"
 import type { AcceptableValue } from "reka-ui"
+import BlockLayer from "./BlockLayer.vue"
 import NuboEditorAiDrawer from "./NuboEditorAiDrawer.vue"
 import NuboEditorBubbleBar from "./NuboEditorBubbleBar.vue"
 import NuboEditorCodeBar from "./NuboEditorCodeBar.vue"
@@ -513,7 +542,8 @@ import NuboEditorTableMenu from "./NuboEditorTableMenu.vue"
 import NuboEditorYoutubeDialog from "./NuboEditorYoutubeDialog.vue"
 
 const props = withDefaults(
-  defineProps<{ modelValue: string; config: BoardConfig; profile?: EditorProfile }>(),
+  // blocks: 블로그의 글쓰기. 테두리 없이 쓰고 블록 메뉴와 왼쪽 단추를 켠다.
+  defineProps<{ modelValue: string; config: BoardConfig; profile?: EditorProfile; blocks?: boolean }>(),
   { profile: "post" },
 )
 const emit = defineEmits<{ (e: "update:modelValue", value: string): void }>()
@@ -555,6 +585,7 @@ const isTable = ref(false)
 const isImage = ref(false)
 const isCodeBlockActive = ref(false)
 const isYoutubeDialog = ref(false)
+const blockLayer = ref<InstanceType<typeof BlockLayer> | null>(null)
 const isAiDrawerOpen = ref(false)
 const aiInitialTab = ref<AiAssistAction>("review")
 const aiInitialSelection = ref("")
