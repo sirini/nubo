@@ -338,6 +338,7 @@ export const useEditorStore = defineStore("editor", () => {
 
   // 기존에 업로드했던 이미지 목록들 불러오기
   const loadInsertedImages = async (opt?: { reset: boolean }) => {
+    if (!config.value.uid) return void (insertedImages.value = [])
     try {
       if (opt?.reset) {
         insertedImages.value = []

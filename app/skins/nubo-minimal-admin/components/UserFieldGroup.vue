@@ -35,6 +35,7 @@
     <InputField name="name" label="이름" description="닉네임 입력" placeholder="홍길동" />
 
     <InputField
+      v-if="canSetPassword"
       name="password"
       label="비밀번호"
       :description="isModifying ? '(바꾸길 원할때만) 비번 입력' : '비밀번호 입력'"
@@ -42,6 +43,7 @@
     />
 
     <InputField
+      v-if="canSetPassword"
       name="confirmPassword"
       label="비번확인"
       description="비밀번호 재확인"
@@ -68,8 +70,11 @@ import InputField from "./InputField.vue"
 import InputSelect from "./InputSelect.vue"
 
 const values = useFormValues()
+const auth = useAuthStore()
 const { editPhoto } = usePhotoEditor()
 const isModifying = computed(() => values.value.userUid > 1)
+// 이미 있는 회원의 비밀번호는 최고 관리자만 바꾼다.
+const canSetPassword = computed(() => auth.isAdmin || !isModifying.value)
 const fileInputRef = ref<HTMLInputElement | null>(null)
 
 // 레벨 제한 목록

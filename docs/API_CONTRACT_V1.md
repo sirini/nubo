@@ -620,3 +620,16 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - `GET`·`PUT`·`DELETE /admin/system/ip-block`: `{items: [{uid, address, memo, created, expires}], current, unknown}`. 저장은 `{address, memo, days}`이고 `days` 0은 풀 때까지다. 주소는 `203.0.113.7`, `203.0.113.0/24`, `203.0.113.*`로 적는다. IPv4는 /16, IPv6는 /32보다 넓게 막을 수 없고, IPv6 주소 하나는 /64로 막는다.
 - 막은 주소에서 읽기는 되고, 가입·로그인·쓰기 요청에는 `this network address is blocked by the site administrator`가 온다. 소셜 로그인은 `/auth/login?oauth=blocked`로 돌려보낸다. 최고 관리자는 막지 않는다. 방문자 주소를 구분하지 못하는 서버(`unknown: true`)에서는 동작하지 않으므로 `NGINX_CLIENT_IP.md`를 먼저 따른다.
 - 운영 정책에 `forbiddenNames`와 `nameChangeDays`를 더했다. 어기면 `this name cannot be used`, `the name can be changed again in N days`가 온다. 첫 변경은 기다리지 않는다. 소셜 로그인으로 가입할 때 쓸 수 없는 이름이면 `회원 xxxxxxxx`로 가입된다.
+
+## 공지 창, 메뉴, 고정 화면, 운영자 (v2.9.0 준비)
+
+- `/skin/settings`에 `siteMenu`와 `sitePopups`(둘 다 JSON 문자열)가 더해진다. 정하지 않았으면 없다. `sitePopups`에는 지금 보여 줄 창만 담긴다.
+  - `siteMenu`: `{groups: [{id, label, boards: [{id, hidden}]}], links: [{key, label, url, hidden}]}`. 여기 없는 게시판과 메뉴는 원래 순서로 뒤에 둔다. `key`가 `link:`로 시작하면 운영자가 더한 메뉴이고 `url`은 `/`로 시작하거나 http(s) 주소다. 메뉴에서 숨긴 게시판도 주소로는 열린다.
+  - `sitePopups`: `[{uid, title, content, starts, ends, enabled, homeOnly}]`. 시각은 밀리초, `ends` 0은 끌 때까지다.
+- `GET /home/page/:slug`: 고정 화면 `{uid, slug, title, content, folded, hidden, created, modified}`. 공개하지 않은 화면은 최고 관리자와 `Site` 메뉴를 맡은 회원에게만 준다. `/home/sitemap`에 공개한 화면 `pages: [{slug, name, modified}]`가 더해진다.
+- 관리: `GET /admin/site/pages`, `GET`·`PUT`·`DELETE /admin/site/page`, `POST /admin/site/image`(`images[]`), `GET`·`PUT /admin/site/popups` `{popups}`, `PUT /admin/site/menu`. 공지 창과 메뉴는 전체를 한 번에 저장하며 60KB를 넘을 수 없다.
+- `GET`·`PUT /admin/staff` `{userUid, menus}`: 관리 메뉴를 맡긴다. 맡길 수 있는 것은 `Board`, `User`, `Badge`, `Report`, `Item`, `Sticker`, `Site`, `Logs`이고 빈 목록은 모두 거둔다. 맡은 메뉴는 로그인과 `/auth/load` 응답의 `adminMenus`에 실린다.
+  - 어떤 요청이 열리는지는 GOAPI `staff_service.go`의 `staffRoutes`에 적는다. **새 관리 요청은 여기 적기 전까지 최고 관리자만 쓸 수 있다.** 삭제, 비밀번호 변경, 탈퇴 회원, 감사 기록, 회원 목록 받기는 적지 않는다.
+  - 운영자가 최고 관리자, 다른 운영자, 자기 자신의 정보·권한·제재를 바꾸면 `only the site administrator can manage this member`가 온다.
+- `GET /admin/user/export`: 회원 목록 엑셀 파일(.xlsx). 최고 관리자만 쓸 수 있고 관리자 감사 기록에 남는다.
+- 게시판 `rule`에 `mailNewPost`를 더했다. 새 글이 올라오면 게시판 관리자에게 메일을 보낸다. 게시판마다 한 시간에 20통까지이고, 자기 글에는 보내지 않으며, 비밀글은 제목과 본문을 적지 않는다.

@@ -1,4 +1,5 @@
 import { toast } from "vue-sonner"
+import type { AdminMenu } from "~/types/admin"
 import type { BoardWriterLatestComment, BoardWriterLatestPost } from "~/types/board"
 import { CODE } from "~/types/common"
 import {
@@ -25,6 +26,8 @@ export const useAuthStore = defineStore("auth", () => {
   const isLoggedIn = computed(() => user.value.uid > 0)
   const isLoading = ref<boolean>(false)
   const isAdmin = computed(() => user.value.uid === 1)
+  // 최고 관리자가 이 회원에게 맡긴 관리 메뉴
+  const adminMenus = computed<AdminMenu[]>(() => user.value.adminMenus ?? [])
   const otherUser = ref<UserInfoResult>(USER_INFO_RESULT)
   const userLatestPosts = ref<BoardWriterLatestPost[]>([])
   const userLatestComments = ref<BoardWriterLatestComment[]>([])
@@ -168,6 +171,7 @@ export const useAuthStore = defineStore("auth", () => {
 
   return {
     isAdmin,
+    adminMenus,
     isLoggedIn,
     isLoading,
     user,

@@ -364,7 +364,7 @@
             />
           </div>
 
-          <template v-if="profile === 'post'">
+          <template v-if="hasAi">
             <div class="mx-1 h-5 w-px bg-border/80" ></div>
             <Button
               type="button"
@@ -403,6 +403,7 @@
         :editor="ed"
         :container="editorShellRef"
         :profile="profile"
+        :has-ai="hasAi"
         @open-link="isAddLinkDialog = true"
         @open-ai-polish="openAiPolishFromSelection"
       />
@@ -432,6 +433,7 @@
           </span>
           <span class="hidden sm:inline">{{ t("editor.supportHint") }}</span>
           <Button
+            v-if="hasAi"
             type="button"
             size="sm"
             variant="outline"
@@ -448,7 +450,7 @@
       <NuboEditorImageDialog v-if="profile === 'post'" />
       <NuboEditorYoutubeDialog v-if="profile === 'post'" v-model:open="isYoutubeDialog" :editor="ed" />
       <NuboEditorAiDrawer
-        v-if="profile === 'post'"
+        v-if="hasAi"
         v-model:open="isAiDrawerOpen"
         :editor="ed"
         :initial-tab="aiInitialTab"
@@ -517,6 +519,8 @@ const restrictionScopes = computed<SanctionScope[]>(() => {
   if (props.profile === "comment") return [SANCTION.COMMENT]
   return props.config.type === BOARD.TRADE ? [SANCTION.POST, SANCTION.TRADE] : [SANCTION.POST]
 })
+// 글쓰기 AI는 게시판에 쓰는 글에만 쓴다.
+const hasAi = computed(() => props.profile === "post" && props.config.uid > 0)
 const ed = shallowRef<Editor | null>(null)
 const editorShellRef = ref<HTMLElement | null>(null)
 

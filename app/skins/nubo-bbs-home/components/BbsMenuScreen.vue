@@ -49,7 +49,6 @@ import { boardIcon, linkIcon } from "~/utils/pixelIcons"
 defineProps<{ title: string }>()
 
 const { t, locale } = useI18n()
-const router = useRouter()
 const { menus, search, searchKeyword, siteLinks } = useNuboLayoutContext()
 
 const targets = computed(() => [
@@ -70,7 +69,7 @@ const message = ref("")
 const run = async () => {
   const command = parseBbsCommand(line.value, targets.value)
   message.value = ""
-  if (command.kind === "go") await router.push(command.to)
+  if (command.kind === "go") await navigateTo(command.to, { external: /^https?:/.test(command.to) })
   else if (command.kind === "search") {
     searchKeyword.value = command.keyword
     search(new Event("submit"))

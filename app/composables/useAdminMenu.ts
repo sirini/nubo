@@ -5,6 +5,7 @@ import {
   MailIcon,
   MessageCircleWarningIcon,
   PackageIcon,
+  PanelsTopLeftIcon,
   PaletteIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
@@ -22,6 +23,9 @@ export type AdminMenuGroup = { key: "overview" | "community" | "system"; title: 
 // 관리 화면의 메뉴 구성. 관리 화면 스킨은 틀만 다르게 그리고 메뉴는 여기서 함께 받는다.
 export const useAdminMenu = (current: MaybeRefOrGetter<AdminMenu>) => {
   const { t } = useI18n()
+  const auth = useAuthStore()
+  // 일부 메뉴만 맡은 회원에게는 맡은 것만 보인다.
+  const allowed = (menu: AdminMenu) => auth.isAdmin || !!auth.adminMenus?.includes(menu)
 
   const groups = computed<AdminMenuGroup[]>(() => {
     const source: { key: AdminMenuGroup["key"]; title: string; items: [string, AdminMenu, Component][] }[] = [
@@ -44,6 +48,7 @@ export const useAdminMenu = (current: MaybeRefOrGetter<AdminMenu>) => {
         title: t("admin.groupSystem"),
         items: [
           [t("admin.menuSystem"), "System", SlidersHorizontalIcon],
+          [t("admin.menuSite"), "Site", PanelsTopLeftIcon],
           [t("admin.menuAi"), "Ai", SparklesIcon],
           [t("admin.menuLogs"), "Logs", ShieldCheckIcon],
           [t("admin.menuSkin"), "Skin", PaletteIcon],
@@ -54,8 +59,8 @@ export const useAdminMenu = (current: MaybeRefOrGetter<AdminMenu>) => {
     return source.map((group) => ({
       key: group.key,
       title: group.title,
-      items: group.items.map(([label, value, icon]) => ({ label, value, icon, to: adminMenuPaths[value], number: ++number })),
-    }))
+      items: group.items.filter(([, value]) => allowed(value)).map(([label, value, icon]) => ({ label, value, icon, to: adminMenuPaths[value], number: ++number })),
+    })).filter((group) => group.items.length)
   })
 
   const items = computed(() => groups.value.flatMap((group) => group.items))

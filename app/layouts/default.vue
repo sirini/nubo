@@ -6,6 +6,7 @@
     <LegalFooter v-if="!homeHasPolicyLinks" />
     <UserAchievementCelebration />
     <ConsentSiteNotice />
+    <SiteNoticeWindow />
     <ConsentDialog v-if="auth.isLoggedIn" />
     <UserMemoDialog v-if="auth.isLoggedIn" />
     <LazyPhotoEditor v-if="photoRequest" :key="photoRequest.id" />

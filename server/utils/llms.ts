@@ -24,7 +24,10 @@ export const buildLlmsText = (
     `# ${plain(site.title)}`,
     ...(site.description || site.tagline ? ["", `> ${plain(site.description || site.tagline)}`] : []),
     ...(about ? ["", about.trim().replace(/^#+\s*/gm, "")] : []),
-    ...section("주요 화면", pages.filter((page) => page.title).map((page) => link(page.title!, page.path, page.text))),
+    ...section("주요 화면", [
+      ...pages.filter((page) => page.title).map((page) => link(page.title!, page.path, page.text)),
+      ...(source.pages ?? []).map((page) => link(page.name, `/page/${page.slug}`)),
+    ]),
     ...section(
       "게시판",
       source.boards.map((entry) => link(entry.name || entry.id, `${board(entry.id)}/page/1`, `${entry.info || ""} (RSS ${rssBase}/${encodeURIComponent(entry.id)})`)),

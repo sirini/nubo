@@ -40,10 +40,12 @@ export const useEditor = () => {
   // 에디터에서 삽입할 이미지들 업로드
   const uploadEditorImages = async (boardUid: number, files: File[]) => {
     const fd = new FormData()
-    fd.append("boardUid", boardUid.toString())
     for (const file of files) {
       fd.append("images[]", file)
     }
+    // 고정 화면과 공지 창은 게시판에 딸리지 않는다.
+    if (!boardUid) return await reqPost<Resp<string[]>>("/admin/site/image", fd)
+    fd.append("boardUid", boardUid.toString())
     return await reqPost<Resp<string[]>>("/editor/upload/images", fd)
   }
 

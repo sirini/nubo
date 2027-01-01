@@ -9,7 +9,7 @@ import AdminSection from "../../app/pages/admin/[section].vue"
 import AdminBoard from "../../app/pages/admin/board/[id].vue"
 
 const mocks = vi.hoisted(() => ({
-  auth: { isLoggedIn: false, isAdmin: false, getInitUserInfo: vi.fn() },
+  auth: { isLoggedIn: false, isAdmin: false, adminMenus: [] as string[], getInitUserInfo: vi.fn() },
   menuSources: [] as Array<() => string>,
 }))
 mockNuxtImport("useAuthStore", () => () => mocks.auth)
@@ -45,6 +45,18 @@ describe("admin access", () => {
     await vi.waitFor(() => expect(wrapper.find("[data-admin-panel]").exists()).toBe(true))
     expect(wrapper.element).toBe(root)
     wrapper.unmount()
+  })
+
+  it("opens only the menus a member was given", async () => {
+    Object.assign(mocks.auth, { isLoggedIn: true, isAdmin: false, adminMenus: ["Report"] })
+    const given = await mountSuspended(AdminPage, { route: "/admin/reports", props: { menu: "Report" } })
+    await vi.waitFor(() => expect(given.find("[data-admin-panel]").exists()).toBe(true))
+    given.unmount()
+    const other = await mountSuspended(AdminPage, { route: "/admin/members", props: { menu: "User" } })
+    await vi.waitFor(() => expect(other.find('[role="alert"]').exists()).toBe(true))
+    expect(other.find("[data-admin-panel]").exists()).toBe(false)
+    other.unmount()
+    mocks.auth.adminMenus = []
   })
 
   it("denies a signed-in user without administrator privileges", async () => {

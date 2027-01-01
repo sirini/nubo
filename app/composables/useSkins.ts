@@ -116,6 +116,8 @@ export const useSkins = () => {
           legalInstalled: response.result?.legalInstalled ?? "",
           legalSchedule: response.result?.legalSchedule ?? "",
           newsletterIntro: response.result?.newsletterIntro ?? "",
+          siteMenu: response.result?.siteMenu ?? "",
+          sitePopups: response.result?.sitePopups ?? "",
         }
         for (const type of Object.keys(defaults) as AdminSkinType[]) {
           const requested = response.result?.[type]

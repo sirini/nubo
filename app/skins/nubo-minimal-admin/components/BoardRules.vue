@@ -43,6 +43,7 @@ const CHECKS: { key: Keys<boolean>; name: string; hint: string }[] = [
   { key: "ownOnly", name: "내 글만 보이기", hint: "1:1 문의처럼 씁니다. 회원은 공지와 자기 글만 보고, 게시판 관리자는 모든 글을 봅니다." },
   { key: "alwaysSecret", name: "항상 비밀글", hint: "앞으로 쓰거나 고치는 글이 비밀글이 됩니다. 목록에는 비밀글이라고 나옵니다." },
   { key: "lockCommented", name: "댓글이 달린 글 잠그기", hint: "다른 회원이 댓글을 단 글은 글쓴이가 고치거나 지울 수 없습니다." },
+  { key: "mailNewPost", name: "새 글을 메일로 알리기", hint: "새 글이 올라오면 이 게시판의 관리자에게 메일을 보냅니다. 한 시간에 20통까지만 보내고, 비밀글의 내용은 적지 않습니다." },
 ]
 const NUMBERS: { key: Keys<number>; name: string; max: number }[] = [
   { key: "lockDays", name: "며칠 지난 글과 댓글을 잠글까요?", max: 36500 },

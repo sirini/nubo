@@ -1,12 +1,12 @@
 {
   "title": "Privacy Policy",
-  "effective": "2026-12-28",
-  "summary": "How we handle contact emails, newsletters, and consent records",
+  "effective": "2027-01-01",
+  "summary": "Edit history, blocked network addresses, and what delegated operators can access",
   "changes": [
-    "If you choose to receive newsletters, we use your email address and nickname to send them.",
-    "You can set a separate contact email. It is deleted as soon as you remove it or delete your account.",
-    "We record your agreement to the Terms and your newsletter choices. After account deletion they are kept separately with the other withdrawal records.",
-    "We check with our email provider which addresses bounced, and do not send mail to them."
+    "When a post is edited, we keep up to 30 earlier versions. Only the author and administrators can see them, and the author can delete them.",
+    "Administrators can block a network address for a set period to stop abuse.",
+    "The top administrator can delegate some admin tasks to members. We describe what those members can and cannot see.",
+    "Board managers can be told about new posts by email."
   ],
   "intro": "The operator discloses the categories, purposes, retention, destruction, and user rights procedures for personal data processed to provide account and photo-community features. Contact details and deployment-specific disclosures appear below.",
   "sections": [
@@ -31,8 +31,10 @@
       "title": "3. Posts, Photos, and Activity Data",
       "paragraphs": [
         "Posts, photos, files, titles, body text, tags, comments, profiles, reactions, direct messages, reports, blocks, and notification states are processed to deliver features, search, display, safety actions, and inquiry handling. Direct messages are delivered to the recipient and are not presented as end-to-end encrypted secret storage.",
+        "When a post is edited, we keep the earlier title and body, who edited it, and when, for up to the last 30 edits of each post. This lets a mistaken edit be undone and facts be checked in a dispute. Only the author, the managers of that board, and the top administrator can see these versions. Authors can delete versions they do not want kept, or ask an administrator if board rules have locked the post. The versions are deleted together with the post or the account.",
         "Faces, voices, names, emails, affiliations, or locations appearing in public photos or posts may constitute personal data if they identify an individual. Confirm you have a lawful basis before posting others' information and mask unnecessary identifiers. Data subjects may request removal of disclosures.",
-        "Check-in dates, completed daily activities, points, and levels are processed to give rewards and prevent duplicate payment. Keywords and reminders you set are used only to send you alerts and can be removed from your profile at any time."
+        "Check-in dates, completed daily activities, points, and levels are processed to give rewards and prevent duplicate payment. Keywords and reminders you set are used only to send you alerts and can be removed from your profile at any time.",
+        "Depending on board settings, a new post may be emailed to the board manager with the author's nickname, the title, and the beginning of the body. For secret posts, the title and body are left out of the email."
       ]
     },
     {
@@ -49,7 +51,8 @@
         "Information is collected through user inputs and feature usage such as registration, login, profile edits, uploads, comments, messages, reports, and inquiries. Depending on server and proxy configuration, access IPs, timestamps, paths, errors, and security logs may be recorded.",
         "If mobile push notifications are enabled, installation identifiers and device details required for delivery are processed and can be managed in device settings. Deployment-specific log items, retention periods, and external integrations are disclosed below.",
         "Legacy visit statistics store only internal member IDs and visit timestamps without user IPs. The actual status, fields, and retention of security and operational logs are shown in the Operational Status section above.",
-        "Visitor access logs record timestamp, page path, raw IP address, and—when signed in—the server-verified internal member ID. Search keywords in search paths, password-reset verification codes, and URL query strings are excluded. These logs are accessible only to administrators for security response, traffic auditing, and lawful disclosure, are not automatically purged by elapsed time or account deletion, and are retained under restricted access. Neither the NUBO admin console nor the API provides a log-deletion feature. The same retention principle applies to admin page visits and admin audit logs.",
+        "Visitor access logs record timestamp, page path, raw IP address, and—when signed in—the server-verified internal member ID. Search keywords in search paths, password-reset verification codes, and URL query strings are excluded. These logs are accessible only to the top administrator and operators assigned to access logs for security response, traffic auditing, and lawful disclosure, are not automatically purged by elapsed time or account deletion, and are retained under restricted access. Neither the NUBO admin console nor the API provides a log-deletion feature. The same retention principle applies to admin page visits and admin audit logs.",
+        "Administrators can block network addresses used for abuse such as spam or attacks. We record the address, the reason, who blocked it and when, and how long the block lasts. Signing up, signing in, and writing posts or comments are not possible from a blocked address. The record is deleted when the block is lifted, and expired records are cleared the next time an address is blocked. If you share an address that was blocked by mistake, please tell us through the contact below.",
         "When you agree to the Terms, acknowledge this policy or a notice of changes, or choose or change your newsletter setting, we record the time, the date of the document, your choice, the screen where you made it, and the wording shown to you. We do this to confirm your agreement and respect your choice, and you can see your own records in your profile."
       ]
     },
@@ -130,6 +133,7 @@
       "title": "15. Security Measures and Incident Response",
       "paragraphs": [
         "The operator implements safeguards appropriate to the deployment environment, including role-based access control, credential protection, security updates, administrative access restrictions, log reviews, and backup management. Passwords are stored as hashes.",
+        "The top administrator can delegate some admin tasks, such as boards, members, reports, or access logs, to members. They can see member data only as far as the task requires. For example, a member manager can see email addresses, nicknames, levels, restrictions, and consent records. Only the top administrator can change passwords, delete accounts, download the member list, send bulk email, or view withdrawal records and admin audit logs.",
         "Unverified guarantees such as 24/7 monitoring or universal encryption are not claimed. Confirmed breaches are handled with mitigation and statutory notifications. Users should also sign out on shared devices and never share credentials.",
         "Admin audit logs record administrator ID, access timestamp and address, identifiable target member IDs, route/result, and CSV export purpose, with HMAC chaining, daily sealing, and monthly review tracking. Separate access controls and backups are maintained by the operator."
       ]

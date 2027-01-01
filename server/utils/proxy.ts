@@ -83,12 +83,15 @@ export const sessionExpired = (event: H3Event) => {
   return { success: false, error: "Session Expired", code: CODE.EXPIRED, result: null }
 }
 
+// 그대로 내려받게 하는 파일
+const FILE_TYPES = ["text/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]
+
 export const safeProxyRequest = async (event: H3Event, targetUrl: string) => {
   const config = useRuntimeConfig()
   const token = getCookie(event, AUTH_KEY)
   const method = event.node.req.method
   const query = getQuery(event)
-  const binaryCSV = query.format === "csv" && /\/admin\/system\/(logs|audit|visits)$/.test(targetUrl)
+  const binaryFile = (query.format === "csv" && /\/admin\/system\/(logs|audit|visits)$/.test(targetUrl)) || targetUrl.endsWith("/admin/user/export")
   const contentType = getHeader(event, "content-type")
   const peer = trustedRequestPeer(event)
   const peerHeader: Record<string, string> = peer ? { "X-Real-IP": peer } : {}
@@ -109,7 +112,7 @@ export const safeProxyRequest = async (event: H3Event, targetUrl: string) => {
       ...peerHeader,
       ...(contentType ? { "content-type": contentType } : {}), // 원본 멀티파트 헤더 토스
     },
-    responseType: binaryCSV ? "arrayBuffer" : undefined,
+    responseType: binaryFile ? "arrayBuffer" : undefined,
     ignoreResponseError: true,
   })
 
@@ -135,7 +138,7 @@ export const safeProxyRequest = async (event: H3Event, targetUrl: string) => {
           ...peerHeader,
           ...(contentType ? { "content-type": contentType } : {}),
         },
-        responseType: binaryCSV ? "arrayBuffer" : undefined,
+        responseType: binaryFile ? "arrayBuffer" : undefined,
         ignoreResponseError: true,
       })
       if (response.status === 401) return sessionExpired(event)
@@ -151,8 +154,9 @@ export const safeProxyRequest = async (event: H3Event, targetUrl: string) => {
   setResponseStatus(event, response.status)
 
   forwardSetCookies(event, response.headers)
-  if (response.headers.get("content-type")?.startsWith("text/csv")) {
-    setHeader(event, "Content-Type", "text/csv; charset=utf-8")
+  const fileType = FILE_TYPES.find((type) => response.headers.get("content-type")?.startsWith(type))
+  if (fileType) {
+    setHeader(event, "Content-Type", fileType === "text/csv" ? "text/csv; charset=utf-8" : fileType)
     setHeader(event, "Cache-Control", "no-store")
     const timezone = response.headers.get("x-nubo-log-timezone")
     if (timezone) setHeader(event, "X-Nubo-Log-Timezone", timezone)
@@ -160,8 +164,8 @@ export const safeProxyRequest = async (event: H3Event, targetUrl: string) => {
     if (disposition) setHeader(event, "Content-Disposition", disposition)
   }
 
-  if (binaryCSV && response._data instanceof ArrayBuffer) {
-    if (response.headers.get("content-type")?.startsWith("text/csv")) {
+  if (binaryFile && response._data instanceof ArrayBuffer) {
+    if (fileType) {
       // Response.text() strips the UTF-8 BOM; pass bytes unchanged for spreadsheet downloads.
       return new Uint8Array(response._data)
     }

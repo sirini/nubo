@@ -1,13 +1,14 @@
 <template>
   <div class="flex w-full bg-background h-full">
     <main class="flex-1 flex flex-col min-w-0">
-      <header class="flex h-16 items-center justify-end border-b bg-card p-4 md:justify-between">
+      <header class="flex min-h-16 items-center justify-end border-b bg-card p-4 md:justify-between">
         <div class="hidden items-center gap-3 md:flex">
           <ComponentIcon class="w-5 h-5" />
           <h2 class="text-xl font-bold">사용자 관리</h2>
         </div>
-        <div class="flex gap-2">
-          <Button v-if="panel === 'list'" variant="outline" size="sm" class="cursor-pointer sm:size-default" @click="changePanel('withdrawn')">
+        <div class="flex flex-wrap justify-end gap-2">
+          <MemberExport v-if="auth.isAdmin && panel === 'list'" />
+          <Button v-if="auth.isAdmin && panel === 'list'" variant="outline" size="sm" class="cursor-pointer sm:size-default" @click="changePanel('withdrawn')">
             <ArchiveIcon class="w-4 h-4" />
             <span>{{ t("admin.withdrawnButton") }}</span>
           </Button>
@@ -33,6 +34,7 @@
 
       <div>
         <SignupInvites v-if="panel !== 'withdrawn'" />
+        <StaffList v-if="auth.isAdmin && panel === 'list'" @pick="(uid) => changePanel('edit', uid)" />
         <WithdrawnMembers v-if="panel === 'withdrawn'" />
         <UserNew v-else-if="panel === 'new'" :change-panel="changePanel" />
         <UserEdit
@@ -51,6 +53,8 @@
 <script setup lang="ts">
 import { ArchiveIcon, ComponentIcon, ListIcon, PlusIcon } from "lucide-vue-next"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
+import MemberExport from "./components/MemberExport.vue"
+import StaffList from "./components/StaffList.vue"
 import UserEdit from "./components/UserEdit.vue"
 import UserList from "./components/UserList.vue"
 import UserNew from "./components/UserNew.vue"
@@ -62,6 +66,7 @@ defineOptions({ name: "NuboAdminUser" })
 
 type Panel = "list" | "new" | "edit" | "withdrawn"
 const { t } = useI18n()
+const auth = useAuthStore()
 const selectedUserUid = ref<number>(0)
 const panel = ref<Panel>("list")
 const { loadInitUserList } = useNuboAdminContext()

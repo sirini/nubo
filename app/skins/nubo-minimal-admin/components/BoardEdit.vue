@@ -22,7 +22,7 @@
           </Button>
         </CommonVTooltip>
 
-        <CommonVTooltip :content="`${selectedBoardId} 게시판을 삭제합니다`">
+        <CommonVTooltip v-if="auth.isAdmin" :content="`${selectedBoardId} 게시판을 삭제합니다`">
           <Button
             type="button"
             variant="ghost"
@@ -68,6 +68,7 @@ import { useBoardFormSchema } from "./boardFormSchema"
 import { createBoardEditInitialValues } from "./boardFormValues"
 
 const schema = useBoardFormSchema()
+const auth = useAuthStore()
 const { getBoardConfig, modifyBoard, openBoardRemoveConfirmDialog } = useNuboAdminContext()
 const props = defineProps<{
   selectedBoardId: string

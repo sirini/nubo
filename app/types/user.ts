@@ -1,3 +1,5 @@
+import type { AdminMenu } from "./admin"
+
 // localStorage 키 값 정의
 export const USER_INFO_KEY = "nuboUserInfo"
 
@@ -8,6 +10,8 @@ export type UserMyResult = UserInfoResult & {
   locale?: string
   token: string
   refresh: string
+  /** 일부 관리 메뉴만 맡은 회원에게만 있다. */
+  adminMenus?: AdminMenu[]
 }
 
 // (공개된) 사용자 정보 기본값

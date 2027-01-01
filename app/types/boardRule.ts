@@ -8,6 +8,7 @@ export type BoardRule = {
   maxLength: number
   maxFiles: number
   maxFileMb: number
+  mailNewPost: boolean
 }
 
 export const BOARD_RULE: BoardRule = {
@@ -19,6 +20,7 @@ export const BOARD_RULE: BoardRule = {
   maxLength: 0,
   maxFiles: 0,
   maxFileMb: 0,
+  mailNewPost: false,
 }
 
 export type BoardRuleParam = { boardUid: number; rule: BoardRule; header: string; footer: string }

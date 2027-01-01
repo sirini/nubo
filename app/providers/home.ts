@@ -7,6 +7,7 @@ import { toast } from "vue-sonner"
 
 export const useHomeProvider = (): NuboHomeContext => {
   const home = useHomeStore()
+  const { menus } = useSiteMenu()
   const auth = useAuthStore()
   const { loadBoardView, loadInitBoardList, loadInitBoardView, reaction } = useBoard()
   const { getBoardConfig } = useEditor()
@@ -68,7 +69,7 @@ export const useHomeProvider = (): NuboHomeContext => {
       set: (val: boolean) => (home.isLanding = val),
     }),
     isLastPost: computed(() => home.isLastPost),
-    menus: computed(() => home.menus),
+    menus,
     posts: computed(() => home.posts),
     option: computed(() => home.option),
     optionLabels: computed(() => home.optionLabels),

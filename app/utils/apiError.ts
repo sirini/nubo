@@ -115,6 +115,16 @@ const knownErrors: [string, MessageKey][] = [
   ["too many blocked addresses", "apiError.ipLimit"],
   ["blocked address not found", "apiError.ipGone"],
   ["this name cannot be used", "apiError.nameForbidden"],
+  ["page not found", "apiError.pageMissing"],
+  ["invalid page address, title or content", "apiError.pageInvalid"],
+  ["the page address is already in use", "apiError.pageTaken"],
+  ["too many pages", "apiError.pageMany"],
+  ["invalid notice window", "apiError.popupInvalid"],
+  ["invalid site menu", "apiError.menuInvalid"],
+  ["this admin menu cannot be delegated", "apiError.staffMenu"],
+  ["this member cannot run admin menus", "apiError.staffMember"],
+  ["only the site administrator can manage this member", "apiError.staffTarget"],
+  ["only the site administrator can change member passwords", "apiError.staffPassword"],
 ]
 
 // 숫자가 들어간 이유

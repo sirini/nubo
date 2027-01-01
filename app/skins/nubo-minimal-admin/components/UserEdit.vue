@@ -23,7 +23,7 @@
           </Button>
         </CommonVTooltip>
 
-        <CommonVTooltip :content="`${user.name} 사용자 계정을 삭제합니다`">
+        <CommonVTooltip v-if="auth.isAdmin" :content="`${user.name} 사용자 계정을 삭제합니다`">
           <Button
             type="button"
             variant="ghost"
@@ -48,6 +48,7 @@
     </form>
     <UserBadgeManager v-if="user.uid" :user-uid="user.uid" />
     <UserConsents v-if="user.uid" :user-uid="user.uid" />
+    <StaffMenus v-if="auth.isAdmin && user.uid > 1" :user-uid="user.uid" />
   </div>
 </template>
 
@@ -61,12 +62,14 @@ import UserFieldGroup from "./UserFieldGroup.vue"
 import { useUserFormSchema } from "./userFormSchema"
 import UserPermissionFieldGroup from "./UserPermissionFieldGroup.vue"
 import UserBadgeManager from "./UserBadgeManager.vue"
+import StaffMenus from "./StaffMenus.vue"
 import UserConsents from "./UserConsents.vue"
 
 const props = defineProps<{
   selectedUserUid: number
   changePanel: (panel: "list") => void
 }>()
+const auth = useAuthStore()
 const schema = useUserFormSchema()
 const {
   changeUserPermission,

@@ -51,6 +51,7 @@
         <div class="flex gap-2">
           <BoardChangeGroupAdminDialog />
           <CommonVTooltip
+            v-if="auth.isAdmin"
             :content="`${groupInfo.config.id} 그룹을 삭제합니다 (기본 그룹은 삭제 불가)`"
           >
             <Button
@@ -141,6 +142,7 @@ defineOptions({ name: "NuboAdminBoard" })
 
 type Panel = "list" | "new" | "edit"
 const route = useRoute()
+const auth = useAuthStore()
 const selectedGroupId = ref<string>("")
 const selectedBoardId = ref<string>("")
 const panel = ref<Panel>("list")

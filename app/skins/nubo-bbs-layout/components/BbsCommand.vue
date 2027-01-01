@@ -63,7 +63,6 @@ import { parseBbsCommand } from "~/utils/bbsCommand"
 
 const { t } = useI18n()
 const route = useRoute()
-const router = useRouter()
 const { menus, search, searchKeyword, siteLinks } = useNuboLayoutContext()
 
 const open = ref(false)
@@ -82,7 +81,7 @@ const targets = computed(() => [
 
 const go = async (to: string) => {
   open.value = false
-  await router.push(to)
+  await navigateTo(to, { external: /^https?:/.test(to) })
 }
 
 const move = (step: number) => {

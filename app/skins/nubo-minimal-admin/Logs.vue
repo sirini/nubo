@@ -5,7 +5,7 @@
     <VisitStatistics />
     <IpBlocks ref="blocks" />
     <div class="flex flex-wrap items-end gap-3">
-      <label class="space-y-1 text-sm">기록 유형<select v-model="kind" class="block rounded-md border bg-background px-3 py-2" @change="offset = 0; load()"><option value="visits">방문자 접속 기록</option><option value="logs">단기 운영 로그</option><option value="audit">관리자 감사 기록</option></select></label>
+      <label class="space-y-1 text-sm">기록 유형<select v-model="kind" class="block rounded-md border bg-background px-3 py-2" @change="offset = 0; load()"><option value="visits">방문자 접속 기록</option><option value="logs">단기 운영 로그</option><option v-if="auth.isAdmin" value="audit">관리자 감사 기록</option></select></label>
       <label class="space-y-1 text-sm">조회 날짜 (KST)<input v-model="day" type="date" class="block rounded-md border bg-background px-3 py-2" @change="offset = 0; load()" /></label>
       <Button variant="outline" :disabled="pending" @click="load">조회</Button>
       <label class="space-y-1 text-sm">CSV 제출 목적<select v-model="exportPurpose" class="block rounded-md border bg-background px-3 py-2"><option value="privacy-review">개인정보 보호 점검</option><option value="incident-response">보안 사고 대응</option><option value="authority-submission">권한 있는 기관 제출</option></select></label>
@@ -53,6 +53,7 @@ const purposeLabels: Record<string, string> = {
   "retention-policy": "조직의 보관 정책에 따른 정리", "privacy-request": "개인정보 처리 요청 조치", "test-cleanup": "테스트 기록 정리",
 }
 const config = useRuntimeConfig()
+const auth = useAuthStore()
 const blocks = ref<InstanceType<typeof IpBlocks>>()
 const kind = ref("visits")
 const exportPurpose = ref("privacy-review")

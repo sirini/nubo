@@ -103,7 +103,7 @@
         <RemoveFormattingIcon class="size-3.5" />
       </Button>
 
-      <template v-if="profile === 'post'">
+      <template v-if="hasAi">
         <div class="mx-0.5 h-4 w-px bg-border/80" ></div>
         <Button
           type="button"
@@ -140,6 +140,7 @@ const props = defineProps<{
   editor: Editor
   container: HTMLElement | null
   profile: EditorProfile
+  hasAi: boolean
 }>()
 
 const emit = defineEmits<{

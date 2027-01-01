@@ -45,7 +45,7 @@
         </TableCell>
         <TableCell class="text-center">
           <div class="flex items-center justify-center gap-2">
-            <CommonVTooltip :content="`${user.name} 계정을 삭제합니다`">
+            <CommonVTooltip v-if="auth.isAdmin" :content="`${user.name} 계정을 삭제합니다`">
               <Button
                 variant="outline"
                 size="icon"
@@ -80,6 +80,7 @@ import { Settings2Icon, Trash2Icon } from "lucide-vue-next"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
 import UserListFooter from "./UserListFooter.vue"
 
+const auth = useAuthStore()
 const { userList, openUserRemoveConfirmDialog } = useNuboAdminContext()
 
 defineProps<{ changePanel: (panel: "edit", userUid: number) => void | Promise<void> }>()

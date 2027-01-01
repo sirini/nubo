@@ -33,6 +33,14 @@ export const legalVersions: Record<LegalKind, { version: string; change: LegalCh
   ],
   privacy: [
     {
+      version: "2027-01-01",
+      change: "minor",
+      notice: {
+        ko: "연락받을 메일과 소식 받기, 글 수정 기록, 접속 주소 막기를 어떻게 다루는지 적었어요.",
+        en: "We explain how we handle contact emails, newsletters, edit history, and blocked network addresses.",
+      },
+    },
+    {
       version: "2026-12-28",
       change: "minor",
       notice: {

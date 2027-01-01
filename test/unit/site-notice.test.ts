@@ -33,9 +33,16 @@ describe("policy versions", () => {
 
   it("switches on the effective date", () => {
     const before = legalOn(both, "2027-01-07").privacy
-    expect([before.current.version, before.upcoming?.effective, before.draft]).toEqual(["2026-12-25", "2027-01-08", undefined])
+    expect([before.current.version, before.upcoming?.effective, before.draft?.version]).toEqual(["2026-12-25", "2027-01-08", "2027-01-01"])
     const after = legalOn(both, "2027-01-08").privacy
     expect([after.current.version, after.current.effective, after.upcoming]).toEqual([NEW, "2027-01-08", undefined])
+  })
+
+  it("shows the newest scheduled document while an older one waits for its date", () => {
+    const schedule = { privacy: { [NEW]: "2027-01-06", "2027-01-01": "2027-01-10" } }
+    const waiting = legalOn(schedule, "2027-01-07").privacy
+    expect([waiting.current.version, waiting.upcoming?.version]).toEqual([NEW, "2027-01-01"])
+    expect(legalOn(schedule, "2027-01-10").privacy.current.version).toBe("2027-01-01")
   })
 
   it("applies bundled documents at once on a new site", () => {

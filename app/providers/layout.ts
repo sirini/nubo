@@ -9,20 +9,14 @@ export const useLayoutProvider = (): NuboLayoutContext => {
   const auth = useAuthStore()
   const home = useHomeStore()
   const { t } = useI18n()
-  const { hasItems } = useItemKinds()
-  const { available: hasInstallGuide } = useInstallGuide()
-  const { links: skinLinks } = useSkinPages()
+  const { links, menus } = useSiteMenu()
 
   return {
-    isAdmin: computed(() => auth.isAdmin),
+    isAdmin: computed(() => auth.isAdmin || !!auth.adminMenus?.length),
     isLoggedIn: computed(() => auth.isLoggedIn),
     user: computed(() => auth.user),
-    menus: computed(() => home.menus),
-    siteLinks: computed(() => [
-      ...skinLinks.value,
-      ...(hasItems.value ? [{ key: "items", label: t("item.listTitle"), to: "/item" }] : []),
-      ...(hasInstallGuide.value ? [{ key: "install", label: t("hub.navInstall"), to: "/install" }] : []),
-    ]),
+    menus,
+    siteLinks: links,
     accountLinks: computed(() => [
       { key: "new", label: t("feed.title"), to: "/new" },
       ...(home.menus.some((group) => group.boards.some((board) => board.type === BOARD.TRADE))

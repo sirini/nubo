@@ -4,7 +4,7 @@
 export type ImportedLink = { to: string } | { id: string } | { board: string } | { board: string; id: string } | { board: string; slug: string }
 
 // NUBO가 쓰는 첫 칸. 같은 이름의 게시판이 있었더라도 NUBO 화면이 우선한다.
-const OWN_PAGES = new Set(["admin", "api", "auth", "board", "goapi", "item", "search", "trade", "upload", "user"])
+const OWN_PAGES = new Set(["admin", "api", "auth", "board", "goapi", "item", "page", "search", "trade", "upload", "user"])
 const BOARD = /^[A-Za-z0-9_]{1,30}$/
 // 라이믹스의 게시판 주소에는 -도 쓸 수 있다.
 const MID = /^[A-Za-z0-9_-]{1,40}$/
