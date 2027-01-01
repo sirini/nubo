@@ -25,6 +25,9 @@ describe("표지", () => {
   it("본문에 나오는 표지는 위에 또 보여 주지 않는다", () => {
     expect(leadCover(html, A.replace("2048", "1024"))).toBe("")
     expect(leadCover(html, "/upload/thumbnails/a.webp")).toBe("/upload/thumbnails/a.webp")
+    const moved = '<img src="/upload/images/2020/01/01/0123456789abcdef.webp">'
+    expect(leadCover(moved, "/upload/thumbnails/2020/01/01/t01234567.webp")).toBe("")
+    expect(leadCover(moved, "/upload/thumbnails/2020/01/01/t89abcdef.webp")).toBe("/upload/thumbnails/2020/01/01/t89abcdef.webp")
   })
 })
 

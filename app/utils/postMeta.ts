@@ -20,5 +20,12 @@ export const coverToSave = (html: string, picked: string, hasAttachedPhoto: bool
   return smallBodyPhoto(photo)
 }
 
+// 다른 사이트에서 옮겨 온 표지는 본문 사진과 이름의 앞 여덟 글자가 같다.
+const importedCover = /\/t([0-9a-f]{8})\.webp$/
+
 /** 본문 위에 크게 보여 줄 표지. 바로 아래 본문에 같은 사진이 나오면 두 번 보이지 않게 뺀다. */
-export const leadCover = (html: string, cover: string) => (coverPhoto(html, cover) ? "" : cover)
+export const leadCover = (html: string, cover: string) => {
+  const name = isOwnCover(cover) ? cover.match(importedCover)?.[1] : undefined
+  const repeated = name ? bodyPhotos(html).some((src) => new RegExp(`/${name}[0-9a-f]{8}\\.`).test(src)) : coverPhoto(html, cover)
+  return repeated ? "" : cover
+}
