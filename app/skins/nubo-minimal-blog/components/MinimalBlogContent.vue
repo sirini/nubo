@@ -120,4 +120,10 @@ watch(locale, syncCopyLabels)
   border-radius: 0.625rem;
   object-fit: contain;
 }
+.minimal-blog-prose :deep(img[data-align="left"]) {
+  margin-left: 0;
+}
+.minimal-blog-prose :deep(img[data-align="right"]) {
+  margin-right: 0;
+}
 </style>

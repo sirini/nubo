@@ -37,6 +37,7 @@ describe("content display utilities", () => {
     const content = "<p>안녕하세요 &amp; 반갑습니다</p>"
 
     expect(stripTags(content)).toBe("안녕하세요 &amp; 반갑습니다")
+    expect(stripTags("<p>첫 문단</p><p>둘째<br>줄</p>").trim()).toBe("첫 문단 둘째 줄")
     expect(recoverChars("&lt;NUBO&gt; &amp; community")).toBe("<NUBO> & community")
     expect(recoverChars("&quot;it&#x27;s&quot; &#34;it&#39;s&#34;")).toBe("\"it's\" \"it's\"")
     expect(getReadingTime(content, 10)).toBe(2)

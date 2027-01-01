@@ -40,7 +40,7 @@ const feature = (id: number): Feature => ({
   body: `bbsHub.f${id}Body` as MessageKey,
   points: [1, 2, 3].map((point) => `bbsHub.f${id}P${point}` as MessageKey),
 })
-const FEATURES = [1, 2, 3, 4, 5, 6, 7].map(feature)
+const FEATURES = [1, 8, 2, 3, 4, 5, 6, 7].map(feature)
 
 const { t } = useI18n()
 const picked = ref(0)

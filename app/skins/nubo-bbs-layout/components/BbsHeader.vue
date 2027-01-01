@@ -12,52 +12,33 @@
           <span class="truncate py-1">{{ siteName }}</span>
         </NuxtLink>
 
-        <nav
-          v-if="links.length"
-          :aria-label="t('nav.mainMenu')"
-          class="hidden min-w-0 items-center md:flex"
-        >
-          <NuxtLink
-            v-for="link in shownLinks"
-            :key="link.to"
-            :to="link.to"
-            class="inline-flex h-8 items-center whitespace-nowrap px-2.5 text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            :class="
-              link.active
-                ? 'bg-(--bbs-cursor) text-(--bbs-cursor-on)'
-                : 'hover:bg-accent'
-            "
-            :aria-current="link.active ? 'page' : undefined"
-          >
-            {{ link.label }}
-          </NuxtLink>
-
-          <DropdownMenu v-if="moreLinks.length">
-            <DropdownMenuTrigger as-child>
-              <button
-                type="button"
-                class="inline-flex h-8 items-center gap-1 whitespace-nowrap px-2.5 text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                :class="
-                  moreLinks.some((link) => link.active)
-                    ? 'bg-(--bbs-cursor) text-(--bbs-cursor-on)'
-                    : 'hover:bg-accent'
-                "
-              >
-                {{ t("bbsSkin.more") }} <ChevronDownIcon class="size-3.5" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" class="min-w-44">
-              <DropdownMenuItem v-for="link in moreLinks" :key="link.to" as-child class="cursor-pointer">
-                <NuxtLink :to="link.to" :class="link.active ? 'font-semibold' : ''">{{ link.label }}</NuxtLink>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <nav v-if="entries.length" :aria-label="t('nav.mainMenu')" class="hidden min-w-0 items-center md:flex">
+          <template v-for="entry in entries" :key="entry.key">
+            <NuxtLink v-if="entry.to" :to="entry.to" :class="[itemClass, entry.active ? activeClass : 'hover:bg-accent']" :aria-current="entry.active ? 'page' : undefined">{{ entry.label }}</NuxtLink>
+            <DropdownMenu v-else :modal="false">
+              <DropdownMenuTrigger as-child>
+                <button type="button" :class="[itemClass, entry.active ? activeClass : 'hover:bg-accent']">{{ entry.label }} <ChevronDownIcon class="size-3.5" /></button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" class="max-h-[70dvh] min-w-52 overflow-y-auto">
+                <template v-for="(section, index) in entry.sections" :key="section.title">
+                  <DropdownMenuSeparator v-if="index" />
+                  <DropdownMenuItem v-for="item in section.items" :key="item.to" as-child class="cursor-pointer">
+                    <NuxtLink :to="item.to" class="flex flex-col items-start gap-0.5" :aria-current="item.active ? 'page' : undefined">
+                      <span class="text-[15px] font-semibold" :class="item.active && 'underline underline-offset-4'">{{ item.label }}</span>
+                      <span v-if="item.text" class="break-keep text-[13px] text-muted-foreground">{{ item.text }}</span>
+                    </NuxtLink>
+                  </DropdownMenuItem>
+                </template>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </template>
         </nav>
       </div>
 
       <div class="flex shrink-0 items-center gap-1.5">
         <BbsCommand />
-        <LocaleSwitcher />
+        <!-- 좁은 화면에서는 펼침 메뉴의 언어 고르기를 쓴다. -->
+        <div class="hidden md:block"><LocaleSwitcher /></div>
         <BbsThemeToggle />
         <UserDailyButton v-if="isLoggedIn" />
         <BbsNotiSheet v-if="isLoggedIn" />
@@ -80,9 +61,10 @@ import BbsMobileNav from "./BbsMobileNav.vue"
 import BbsNotiSheet from "./BbsNotiSheet.vue"
 import BbsThemeToggle from "./BbsThemeToggle.vue"
 import BbsCommand from "./BbsCommand.vue"
+import { headerMenu } from "./menu"
 
-// 머리줄에 펼쳐 둘 메뉴의 수. 넘치면 "더 보기"로 접는다.
-const MAX_LINKS = 7
+const itemClass = "inline-flex h-8 items-center gap-1 whitespace-nowrap px-2.5 text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+const activeClass = "bg-(--bbs-cursor) text-(--bbs-cursor-on)"
 
 const config = useRuntimeConfig()
 const route = useRoute()
@@ -93,18 +75,18 @@ const { isLoggedIn, menus, siteLinks } = useNuboLayoutContext()
 const siteName = computed(() => String(config.public.title || "NUBO").split("|")[0]?.trim() || "NUBO")
 const boardId = computed(() => (route.path.startsWith("/board/") ? String(route.params.id || "") : ""))
 
-const links = computed(() => [
-  ...menus.value
-    .flatMap((group) => group.boards)
-    .map((board) => ({
-      to: `/board/${board.id}/page/1`,
-      label: recoverChars(board.name),
-      active: boardId.value === board.id,
-    })),
-  ...siteLinks.value.map((link) => ({ to: link.to, label: link.label, active: route.path.startsWith(link.to) })),
-])
-const shownLinks = computed(() => links.value.slice(0, MAX_LINKS))
-const moreLinks = computed(() => links.value.slice(MAX_LINKS))
+const { links: installLinks } = useInstallGuide()
+const entries = computed(() =>
+  headerMenu({
+    groups: menus.value,
+    links: siteLinks.value,
+    guides: installLinks.value.map((link) => ({ to: link.to, label: t(link.label), text: t(link.text), active: link.to === route.path })),
+    words: { start: t("bbsSkin.start"), boards: t("bbsSkin.boards") },
+    path: route.path,
+    boardId: boardId.value,
+    clean: recoverChars,
+  }),
+)
 
 // 메뉴 줄 오른쪽 끝의 시계
 const clock = ref("")

@@ -598,14 +598,15 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
   완료 후 `/user/{uid}?naver=linked|conflict|failed`로 돌아온다.
 - `DELETE /auth/naver/link` (로그인): 연결을 해제한다.
 
-## 그누보드5와 라이믹스에서 옮긴 사이트 (2026-12-28)
+## 다른 프로그램에서 옮긴 사이트 (2026-12-28, 워드프레스는 v2.11.0)
 
-`goapi import-gnuboard5`나 `goapi import-rhymix`로 옮긴 사이트에서 쓰는 확장이다. 모두 추가 필드라서 예전 앱은 무시해도 된다.
+`goapi import-gnuboard5`, `import-rhymix`, `import-wordpress`로 옮긴 사이트에서 쓰는 확장이다. 모두 추가 필드라서 예전 앱은 무시해도 된다.
 
 - `GET /auth/signup/status`의 `importedLogin`이 `true`면 `POST /auth/signin`의 `id`에 메일 대신 예전 아이디를 보낼 수 있다. 로그인 화면은 메일 형식 검사를 풀고 안내를 바꾼다. 처음 로그인할 때 예전 방식의 비밀번호를 bcrypt로 바꿔 저장한다.
 - 비밀 댓글(`status` 2)은 댓글쓴이, 글쓴이, 게시판 관리자에게만 내용을 준다. 다른 사람에게는 `content`를 정해진 문구로 바꾸고 `hidden: true`를 붙인다. `/comment/list`와 `/board/view?comments=`에 똑같이 적용한다.
 - `/board/view`의 `images[].written`이 `true`면 `description`은 AI가 아니라 사람이 쓴 사진 설명이다.
 - `GET /home/imported-post`는 예전 게시판 이름과 글 번호(`id`) 또는 짧은 주소의 제목(`slug`)으로 `{boardId, postUid}`를 찾는다. 없으면 `result`가 `null`이다. 라이믹스에서 옮긴 사이트에서는 게시판 이름 없이 `id`만으로도, 번호 없이 `board`만으로도 찾는다. 게시판만 찾으면 `postUid`가 0이다. 웹 서버가 예전 주소를 301로 넘길 때 쓴다.
+  - v2.11.0부터 `slug`만으로도 찾는다. 답에 `categoryUid`(분류의 옛 주소)와 `page`(고정 화면의 `slug`)가 더해질 수 있다. `board`가 `~category`나 `~page`면 `id`나 `slug`로 워드프레스의 분류와 페이지만 찾는다. 옮겨 온 것이 하나도 없는 사이트는 `error`가 `Nothing was imported`이고, 웹은 10분 동안 다시 묻지 않는다.
 - 메일이 없던 회원에게 넣은 `.invalid` 주소로는 메일을 보내지 않고, 단체 메일 대상에서도 뺀다.
 
 ## 동의 기록·소식 받기·연락받을 메일 (2026-12-28)

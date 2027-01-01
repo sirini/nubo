@@ -42,11 +42,12 @@
           <HubFeatures />
         </section>
 
-        <section class="bbs-window mb-16 px-5 py-10 sm:mb-24 sm:px-12 sm:py-12" aria-labelledby="hub-gnuboard">
-          <h2 id="hub-gnuboard" class="bbs-pixel break-keep text-[22px] font-bold leading-snug sm:text-[33px]">{{ t("bbsHub.g5HomeTitle") }}</h2>
-          <p class="mt-4 max-w-[40em] break-keep text-lg leading-8 text-muted-foreground">{{ t("bbsHub.g5HomeBody") }}</p>
-          <Button size="lg" variant="outline" class="mt-7 h-12 px-6 text-base font-bold" as-child><NuxtLink to="/install#gnuboard">{{ t("bbsHub.g5HomeAction") }}</NuxtLink></Button>
-          <Button size="lg" variant="outline" class="ml-3 mt-7 h-12 px-6 text-base font-bold" as-child><NuxtLink to="/install#rhymix">{{ t("bbsHub.rxHomeAction") }}</NuxtLink></Button>
+        <section class="bbs-window mb-16 px-5 py-10 sm:mb-24 sm:px-12 sm:py-12" aria-labelledby="hub-move">
+          <h2 id="hub-move" class="bbs-pixel break-keep text-[22px] font-bold leading-snug sm:text-[33px]">{{ t("bbsHub.moveTitle") }}</h2>
+          <p class="mt-4 max-w-[40em] break-keep text-lg leading-8 text-muted-foreground">{{ t("bbsHub.moveBody") }}</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <Button v-for="guide in IMPORT_GUIDES" :key="guide.key" size="lg" variant="outline" class="h-12 px-6 text-base font-bold" as-child><NuxtLink :to="`/install#${guide.key}`">{{ t(guide.name) }}</NuxtLink></Button>
+          </div>
         </section>
 
         <section class="grid gap-x-16 gap-y-12 border-t-2 border-foreground py-16 sm:py-24 lg:grid-cols-2">
@@ -93,6 +94,7 @@ import HubFeatures from "./components/HubFeatures.vue"
 import HubSites from "./components/HubSites.vue"
 import PixelComputer from "./components/PixelComputer.vue"
 import SetupDemo from "./components/SetupDemo.vue"
+import { IMPORT_GUIDES } from "./data/importGuides"
 import { SPEED_RIVALS } from "./data/speed"
 import SpeedScreen from "./components/SpeedScreen.vue"
 import { AI_GUIDE, REPOSITORY, SKIN_GUIDE, SPEED_GUIDE } from "./links"

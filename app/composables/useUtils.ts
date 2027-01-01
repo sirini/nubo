@@ -64,7 +64,9 @@ export const num = (big: number) => {
 
 // HTML 태그 제거하기
 export const stripTags = (html: string) => {
-  return html.replace(/<[^>]*>?/gm, "")
+  if (!html.includes("<")) return html
+  // 문단이나 줄이 바뀐 곳의 낱말이 붙지 않게 한 칸을 둔다.
+  return html.replace(/<(?:br|\/(?:p|div|li|h[1-6]|t[dhr]|pre|blockquote|figure|figcaption|summary))\b[^>]*>/gi, " ").replace(/<[^>]*>?/gm, "").trim()
 }
 
 // HTML 특수문자들을 일반 문자로 변환해주기 (&amp;lt; --> <)

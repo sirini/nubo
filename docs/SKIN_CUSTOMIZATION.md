@@ -53,7 +53,7 @@
 | 오류 (`Error.vue`) | 화면 전체 | 레이아웃 밖에서 열리므로 색과 글꼴을 파일 안에서 직접 정합니다 |
 | 관리 화면 (`Admin.vue`) | 메뉴와 머리줄 | 메뉴는 `useAdminMenu(menu)`. `Dashboard.vue` 같은 메뉴별 화면이 없으면 미니멀 스킨의 화면이 열립니다 |
 
-`nubo-block-hub-home`은 블록 홈에 NUBO 소개를 얹은 nubohub.org용 홈입니다. 홈 스킨 폴더에 `Install.vue`가 있으면 `/install` 주소와 메뉴가 생기고, 없으면 404입니다. 블록 레이아웃은 메뉴 순서대로 게시판에 짙은 회색·중간 회색·옅은 회색·파랑을 배정하고, 스킨은 이를 `--board`(현재 게시판)와 `--board-<게시판 id>` 변수로 읽습니다.
+`nubo-block-hub-home`은 블록 홈에 NUBO 소개를 얹은 nubohub.org용 홈입니다. 홈 스킨 폴더에 `Install.vue`가 있으면 `/install` 주소와 메뉴가 생기고, 없으면 404입니다. 같은 폴더의 `installLinks.ts`로 머리줄의 "시작하기"에 모을 곳을 정할 수 있습니다(픽셀 레이아웃). 블록 레이아웃은 메뉴 순서대로 게시판에 짙은 회색·중간 회색·옅은 회색·파랑을 배정하고, 스킨은 이를 `--board`(현재 게시판)와 `--board-<게시판 id>` 변수로 읽습니다.
 
 `nubo-bbs-hub-home`은 픽셀 홈에 NUBO 소개(속도 비교, 설치 마법사 맛보기, 운영 중인 사이트, 기능 목록)와 `/install`을 얹은 nubohub.org용 홈입니다.
 

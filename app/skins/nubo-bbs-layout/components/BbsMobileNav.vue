@@ -32,6 +32,19 @@
           </NuxtLink>
         </div>
 
+        <div v-if="installLinks.length" class="space-y-1">
+          <p class="nubo-kicker px-2.5 pb-1">{{ t("bbsSkin.start") }}</p>
+          <NuxtLink
+            v-for="link in installLinks"
+            :key="link.to"
+            :to="link.to"
+            class="flex items-center rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent"
+            @click="open = false"
+          >
+            {{ t(link.label) }}
+          </NuxtLink>
+        </div>
+
         <div v-for="(menu, index) in menus" :key="index" class="space-y-1">
           <p class="nubo-kicker px-2.5 pb-1">{{ recoverChars(menu.group) }}</p>
           <p
@@ -58,7 +71,7 @@
 
         <div class="space-y-1 border-t border-border/70 pt-4">
           <NuxtLink
-            v-for="link in [...siteLinks, ...(isLoggedIn ? accountLinks : [])]"
+            v-for="link in [...otherLinks, ...(isLoggedIn ? accountLinks : [])]"
             :key="link.key"
             :to="link.to"
             class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
@@ -117,4 +130,7 @@ const route = useRoute()
 const { t } = useI18n()
 const { accountLinks, isAdmin, isLoggedIn, menus, siteLinks } = useNuboLayoutContext()
 const open = ref(false)
+const { links: installLinks } = useInstallGuide()
+// 시작하기에 있는 설치 화면은 아래에 또 보여 주지 않는다.
+const otherLinks = computed(() => siteLinks.value.filter((link) => !installLinks.value.some((guide) => guide.to === link.to)))
 </script>
