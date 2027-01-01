@@ -33,7 +33,7 @@ describe("policy versions", () => {
 
   it("switches on the effective date", () => {
     const before = legalOn(both, "2027-01-07").privacy
-    expect([before.current.version, before.upcoming?.effective, before.draft?.version]).toEqual(["2026-12-25", "2027-01-08", "2027-01-01"])
+    expect([before.current.version, before.upcoming?.effective, before.draft?.version]).toEqual(["2026-12-25", "2027-01-08", legalVersions.privacy[0]!.version])
     const after = legalOn(both, "2027-01-08").privacy
     expect([after.current.version, after.current.effective, after.upcoming]).toEqual([NEW, "2027-01-08", undefined])
   })

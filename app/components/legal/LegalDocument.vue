@@ -97,6 +97,8 @@ import privacy20261225 from "~/data/legal/archive/privacy-2026-12-25.json"
 import privacy20261225En from "~/data/legal/archive/privacy-2026-12-25.en.json"
 import privacy20261228 from "~/data/legal/archive/privacy-2026-12-28.json"
 import privacy20261228En from "~/data/legal/archive/privacy-2026-12-28.en.json"
+import privacy20270101 from "~/data/legal/archive/privacy-2027-01-01.json"
+import privacy20270101En from "~/data/legal/archive/privacy-2027-01-01.en.json"
 import terms20261109 from "~/data/legal/archive/terms-2026-11-09.json"
 import terms20261225 from "~/data/legal/archive/terms-2026-12-25.json"
 import terms20261225En from "~/data/legal/archive/terms-2026-12-25.en.json"
@@ -126,7 +128,8 @@ const documents: Record<typeof props.kind, Record<string, { ko: LegalText; en?: 
     "2026-11-09": { ko: terms20261109 },
   },
   privacy: {
-    "2027-01-01": { ko: privacyKo, en: privacyEn },
+    "2027-01-02": { ko: privacyKo, en: privacyEn },
+    "2027-01-01": { ko: privacy20270101, en: privacy20270101En },
     "2026-12-28": { ko: privacy20261228, en: privacy20261228En },
     "2026-12-25": { ko: privacy20261225, en: privacy20261225En },
     "2026-11-12": { ko: privacy20261112 },

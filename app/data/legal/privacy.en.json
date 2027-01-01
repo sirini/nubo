@@ -1,12 +1,10 @@
 {
   "title": "Privacy Policy",
-  "effective": "2027-01-01",
-  "summary": "Edit history, blocked network addresses, and what delegated operators can access",
+  "effective": "2027-01-02",
+  "summary": "Member groups and anonymous boards",
   "changes": [
-    "When a post is edited, we keep up to 30 earlier versions. Only the author and administrators can see them, and the author can delete them.",
-    "Administrators can block a network address for a set period to stop abuse.",
-    "The top administrator can delegate some admin tasks to members. We describe what those members can and cannot see.",
-    "Board managers can be told about new posts by email."
+    "The site administrator can put members who share a board into a group. We explain what is recorded and when it is deleted.",
+    "Anonymous boards do not store who wrote a post. We explain what is not stored and which records may remain separately."
   ],
   "intro": "The operator discloses the categories, purposes, retention, destruction, and user rights procedures for personal data processed to provide account and photo-community features. Contact details and deployment-specific disclosures appear below.",
   "sections": [
@@ -34,7 +32,9 @@
         "When a post is edited, we keep the earlier title and body, who edited it, and when, for up to the last 30 edits of each post. This lets a mistaken edit be undone and facts be checked in a dispute. Only the author, the managers of that board, and the top administrator can see these versions. Authors can delete versions they do not want kept, or ask an administrator if board rules have locked the post. The versions are deleted together with the post or the account.",
         "Faces, voices, names, emails, affiliations, or locations appearing in public photos or posts may constitute personal data if they identify an individual. Confirm you have a lawful basis before posting others' information and mask unnecessary identifiers. Data subjects may request removal of disclosures.",
         "Check-in dates, completed daily activities, points, and levels are processed to give rewards and prevent duplicate payment. Keywords and reminders you set are used only to send you alerts and can be removed from your profile at any time.",
-        "Depending on board settings, a new post may be emailed to the board manager with the author's nickname, the title, and the beginning of the body. For secret posts, the title and body are left out of the email."
+        "Depending on board settings, a new post may be emailed to the board manager with the author's nickname, the title, and the beginning of the body. For secret posts, the title and body are left out of the email.",
+        "The site administrator can put members who share a board into a group. We record the group's name and memo, its members, and the date each member was added, and use this only to check whether a member may use a board. Only the site administrator can see these records, and a member's record is deleted when the member is taken out of the group or deletes the account.",
+        "On an anonymous board, we check whether a member may write a post or comment only at the moment of writing, and we do not store who wrote it. We do not keep the member number or IP address with the post, we store the time of writing only to the hour, and we remove the shooting details from photos. Operators therefore cannot identify the writer and cannot answer requests to identify the writer. If you delete your account, we cannot tell which posts are yours and cannot delete them with it, so please first delete any post you want removed from the browser you wrote it in. Web server access logs may separately hold IP addresses and times."
       ]
     },
     {

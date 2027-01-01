@@ -33,6 +33,14 @@ export const legalVersions: Record<LegalKind, { version: string; change: LegalCh
   ],
   privacy: [
     {
+      version: "2027-01-02",
+      change: "minor",
+      notice: {
+        ko: "회원 그룹에 기록하는 것과 익명 게시판에서 저장하지 않는 것을 적었어요.",
+        en: "We explain what member groups record and what anonymous boards do not store.",
+      },
+    },
+    {
       version: "2027-01-01",
       change: "minor",
       notice: {
