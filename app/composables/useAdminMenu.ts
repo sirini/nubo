@@ -1,6 +1,7 @@
 import {
   AwardIcon,
   FileTextIcon,
+  LightbulbIcon,
   LayoutDashboardIcon,
   MailIcon,
   MessageCircleWarningIcon,
@@ -40,6 +41,7 @@ export const useAdminMenu = (current: MaybeRefOrGetter<AdminMenu>) => {
           [t("admin.menuReport"), "Report", MessageCircleWarningIcon],
           [t("adminItem.title"), "Item", PackageIcon],
           [t("adminSticker.title"), "Sticker", SmilePlusIcon],
+          [t("adminSuggestion.title"), "Suggestion", LightbulbIcon],
           [t("admin.menuMail"), "Mail", MailIcon],
         ],
       },

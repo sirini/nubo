@@ -661,3 +661,12 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - 앱도 익명 게시판에서는 쓰는 중인 제목이나 태그를 `/editor/suggestion/*`에 보내지 않고, 요청에 회원 번호를 넣지 않는다. 주소는 웹 서버 기록에 IP와 함께 남는다.
 - `/auth/user/info`는 공용 회원에 `anonymous: true`를 붙인다. 앱은 대화, 차단, 메모 단추를 감춘다.
 - **새 기능을 만들 때**: 회원 번호나 정확한 시각을 저장하는 기능은 `refuseAnonymous`로 막거나 `anonymousWriter`와 `models.WrittenAt`을 쓴다. `TestAnonymousBoardKeepsNoTraceMySQL`이 모든 표의 회원 번호 칸과 시각 칸, 저장한 파일, 기록 파일을 훑으므로 새 기능의 요청도 여기에 더한다.
+
+## 회원 제안 (v2.11.0 개발 중)
+
+- 회원이 어떤 화면에 대해 고칠 곳이나 써 본 느낌을 보내고, 운영자가 승인한 것만 보인다. 사이트마다 켜며 처음에는 꺼져 있다. 화면에는 `SuggestionBox`(`target`은 그 화면의 주소)를 놓는다.
+- `kind`: 0 고칠 곳, 1 써 본 느낌, 2 없는 것 추가. `status`: 0 기다림, 1 공개(회원이 쓴 그대로 보인다), 2 본문에 반영(글은 감추고 이름만 남긴다), 3 싣지 않음.
+- `GET /suggestion/list?target=`: `{enabled, items, helpers}`. 누구나 볼 수 있다. 공개한 제안과 본문에 반영된 제안을 한 회원이 온다. 운영자의 답(`answer`)은 비어 있다.
+- `GET /suggestion/mine`, `POST /suggestion/save` `{target, title, kind, content, source}`, `DELETE /suggestion/remove?uid=`: 로그인해야 한다. 댓글을 쓸 수 있는 회원이 하루 10개까지 보낸다. `target`은 `/`로 시작하는 이 사이트의 주소, `content`는 5~1,000자, `source`는 비우거나 http(s) 주소다. 제 것은 언제든 지울 수 있고 탈퇴하면 모두 지운다.
+- `GET /admin/suggestion/list?status=&page=`(한 쪽 20개), `PUT /admin/suggestion/review` `{uid, status, answer}`, `GET`·`PUT /admin/suggestion/setting` `{enabled}`: 관리 메뉴 `Suggestion`을 맡은 회원도 쓸 수 있다. 운영자는 회원의 글을 고칠 수 없다. 싣지 않을 때는 까닭(`answer`)이 꼭 필요하다.
+- 알림 종류 18은 새 제안(최고 관리자에게), 19는 확인이 끝난 제안(보낸 회원에게)이다. 글과 관계없으므로 `postUid`가 0이다.

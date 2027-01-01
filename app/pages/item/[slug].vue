@@ -62,6 +62,10 @@
         <ItemPosts v-for="section in sections" :key="`${result.item.uid}-${section}`" :item-uid="result.item.uid" :section="section" :total="result.counts[section] ?? 0" />
         <p v-if="!hasPosts" class="rounded-xl border border-dashed border-border/80 py-14 text-center text-sm leading-6 text-muted-foreground">{{ t("item.noPosts") }}</p>
       </div>
+      <SuggestionBox
+        :key="result.item.slug" class="mt-10" :target="`/item/${result.item.slug}`" :name="itemTitle(result.item)"
+        :heading="t('suggestion.itemTitle')" :desc="t('suggestion.itemDesc')" :kinds="[SUGGESTION_KIND.FIX]"
+      />
     </template>
     <p v-else class="rounded-xl border border-dashed border-border/80 py-20 text-center text-sm text-muted-foreground">{{ t("apiError.itemMissing") }}</p>
   </main>
@@ -72,8 +76,10 @@ import { ArrowLeftIcon, ExternalLinkIcon } from "lucide-vue-next"
 import ItemPosts from "~/components/item/ItemPosts.vue"
 import ItemReviews from "~/components/item/ItemReviews.vue"
 import ItemThumb from "~/components/item/ItemThumb.vue"
+import SuggestionBox from "~/components/suggestion/SuggestionBox.vue"
 import type { Resp } from "~/types/common"
 import type { ItemSection, ItemViewResult } from "~/types/item"
+import { SUGGESTION_KIND } from "~/types/suggestion"
 import { itemTitle } from "~/utils/item"
 import { formatMoney } from "~/utils/trade"
 

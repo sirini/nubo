@@ -13,6 +13,8 @@ import {
   NOTI_REPLY_COMMENT,
   NOTI_SPOTLIGHT,
   NOTI_STICKER_REVIEWED,
+  NOTI_SUGGESTION_NEW,
+  NOTI_SUGGESTION_REVIEWED,
   NOTI_TRADE_CONFIRMED,
   NOTI_TRADE_PRICE,
   NOTI_TRADE_REQUEST,
@@ -131,6 +133,17 @@ export const getNotificationPresentation = (
         callToAction: tr("noti.ctaStickerReviewed", "결과 보기"),
         own: true,
       }
+    case NOTI_SUGGESTION_NEW:
+      return {
+        action: tr("noti.actionSuggestionNew", "새 제안을 보냈습니다"),
+        callToAction: tr("noti.ctaSuggestionNew", "제안 확인하기"),
+      }
+    case NOTI_SUGGESTION_REVIEWED:
+      return {
+        action: tr("noti.actionSuggestionReviewed", "보낸 제안을 운영자가 확인했습니다"),
+        callToAction: tr("noti.ctaStickerReviewed", "결과 보기"),
+        own: true,
+      }
     default:
       return {
         action: tr("noti.actionDefault", "새로운 활동을 남겼습니다"),
@@ -154,6 +167,8 @@ export const getNotificationTarget = (notification: NotificationItem): string | 
   }
 
   if (notification.type === NOTI_STICKER_REVIEWED) return "/sticker"
+  if (notification.type === NOTI_SUGGESTION_NEW) return "/admin/suggestions"
+  if (notification.type === NOTI_SUGGESTION_REVIEWED) return "/suggestion"
   if (notification.type === NOTI_LEVEL_UP) return `/user/${notification.fromUser.uid}`
 
   if (notification.id && notification.postUid > 0) {

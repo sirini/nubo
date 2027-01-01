@@ -14,7 +14,7 @@ import type { ReportReason, ReportResolution, ReportTargetInfo, UserSanction } f
 import type { UserBadge, UserBasicInfo } from "./user"
 
 // 관리화면 메뉴(컴포넌트명) 타입 정의
-export type AdminMenu = "Dashboard" | "Board" | "User" | "Badge" | "Report" | "Skin" | "Mail" | "System" | "Logs" | "Ai" | "Item" | "Sticker" | "Site"
+export type AdminMenu = "Dashboard" | "Board" | "User" | "Badge" | "Report" | "Skin" | "Mail" | "System" | "Logs" | "Ai" | "Item" | "Sticker" | "Site" | "Suggestion"
 
 // 스킨 타입 정의
 export type AdminSkinType =

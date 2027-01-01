@@ -31,7 +31,7 @@ const GROUPS: { label: MessageKey; types: number[] }[] = [
   { label: "notiSetting.deal", types: [noti.NOTI_DEAL_REPORT, noti.NOTI_DEAL_CLOSED, noti.NOTI_DEAL_POPULAR] },
   { label: "notiSetting.keyword", types: [noti.NOTI_KEYWORD] },
   { label: "notiSetting.reminder", types: [noti.NOTI_REMINDER] },
-  { label: "notiSetting.activity", types: [noti.NOTI_LEVEL_UP, noti.NOTI_SPOTLIGHT, noti.NOTI_STICKER_REVIEWED] },
+  { label: "notiSetting.activity", types: [noti.NOTI_LEVEL_UP, noti.NOTI_SPOTLIGHT, noti.NOTI_STICKER_REVIEWED, noti.NOTI_SUGGESTION_REVIEWED] },
 ]
 
 const { t } = useI18n()

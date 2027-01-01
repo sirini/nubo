@@ -34,4 +34,4 @@ export type SiteMenu = { groups: SiteMenuGroup[]; links: SiteMenuLink[] }
 export type Staff = { user: UserBasicInfo; menus: AdminMenu[] }
 
 /** 회원에게 맡길 수 있는 관리 메뉴. 서버의 staffRoutes와 같아야 한다. */
-export const STAFF_MENUS: AdminMenu[] = ["Board", "User", "Badge", "Report", "Item", "Sticker", "Site", "Logs"]
+export const STAFF_MENUS: AdminMenu[] = ["Board", "User", "Badge", "Report", "Item", "Sticker", "Suggestion", "Site", "Logs"]
