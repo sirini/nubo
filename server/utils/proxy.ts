@@ -94,7 +94,10 @@ export const safeProxyRequest = async (event: H3Event, targetUrl: string) => {
   const binaryFile = (query.format === "csv" && /\/admin\/system\/(logs|audit|visits)$/.test(targetUrl)) || targetUrl.endsWith("/admin/user/export")
   const contentType = getHeader(event, "content-type")
   const peer = trustedRequestPeer(event)
-  const peerHeader: Record<string, string> = peer ? { "X-Real-IP": peer } : {}
+  const passedHeaders: Record<string, string> = peer ? { "X-Real-IP": peer } : {}
+  // 익명 글을 고치고 지우는 열쇠. 주소에 넣으면 웹 서버의 기록에 남으므로 헤더로만 받는다.
+  const anonymousKey = getHeader(event, "x-nubo-anonymous-key")
+  if (anonymousKey) passedHeaders["X-Nubo-Anonymous-Key"] = anonymousKey
 
   // 요청 데이터를 스트림이 아닌 '원시 바이너리 Buffer' 형태로 메모리에 통째로 복사 (POST FormData용)
   const rawBody =
@@ -109,7 +112,7 @@ export const safeProxyRequest = async (event: H3Event, targetUrl: string) => {
     query,
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...peerHeader,
+      ...passedHeaders,
       ...(contentType ? { "content-type": contentType } : {}), // 원본 멀티파트 헤더 토스
     },
     responseType: binaryFile ? "arrayBuffer" : undefined,
@@ -135,7 +138,7 @@ export const safeProxyRequest = async (event: H3Event, targetUrl: string) => {
         query,
         headers: {
           Authorization: `Bearer ${refreshed.token}`,
-          ...peerHeader,
+          ...passedHeaders,
           ...(contentType ? { "content-type": contentType } : {}),
         },
         responseType: binaryFile ? "arrayBuffer" : undefined,

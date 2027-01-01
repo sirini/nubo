@@ -47,36 +47,40 @@ export const useComment = () => {
   }
 
   // 댓글 수정하기
-  const modify = async (param: CommentModifyParam) => {
+  const modify = async (param: CommentModifyParam, key?: string) => {
     return await $fetch<Resp<null>>("/comment/modify", {
       baseURL: config.public.apiBase,
+      headers: anonymousHeaders(key),
       method: "PATCH",
       body: param,
     })
   }
 
   // 댓글 삭제하기
-  const remove = async (param: CommentRemoveParam) => {
+  const remove = async (param: CommentRemoveParam, key?: string) => {
     return await $fetch<Resp<null>>("/comment/remove", {
       baseURL: config.public.apiBase,
+      headers: anonymousHeaders(key),
       method: "DELETE",
       query: param,
     })
   }
 
   // 댓글에 답글 남기기
-  const reply = async (param: CommentReplyParam) => {
+  const reply = async (param: CommentReplyParam, key?: string) => {
     return await $fetch<Resp<number>>("/comment/reply", {
       baseURL: config.public.apiBase,
+      headers: anonymousHeaders(key),
       method: "POST",
       body: param,
     })
   }
 
   // 댓글 작성하기
-  const write = async (param: CommentWriteParam) => {
+  const write = async (param: CommentWriteParam, key?: string) => {
     return await $fetch<Resp<number>>("/comment/write", {
       baseURL: config.public.apiBase,
+      headers: anonymousHeaders(key),
       method: "POST",
       body: param,
     })

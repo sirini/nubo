@@ -117,9 +117,10 @@ export const useBoard = () => {
   }
 
   // 게시글 삭제하기
-  const removePost = async (param: RemovePostParam) => {
+  const removePost = async (param: RemovePostParam, key?: string) => {
     return await $fetch<Resp<null>>("/board/remove/post", {
       baseURL: config.public.apiBase,
+      headers: anonymousHeaders(key),
       method: "DELETE",
       body: param,
     })

@@ -22,6 +22,7 @@
           </div>
           <div class="mt-8 flex justify-end">
             <ReactionPicker
+              v-if="!config.anonymous"
               :state="{ reactions: view.post.reactions, myReaction: view.post.myReaction }"
               :disabled="!isLoggedIn"
               @select="setPostReaction"
@@ -60,7 +61,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <PostFollowUp />
           <PostReportButton />
-          <Button v-if="isWriter || isAdmin" variant="outline" size="sm" class="h-8 text-xs" as-child>
+          <Button v-if="canEditPost" variant="outline" size="sm" class="h-8 text-xs" as-child>
             <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">{{ t("common.edit") }}</NuxtLink>
           </Button>
           <BoardPostDeleteButton />
@@ -87,5 +88,5 @@ import NearbyPosts from "./NearbyPosts.vue"
 import PostFollowUp from "./PostFollowUp.vue"
 
 const { t } = useI18n()
-const { config, downloadFile, isAdmin, isLoggedIn, isWriter, listUrl, setPostReaction, view } = useNuboViewContext()
+const { canEditPost, config, downloadFile, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
 </script>

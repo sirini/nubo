@@ -10,9 +10,18 @@ export const useViewProvider = (): NuboViewContext => {
   const editor = useEditorStore()
   const comment = useCommentStore()
   const sticker = useStickerStore()
+  const keys = useAnonymousKeyStore()
+  onMounted(keys.load)
   const postUid = parseInt(route.params.postUid as string, 10)
   const isSecretComment = (commentUid: number) =>
     comment.comments.find((item) => item.uid === commentUid)?.status === STATUS.SECRET
+
+  const isAnonymous = () => board.view.config.anonymous === true
+  // 익명 글의 글쓴이는 서버도 모르므로 이 브라우저에 있는 열쇠로 가린다. 관리자의 공지는 자기 이름으로 올라간다.
+  const isWriter = computed(
+    () => auth.user.uid === board.view.post.writer.uid || (isAnonymous() && keys.ownsPost(board.view.post.uid)),
+  )
+  const isAnonymousPost = () => isAnonymous() && board.view.post.status !== STATUS.NOTICE
 
   return {
     view: computed(() => board.view),
@@ -46,7 +55,8 @@ export const useViewProvider = (): NuboViewContext => {
     }),
     isAdmin: computed(() => board.view.isAdmin),
     isLoggedIn: computed(() => auth.isLoggedIn),
-    isWriter: computed(() => auth.user.uid === board.view.post.writer.uid),
+    isWriter,
+    canEditPost: computed(() => isWriter.value || (board.view.isAdmin && !isAnonymousPost())),
     imgIdx: computed({
       get: () => board.imgIdx,
       set: (val: number) => (board.imgIdx = val),
@@ -54,14 +64,13 @@ export const useViewProvider = (): NuboViewContext => {
     content: computed(() => editor.content),
     commentTarget: computed(() => comment.target),
     commentSecret: computed({ get: () => comment.secret, set: (val: boolean) => (comment.secret = val) }),
-    checkPermissionComment: (writerUid: number) => {
-      if (auth.user.uid === 1) {
-        return true
+    commentRights: (item) => {
+      if (isAnonymous()) {
+        const own = keys.ownsComment(board.view.post.uid, item.uid)
+        return { own, modify: own, remove: own || board.view.isAdmin }
       }
-      if (writerUid === auth.user.uid) {
-        return true
-      }
-      return false
+      const own = auth.user.uid > 0 && item.writer.uid === auth.user.uid
+      return { own, modify: own || auth.user.uid === 1, remove: own || auth.user.uid === 1 }
     },
     setCommentReaction: async (commentUid: number, reaction: Reaction | null) => {
       await comment.setCommentReaction({
@@ -82,7 +91,7 @@ export const useViewProvider = (): NuboViewContext => {
     removeComment: async () => {
       const removed = await comment.removeComment({
         boardUid: board.view.config.uid,
-        userUid: auth.user.uid,
+        userUid: 0 /* 서버가 로그인 정보로 정한다 */,
         removeTargetUid: comment.target.remove,
       })
       if (removed && board.view.post.comment > 0) board.view.post.comment--
@@ -114,12 +123,12 @@ export const useViewProvider = (): NuboViewContext => {
         {
           boardUid: board.view.config.uid,
           postUid,
-          userUid: auth.user.uid,
+          userUid: 0 /* 서버가 로그인 정보로 정한다 */,
           content: editor.content,
           isSecret: comment.secret,
         },
         auth.user,
-        sticker.selected,
+        isAnonymous() ? null : sticker.selected,
       )
       if (written) {
         editor.content = ""
@@ -133,13 +142,13 @@ export const useViewProvider = (): NuboViewContext => {
         {
           boardUid: board.view.config.uid,
           postUid,
-          userUid: auth.user.uid,
+          userUid: 0 /* 서버가 로그인 정보로 정한다 */,
           content: editor.content,
           isSecret: comment.secret,
           replyTargetUid: comment.target.reply,
         },
         auth.user,
-        sticker.selected,
+        isAnonymous() ? null : sticker.selected,
       )
       if (written) {
         editor.content = ""
@@ -152,7 +161,7 @@ export const useViewProvider = (): NuboViewContext => {
       const modified = await comment.modifyComment({
         boardUid: board.view.config.uid,
         postUid,
-        userUid: auth.user.uid,
+        userUid: 0 /* 서버가 로그인 정보로 정한다 */,
         content: editor.content,
         isSecret: comment.secret,
         modifyTargetUid: comment.target.modify,

@@ -91,7 +91,7 @@ describe("stickers and follow up", () => {
     const comment = { ...structuredClone(COMMENT_RESULT), uid: 5, content: withSticker("<p></p>", { uid: 11, path: path(11) }) }
     const node = await mountSuspended(CommentNode, {
       props: { node: { comment, children: [], replyTo: null }, depth: 0 },
-      global: { provide: { [nuboViewKey as symbol]: { isLoggedIn: computed(() => false), checkPermissionComment: () => false } as unknown as NuboViewContext } },
+      global: { provide: { [nuboViewKey as symbol]: { isLoggedIn: computed(() => false), config: computed(() => ({})), commentRights: () => ({ own: false, modify: false, remove: false }) } as unknown as NuboViewContext } },
     })
     expect(node.find(`.nubo-comment img[src="${path(11)}"]`).exists()).toBe(true)
     store.setHidden(true)

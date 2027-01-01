@@ -83,6 +83,8 @@ export type UserInfoResult = {
   admin: boolean
   blocked: boolean
   badges: UserBadge[]
+  // 익명 게시판의 글에 함께 쓰는 이름. 회원이 아니다.
+  anonymous?: boolean
 }
 
 // 사용자 정보 수정에 필요한 파라미터 정의

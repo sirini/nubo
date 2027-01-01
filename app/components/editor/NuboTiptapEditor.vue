@@ -520,7 +520,7 @@ const restrictionScopes = computed<SanctionScope[]>(() => {
   return props.config.type === BOARD.TRADE ? [SANCTION.POST, SANCTION.TRADE] : [SANCTION.POST]
 })
 // 글쓰기 AI는 게시판에 쓰는 글에만 쓴다.
-const hasAi = computed(() => props.profile === "post" && props.config.uid > 0)
+const hasAi = computed(() => props.profile === "post" && props.config.uid > 0 && !props.config.anonymous)
 const ed = shallowRef<Editor | null>(null)
 const editorShellRef = ref<HTMLElement | null>(null)
 

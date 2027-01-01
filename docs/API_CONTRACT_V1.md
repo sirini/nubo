@@ -646,3 +646,18 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - 로그인과 `/auth/load` 응답에 `memberBoards: [{group, id, type, name, info}]`가 더해진다. 그룹만 들어가는 게시판 가운데 이 회원이 들어갈 수 있는 것이며, 없으면 빠진다. `/home/sidebar/links`와 `siteMenu`는 모두에게 같은 값을 주므로 닫힌 게시판을 담지 않는다. 메뉴를 그리는 앱은 둘을 합쳐 보여 준다.
 - `/editor/config`에 `writeDenied`가 더해진다. 레벨이나 회원 그룹 때문에 새 글을 쓸 수 없으면 그 까닭(오류 문구)이 오고, 쓸 수 있으면 없다. 웹은 글쓰기 화면 대신 까닭을 보여 준다.
 - **새 조회를 만들 때**: 그룹에 맡긴 게시판은 `level_*`이 254로 올라간다. 글이나 게시판을 모아 보여 주는 조회는 `ContentViewer.Clause`로 거르고, 한 게시판의 권한은 `checkBoardAction`으로 확인한다. 레벨만 견주는 조회에는 닫힌 게시판이 나오지 않는다. `TestGroupOnlyBoardIsInvisibleToOutsidersMySQL`에 새 화면을 더한다. 게시판 레벨은 253까지 정할 수 있다.
+
+## 익명 게시판 (v2.10.0)
+
+- 글과 댓글을 모두 공용 회원 하나("익명")의 이름으로 저장한다. 누가 썼는지는 DB에도 없다. 게시판 설정(`/board/list`, `/board/view`, `/editor/config`의 `config`)에 `anonymous: true`가 온다.
+- `GET /admin/board/anonymous?boardUid=`, `PUT` `{boardUid}`: `{boardUid, anonymous, hasPosts, typeOk}`. 최고 관리자만 켤 수 있고 끌 수는 없다. 글이 한 번도 없었던 일반 게시판과 갤러리만 된다.
+- **열쇠**: 글쓴이는 회원 번호가 아니라 `X-Nubo-Anonymous-Key` 헤더로 가린다. 값은 글마다 새로 만든 무작위 32바이트를 16진수 소문자 64자로 적은 것이고, 서버는 글 번호와 섞은 해시만 저장한다. 그 글을 쓰고, 고치고, 지우고, 거기에 댓글을 달 때 같은 열쇠를 보낸다.
+  - `/editor/write`, `/editor/modify`, `/editor/load/post`, `/editor/remove/attached`, `/board/remove/post`, `/comment/write`, `/comment/reply`, `/comment/modify`, `/comment/remove`에 보낸다. 쿼리나 본문에 넣으면 웹 서버 기록에 남을 수 있으므로 헤더로만 받는다.
+  - 서버는 글의 열쇠를 알려 주지 않는다. "내 글인지"는 앱이 스스로 기억해야 한다. 웹은 `localStorage`의 `nubo-anonymous-keys`에 둔다.
+  - 열쇠를 보내지 않는 옛 앱은 `anonymous boards need a newer app or a web browser`를 받는다.
+- 댓글에 `alias`가 온다. 0은 글쓴이, 1부터는 그 글 안에서만 쓰는 번호다. `writer.name`도 "글쓴이", "익명 1"로 온다.
+- 게시판 관리자도 남의 익명 글과 댓글은 고칠 수 없고 지울 수만 있다. 관리자가 올리는 공지는 익명이 아니라 자기 이름으로 저장한다.
+- 쓸 수 없는 것(`not available on anonymous boards`): 반응, 도움이 됐어요, 스크랩, 투표, 이모티콘, 비밀글과 비밀 댓글, 아이템 연결, 임시 저장함, AI 도움, 다시 알림, 지난 글 소개, 글 옮기기와 복사. 첨부는 사진만 되고 촬영 정보를 지운다. 한 회원이 한 시간에 글 5편, 댓글 30개, 본문 사진 30장까지 올릴 수 있으며 서버 메모리에서만 센다.
+- 앱도 익명 게시판에서는 쓰는 중인 제목이나 태그를 `/editor/suggestion/*`에 보내지 않고, 요청에 회원 번호를 넣지 않는다. 주소는 웹 서버 기록에 IP와 함께 남는다.
+- `/auth/user/info`는 공용 회원에 `anonymous: true`를 붙인다. 앱은 대화, 차단, 메모 단추를 감춘다.
+- **새 기능을 만들 때**: 회원 번호나 정확한 시각을 저장하는 기능은 `refuseAnonymous`로 막거나 `anonymousWriter`와 `models.WrittenAt`을 쓴다. `TestAnonymousBoardKeepsNoTraceMySQL`이 모든 표의 회원 번호 칸과 시각 칸, 저장한 파일, 기록 파일을 훑으므로 새 기능의 요청도 여기에 더한다.

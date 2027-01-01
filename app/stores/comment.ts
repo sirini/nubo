@@ -21,6 +21,7 @@ export const useCommentStore = defineStore("comment", () => {
   const { t } = useI18n()
   const { loadInitCommentList, loadMoreCommentList, write, reply, remove, modify, reaction } = useComment()
   const { notifyAchievementCheck } = useAchievementInbox()
+  const keys = useAnonymousKeyStore()
   const comments = ref<CommentResult[]>([])
   const isLoading = ref<boolean>(false)
   const isConfirmDialog = ref<boolean>(false)
@@ -125,6 +126,21 @@ export const useCommentStore = defineStore("comment", () => {
     return has()
   }
 
+  // 익명 게시판에서는 이 글에서 쓰던 열쇠를 이어 쓰고, 처음이면 새로 만든다.
+  const keyToWrite = (postUid: number) =>
+    view.value?.config.anonymous ? (keys.keyOf(postUid) ?? newAnonymousKey()) : undefined
+
+  // 익명 댓글의 번호는 서버가 정하므로 방금 쓴 댓글을 다시 받아서 보여 준다.
+  const showAnonymous = async (comment: CommentResult, key: string) => {
+    keys.remember(comment.postUid, key, comment.uid)
+    if (await find(comment.uid)) return
+    comments.value.push({
+      ...comment,
+      writer: { uid: 0, name: t("anonymous.name"), profile: "" },
+      submitted: anonymousTime(comment.submitted),
+    })
+  }
+
   // 댓글에 다중 리액션 남기기
   const setCommentReaction = async (param: CommentReactionParam) => {
     const current = comments.value.find((comment) => comment.uid === param.commentUid)
@@ -156,7 +172,7 @@ export const useCommentStore = defineStore("comment", () => {
   // 댓글 수정하기
   const modifyComment = async (param: CommentModifyParam) => {
     try {
-      const response = await modify(param)
+      const response = await modify(param, keys.keyOf(param.postUid))
       if (!response.success) {
         toast(`❌ 댓글을 수정하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
@@ -179,7 +195,7 @@ export const useCommentStore = defineStore("comment", () => {
   // 댓글 삭제하기
   const removeComment = async (param: CommentRemoveParam) => {
     try {
-      const response = await remove(param)
+      const response = await remove(param, view.value ? keys.keyOf(view.value.post.uid) : undefined)
       if (!response.success) {
         toast(`❌ 댓글을 삭제하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
@@ -212,7 +228,8 @@ export const useCommentStore = defineStore("comment", () => {
   // 답글 남기기
   const replyComment = async (param: CommentReplyParam, user: UserMyResult, sticker: Sticker | null = null) => {
     try {
-      const response = await reply({ ...param, stickerUid: sticker?.uid ?? 0 })
+      const key = keyToWrite(param.postUid)
+      const response = await reply({ ...param, stickerUid: sticker?.uid ?? 0 }, key)
       if (!response.success) {
         toast(`❌ 답글을 남기지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
@@ -231,7 +248,9 @@ export const useCommentStore = defineStore("comment", () => {
       comment.submitted = Date.now()
 
       const target = comments.value.findIndex((c) => c.uid === param.replyTargetUid)
-      if (target > -1) {
+      if (key) {
+        await showAnonymous(comment, key)
+      } else if (target > -1) {
         comments.value.splice(target + 1, 0, comment)
       } else {
         comments.value.push(comment)
@@ -255,7 +274,8 @@ export const useCommentStore = defineStore("comment", () => {
 
     try {
       isLoading.value = true
-      const response = await write({ ...param, stickerUid: sticker?.uid ?? 0 })
+      const key = keyToWrite(param.postUid)
+      const response = await write({ ...param, stickerUid: sticker?.uid ?? 0 }, key)
       if (!response.success) {
         toast(`❌ 댓글을 작성하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return false
@@ -268,7 +288,8 @@ export const useCommentStore = defineStore("comment", () => {
       comment.status = param.isSecret ? STATUS.SECRET : STATUS.NORMAL
       comment.postUid = param.postUid
       comment.submitted = Date.now()
-      comments.value.push(comment)
+      if (key) await showAnonymous(comment, key)
+      else comments.value.push(comment)
       notifyAchievementCheck()
 
       toast(`✅ 댓글을 성공적으로 작성하였습니다`)

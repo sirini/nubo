@@ -37,7 +37,7 @@
             <NuxtLink :to="`/user/${view.post.writer.uid}`" class="font-bold hover:underline">
               {{ recoverChars(view.post.writer.name) }}
             </NuxtLink>
-            <UserMemo editable :user="view.post.writer" />
+            <UserMemo v-if="!config.anonymous" editable :user="view.post.writer" />
             <p class="mt-0.5 flex flex-wrap gap-x-3 tabular-nums">
               <time>{{ date(view.post.submitted) }}<PostEdited :submitted="view.post.submitted" :modified="view.post.modified" /></time>
               <span>{{ t("board.readingTime", { min: getReadingTime(view.post.content) }) }}</span>
@@ -65,6 +65,7 @@
       <aside class="hidden lg:block">
         <div class="sticky top-24 flex flex-col items-start gap-2">
           <ReactionPicker
+            v-if="!config.anonymous"
             :state="{ reactions: view.post.reactions, myReaction: view.post.myReaction }"
             :disabled="!isLoggedIn"
             @select="setPostReaction"
@@ -84,6 +85,7 @@
         <PostPoll />
 
         <ReactionPicker
+          v-if="!config.anonymous"
           class="mt-10 lg:hidden"
           :state="{ reactions: view.post.reactions, myReaction: view.post.myReaction }"
           :disabled="!isLoggedIn"
@@ -174,7 +176,7 @@
         </NuxtLink>
       </Button>
       <div class="flex flex-wrap items-center gap-2">
-        <Button v-if="isWriter || isAdmin" variant="outline" size="sm" class="h-8 text-xs" as-child>
+        <Button v-if="canEditPost" variant="outline" size="sm" class="h-8 text-xs" as-child>
           <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">{{ t("common.edit") }}</NuxtLink>
         </Button>
         <PostFollowUp />
@@ -207,8 +209,7 @@ import BlockBlogContent from "./components/BlockBlogContent.vue"
 import BlockBlogToc from "./components/BlockBlogToc.vue"
 
 const { t } = useI18n()
-const { config, downloadFile, isAdmin, isLoggedIn, isWriter, listUrl, setPostReaction, view } =
-  useNuboViewContext()
+const { canEditPost, config, downloadFile, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
 const coverImage = computed(
   () => view.value.images[0]?.thumbnail.large || view.value.post.cover || "",
 )

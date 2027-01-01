@@ -57,6 +57,18 @@ describe("safeProxyRequest token refresh", () => {
     await Promise.resolve()
   })
 
+  it("carries the key of an anonymous post again after renewing the login", async () => {
+    fetchRaw
+      .mockResolvedValueOnce(response(401, null))
+      .mockResolvedValueOnce(response(200, { success: true, result: "renewed" }))
+      .mockResolvedValueOnce(response(200, { success: true }))
+    const { event } = eventFor({ cookie: "nubo-auth-refresh=anonymous-key-test", method: "PATCH" })
+    event.node.req.headers["x-nubo-anonymous-key"] = "ab".repeat(32)
+    await safeProxyRequest(event, "http://goapi.test/editor/modify")
+    const [first, renewal, second] = fetchRaw.mock.calls.map((call) => call[1].headers["X-Nubo-Anonymous-Key"])
+    expect([first, renewal, second]).toEqual(["ab".repeat(32), undefined, "ab".repeat(32)])
+  })
+
   it.each(["logs", "audit", "visits"])("preserves %s CSV bytes including BOM and no-store headers after authorization forwarding", async (kind) => {
     const csv = new TextEncoder().encode("\ufefftime_utc,method\n2026-11-10T00:00:00Z,POST\n")
     fetchRaw.mockResolvedValue({ status: 200, _data: csv.buffer, headers: new Headers({ "x-nubo-log-timezone": "Asia/Seoul", "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="security.csv"' }) })

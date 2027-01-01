@@ -1,9 +1,12 @@
 <template>
   <PostShareButton />
-  <ScrapButton />
-  <PostReactors />
-  <PostRevisions />
-  <DropdownMenu v-if="auth.isLoggedIn && view.post.uid > 0" @update:open="(open) => open && load()">
+  <!-- 누가 눌렀는지 남는 기능은 익명 게시판에 두지 않는다. -->
+  <template v-if="!view.config?.anonymous">
+    <ScrapButton />
+    <PostReactors />
+    <PostRevisions />
+  </template>
+  <DropdownMenu v-if="auth.isLoggedIn && view.post.uid > 0 && !view.config?.anonymous" @update:open="(open) => open && load()">
     <DropdownMenuTrigger as-child>
       <Button type="button" variant="ghost" size="sm" class="h-8 gap-1.5 text-xs text-muted-foreground hover:text-foreground">
         <AlarmClockIcon class="size-3.5" /> {{ t("followup.action") }}

@@ -1,5 +1,5 @@
 <template>
-  <section v-if="kinds.length" class="space-y-2.5">
+  <section v-if="kinds.length && !editor.config.anonymous" class="space-y-2.5">
     <div>
       <Label for="item-picker" class="text-xs font-medium text-muted-foreground">{{ t("item.pickerLabel") }}</Label>
       <p class="mt-1 text-xs text-muted-foreground">{{ t("item.pickerHint") }}</p>

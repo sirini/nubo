@@ -15,6 +15,7 @@
         {{ t("common.cancel") }}
       </Button>
     </div>
+    <AnonymousNotice v-if="view.config.anonymous" brief />
     <NuboTiptapEditor v-if="isLoggedIn" v-model="content" :config="view.config" profile="comment" />
     <p
       v-else
@@ -24,9 +25,9 @@
       {{ t("comment.loginRequired") }}
     </p>
     <div class="mt-3 flex items-center justify-between gap-3">
-      <StickerPicker v-if="!commentTarget.modify" />
+      <StickerPicker v-if="!commentTarget.modify && !view.config.anonymous" />
       <label
-        v-if="isLoggedIn"
+        v-if="isLoggedIn && !view.config.anonymous"
         class="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground"
         :title="t('comment.secretHelp')"
       >
@@ -36,7 +37,7 @@
         type="button"
         size="sm"
         class="h-8 gap-1.5"
-        :class="[compact ? 'text-xs' : '', isLoggedIn ? '' : 'ml-auto']"
+        :class="[compact ? 'text-xs' : '', isLoggedIn && !view.config.anonymous ? '' : 'ml-auto']"
         :disabled="!isLoggedIn || submitting || !hasEnoughContent"
         @click="submitComment"
       >
@@ -49,6 +50,7 @@
 
 <script setup lang="ts">
 import { LoaderCircleIcon, MessageSquareOffIcon } from "lucide-vue-next"
+import AnonymousNotice from "~/components/board/AnonymousNotice.vue"
 import StickerPicker from "~/components/sticker/StickerPicker.vue"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { useNuboViewContext } from "~/providers/contexts/view"
@@ -77,7 +79,7 @@ const isTargeting = computed(() => Boolean(commentTarget.value.reply || commentT
 const hasEnoughContent = computed(() => {
   if (!import.meta.client) return false
   // 이모티콘을 골랐으면 글자가 없어도 된다.
-  if (sticker.selected && !commentTarget.value.modify) return true
+  if (sticker.selected && !commentTarget.value.modify && !view.value.config.anonymous) return true
   const text = new DOMParser().parseFromString(content.value, "text/html").body.textContent || ""
   return text.trim().length >= 10
 })

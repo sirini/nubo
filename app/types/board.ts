@@ -147,6 +147,7 @@ export type BoardConfig = {
   point: BoardActionPoint
   skinKey: string
   // 이전 GOAPI에는 없다.
+  anonymous?: boolean
   rule?: BoardRule
   header?: string
   footer?: string

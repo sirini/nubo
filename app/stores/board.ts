@@ -337,11 +337,13 @@ export const useBoardStore = defineStore("board", () => {
   // 게시글 삭제하기
   const remove = async (boardUid: number, postUid: number) => {
     try {
-      const response = await removePost({ boardUid, postUid })
+      const keys = useAnonymousKeyStore()
+      const response = await removePost({ boardUid, postUid }, keys.keyOf(postUid))
       if (!response || !response.success) {
-        toast(`❌ 게시글을 삭제하지 못했습니다: ${response?.error}`)
+        toast(`❌ 게시글을 삭제하지 못했습니다: ${apiErrorText(response?.error, t)}`)
         return
       }
+      keys.forget(postUid)
       navigateTo(`/board/${view.value.config.id}`)
     } catch (e) {
       toast(`❌ 게시글을 삭제하지 못했습니다: ${e}`)

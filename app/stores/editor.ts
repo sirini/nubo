@@ -36,6 +36,7 @@ export const useEditorStore = defineStore("editor", () => {
   const { notifyAchievementCheck } = useAchievementInbox()
   const { editPhoto } = usePhotoEditor()
   const draftApi = usePostTools()
+  const keys = useAnonymousKeyStore()
   const nuxtConfig = useRuntimeConfig()
   const {
     getBoardConfig,
@@ -342,7 +343,8 @@ export const useEditorStore = defineStore("editor", () => {
 
   // 기존에 업로드했던 이미지 목록들 불러오기
   const loadInsertedImages = async (opt?: { reset: boolean }) => {
-    if (!config.value.uid) return void (insertedImages.value = [])
+    // 익명 게시판에 올린 사진은 누가 올렸는지 남기지 않으므로 목록이 없다.
+    if (!config.value.uid || config.value.anonymous) return void (insertedImages.value = [])
     try {
       if (opt?.reset) {
         insertedImages.value = []
@@ -387,8 +389,9 @@ export const useEditorStore = defineStore("editor", () => {
   }
 
   // 유사한 글제목들 가져오기
+  // 익명 게시판에서는 찾지 않는다. 쓰는 중인 제목이 주소에 실려 웹 서버의 기록에 IP와 함께 남기 때문이다.
   const searchTitles = useDebounceFn(async () => {
-    if (title.value.length < 2) {
+    if (title.value.length < 2 || config.value.anonymous) {
       titleSuggestions.value = []
       return
     }
@@ -409,7 +412,7 @@ export const useEditorStore = defineStore("editor", () => {
 
   // 추천 태그 목록 가져오기
   const searchTags = useDebounceFn(async () => {
-    if (tag.value.length < 2) return
+    if (tag.value.length < 2 || config.value.anonymous) return
     try {
       isSearchingTags.value = true
       const response = await getSuggestionTags(tag.value)
@@ -458,6 +461,10 @@ export const useEditorStore = defineStore("editor", () => {
     const files = Array.from(fileList)
 
     files.forEach((file) => {
+      if (config.value.anonymous && !file.type.startsWith("image/")) {
+        toast(`⚠️ ${t("apiError.anonymousPhotos")}`)
+        return
+      }
       totalSize += file.size
       if (totalSize > totalLimit) {
         toast(`⚠️ 첨부 제한 크기를 초과하였습니다: 이후 파일들은 추가되지 않습니다`)
@@ -542,7 +549,7 @@ export const useEditorStore = defineStore("editor", () => {
       return
     }
     try {
-      const response = await editorRemoveAttachedFile(config.value.uid, postUid.value, fileUid)
+      const response = await editorRemoveAttachedFile(config.value.uid, postUid.value, fileUid, keys.keyOf(postUid.value))
       if (!response.success) {
         toast(`❌ 첨부파일을 삭제하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
@@ -657,10 +664,12 @@ export const useEditorStore = defineStore("editor", () => {
     const param: EditorWriteParam = getParams()
     try {
       isWriting.value = true
+      // 게시판 관리자의 공지는 익명이 아니라 자기 이름으로 올라간다.
+      const key = config.value.anonymous && !(isAdmin.value && isNotice.value) ? newAnonymousKey() : undefined
       const response =
         config.value.type === BOARD.TRADE
           ? await trade.writePost({ ...param, ...trade.form })
-          : await writeNewPost(param)
+          : await writeNewPost(param, key)
       if (!response.success) {
         toast(`❌ 게시글을 작성하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
@@ -668,6 +677,7 @@ export const useEditorStore = defineStore("editor", () => {
       const writtenPostUid =
         typeof response.result === "number" ? response.result : response.result?.postUid
       if (writtenPostUid > 0) {
+        if (key) keys.remember(writtenPostUid, key)
         notifyAchievementCheck()
         clear()
         trade.resetForm()
@@ -707,7 +717,7 @@ export const useEditorStore = defineStore("editor", () => {
       const response =
         config.value.type === BOARD.TRADE
           ? await trade.modifyPost({ ...param, ...trade.form })
-          : await modifyPrevPost(param)
+          : await modifyPrevPost(param, keys.keyOf(param.postUid))
       if (!response.success) {
         toast(`❌ 게시글을 수정하지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
@@ -724,7 +734,7 @@ export const useEditorStore = defineStore("editor", () => {
   // 기존에 작성해둔 글 내용 가져오기
   const loadPost = async () => {
     try {
-      const response = await loadOriginalPost(config.value.uid, postUid.value)
+      const response = await loadOriginalPost(config.value.uid, postUid.value, keys.keyOf(postUid.value))
       if (!response.success) {
         toast(`❌ 게시글 내용을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
         return
@@ -839,7 +849,8 @@ export const useEditorStore = defineStore("editor", () => {
     const target = session
     const boardUid = config.value.uid
     const draft = normalizedDraft.value
-    if (!draft || !boardUid) return Promise.resolve(false)
+    // 서버의 임시 저장함에는 누구의 글인지 남으므로 익명 게시판의 글은 이 브라우저에만 보관한다.
+    if (!draft || !boardUid || config.value.anonymous) return Promise.resolve(false)
     const { savedUid: _, ...data } = draft
     const job = savedDraftJob.then(async () => {
       if (target.paused) return false
@@ -879,7 +890,7 @@ export const useEditorStore = defineStore("editor", () => {
 
   // 쓰는 동안에는 몇 초에 한 번만 보낸다.
   const queueSavedDraft = () => {
-    if (savedDraftTimer || session.paused) return
+    if (savedDraftTimer || session.paused || config.value.anonymous) return
     savedDraftTimer = setTimeout(() => void saveToServer(), 5000)
   }
 

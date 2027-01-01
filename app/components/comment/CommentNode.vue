@@ -23,7 +23,7 @@
               <div>
                 <div class="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <span>{{ comment.writer.name }}</span>
-                  <UserMemo editable :user="comment.writer" />
+                  <UserMemo v-if="!config.anonymous" editable :user="comment.writer" />
                 <UserInlineBadges v-if="comment.writer.badges?.length" :badges="comment.writer.badges" />
                   <span
                     v-if="replyTo"
@@ -48,7 +48,7 @@
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem
                     class="cursor-pointer flex items-center gap-3"
-                    :disabled="removed || !checkPermissionComment(comment.writer.uid)"
+                    :disabled="removed || !rights.modify"
                     @click="setModifyComment(comment.uid, comment.content)"
                   >
                     <EraserIcon class="w-4 h-4" />
@@ -56,14 +56,14 @@
                   >
                   <DropdownMenuItem
                     class="text-destructive focus:text-destructive cursor-pointer flex items-center gap-3"
-                    :disabled="removed || !checkPermissionComment(comment.writer.uid)"
+                    :disabled="removed || !rights.remove"
                     @click="confirmRemoveComment(comment.uid)"
                   >
                     <ShredderIcon class="w-4 h-4" />
                     {{ t("common.delete") }}</DropdownMenuItem
                   >
                   <DropdownMenuItem
-                    v-if="isLoggedIn && !isOwnComment"
+                    v-if="isLoggedIn && !rights.own"
                     class="cursor-pointer flex items-center gap-3"
                     @click="reporting = true"
                   >
@@ -108,13 +108,14 @@
               </CommonVTooltip>
 
               <ReactionPicker
+                v-if="!config.anonymous"
                 :state="{ reactions: comment.reactions, myReaction: comment.myReaction }"
                 :disabled="!isLoggedIn"
                 @select="setCommentReaction(comment.uid, $event)"
               />
 
               <Button
-                v-if="isLoggedIn && !isOwnComment"
+                v-if="isLoggedIn && !rights.own && !config.anonymous"
                 variant="ghost"
                 size="sm"
                 class="cursor-pointer gap-1 text-xs"
@@ -185,7 +186,6 @@ import { STATUS } from "~/types/board"
 import { REPORT_TARGET } from "~/types/moderation"
 
 const { t } = useI18n()
-const auth = useAuthStore()
 const { markCommentHelpful } = useReward()
 
 // 화면 들여쓰기 상한. 저장 깊이는 제한하지 않는다.
@@ -201,7 +201,6 @@ const reporting = ref(false)
 const comment = computed(() => props.node.comment)
 const removed = computed(() => comment.value.content === REMOVED_COMMENT)
 const replyTo = computed(() => props.node.replyTo)
-const isOwnComment = computed(() => auth.user.uid > 0 && auth.user.uid === comment.value.writer.uid)
 const helpfulDone = ref(false)
 const helpfulBusy = ref(false)
 
@@ -227,13 +226,15 @@ const showConnector = computed(() => props.depth >= 1 && props.depth <= COMMENT_
 const showChildSpine = computed(() => childrenExpanded.value && props.depth < COMMENT_MAX_DEPTH)
 
 const {
+  config,
   isLoggedIn,
-  checkPermissionComment,
+  commentRights,
   setCommentReaction,
   confirmRemoveComment,
   setModifyComment,
   setReplyComment,
 } = useNuboViewContext()
+const rights = computed(() => commentRights(comment.value))
 const { sanitize } = useSanitize()
 const stickers = useStickerStore()
 const html = computed(() => {

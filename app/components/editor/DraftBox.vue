@@ -1,8 +1,9 @@
 <template>
   <div class="flex flex-wrap items-center gap-2">
     <Button v-if="edit.isLoadDraft" type="button" variant="outline" size="sm" @click="edit.loadDraft()">{{ t("board.restoreDraft") }}</Button>
-    <Button type="button" variant="outline" size="sm" :disabled="edit.draftState === 'saving'" @click="edit.keepDraft()">{{ t("draft.save") }}</Button>
-    <Sheet v-model:open="isOpen">
+    <!-- 익명 게시판의 글은 서버에 보관하지 않는다. -->
+    <Button v-if="!edit.config.anonymous" type="button" variant="outline" size="sm" :disabled="edit.draftState === 'saving'" @click="edit.keepDraft()">{{ t("draft.save") }}</Button>
+    <Sheet v-if="!edit.config.anonymous" v-model:open="isOpen">
       <SheetTrigger as-child>
         <Button type="button" variant="ghost" size="sm">{{ t("draft.list") }}</Button>
       </SheetTrigger>

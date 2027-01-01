@@ -20,7 +20,7 @@
     </div>
   </section>
 
-  <section>
+  <section v-if="!editor.config.anonymous">
     <Button v-if="!editor.poll" type="button" variant="outline" size="sm" class="h-8 gap-1.5 text-xs" @click="editor.poll = emptyPoll()">
       <ChartBarIcon class="size-3.5" /> {{ t("extra.pollAdd") }}
     </Button>

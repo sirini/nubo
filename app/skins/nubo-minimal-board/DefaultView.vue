@@ -47,7 +47,7 @@
                 >
                   {{ recoverChars(view.post.writer.name) }}
                 </NuxtLink>
-                <UserMemo editable :user="view.post.writer" />
+                <UserMemo v-if="!config.anonymous" editable :user="view.post.writer" />
                 <p class="nubo-meta">
                   {{ dateFull(view.post.submitted) }}<PostEdited :submitted="view.post.submitted" :modified="view.post.modified" /> · {{ t("board.views") }} {{ num(view.post.hit) }} · {{ t("board.comments") }}
                   {{ num(view.post.comment) }}
@@ -56,6 +56,7 @@
             </div>
 
             <ReactionPicker
+              v-if="!config.anonymous"
               :state="{ reactions: view.post.reactions, myReaction: view.post.myReaction }"
               :disabled="!isLoggedIn"
               @select="setPostReaction"
@@ -155,7 +156,7 @@
         </Button>
 
         <div class="flex flex-wrap items-center gap-2">
-          <Button v-if="isWriter || isAdmin" variant="outline" size="sm" class="h-8 text-xs" as-child>
+          <Button v-if="canEditPost" variant="outline" size="sm" class="h-8 text-xs" as-child>
             <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">{{ t("common.edit") }}</NuxtLink>
           </Button>
           <PostFollowUp />
@@ -190,6 +191,5 @@ import MinimalBoardComments from "./components/MinimalBoardComments.vue"
 import MinimalBoardContent from "./components/MinimalBoardContent.vue"
 
 const { t } = useI18n()
-const { config, downloadFile, isAdmin, isLoggedIn, isWriter, listUrl, setPostReaction, view } =
-  useNuboViewContext()
+const { canEditPost, config, downloadFile, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
 </script>

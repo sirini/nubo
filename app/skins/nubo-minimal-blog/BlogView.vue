@@ -55,7 +55,7 @@
             >
               {{ recoverChars(view.post.writer.name) }}
             </NuxtLink>
-            <UserMemo editable :user="view.post.writer" />
+            <UserMemo v-if="!config.anonymous" editable :user="view.post.writer" />
             <p class="nubo-meta mt-0.5">
               {{ date(view.post.submitted) }}<PostEdited :submitted="view.post.submitted" :modified="view.post.modified" /> · {{ t("board.readingTime", { min: getReadingTime(view.post.content) }) }} ·
               {{ t("board.views") }} {{ num(view.post.hit) }}
@@ -64,6 +64,7 @@
         </div>
 
         <ReactionPicker
+          v-if="!config.anonymous"
           :state="{ reactions: view.post.reactions, myReaction: view.post.myReaction }"
           :disabled="!isLoggedIn"
           @select="setPostReaction"
@@ -85,6 +86,7 @@
       <aside class="hidden lg:block">
         <div class="sticky top-24 flex flex-col items-start gap-2">
           <ReactionPicker
+            v-if="!config.anonymous"
             :state="{ reactions: view.post.reactions, myReaction: view.post.myReaction }"
             :disabled="!isLoggedIn"
             @select="setPostReaction"
@@ -188,7 +190,7 @@
         </NuxtLink>
       </Button>
       <div class="flex flex-wrap items-center gap-2">
-        <Button v-if="isWriter || isAdmin" variant="outline" size="sm" class="h-8 text-xs" as-child>
+        <Button v-if="canEditPost" variant="outline" size="sm" class="h-8 text-xs" as-child>
           <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">{{ t("common.edit") }}</NuxtLink>
         </Button>
         <PostFollowUp />
@@ -221,8 +223,7 @@ import MinimalBlogContent from "./components/MinimalBlogContent.vue"
 import MinimalBlogToc from "./components/MinimalBlogToc.vue"
 
 const { t } = useI18n()
-const { config, downloadFile, isAdmin, isLoggedIn, isWriter, listUrl, setPostReaction, view } =
-  useNuboViewContext()
+const { canEditPost, config, downloadFile, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
 const coverImage = computed(
   () => view.value.post.cover || view.value.images[0]?.thumbnail.large || "",
 )

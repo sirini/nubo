@@ -24,11 +24,14 @@ export interface NuboViewContext {
   moveTargetUid: WritableComputedRef<number>
   isLoggedIn: ComputedRef<boolean>
   isWriter: ComputedRef<boolean>
+  // 관리자도 다른 사람의 익명 글은 고칠 수 없다.
+  canEditPost: ComputedRef<boolean>
   imgIdx: WritableComputedRef<number>
   content: ComputedRef<string>
   commentTarget: ComputedRef<{ reply: number; remove: number; modify: number }>
   commentSecret: WritableComputedRef<boolean>
-  checkPermissionComment: (writerUid: number) => boolean
+  // 이 댓글을 내가 썼는지, 고치거나 지울 수 있는지
+  commentRights: (comment: CommentResult) => { own: boolean; modify: boolean; remove: boolean }
   setCommentReaction: (commentUid: number, reaction: Reaction | null) => Promise<void>
   confirmRemoveComment: (commentUid: number) => void
   confirmRemovePost: (postUid: number) => void

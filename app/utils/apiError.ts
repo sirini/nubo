@@ -133,6 +133,15 @@ const knownErrors: [string, MessageKey][] = [
   ["choose at least one member group", "apiError.groupNone"],
   ["the board level is too high", "apiError.boardLevel"],
   ["only the site administrator can change a board open to member groups", "apiError.gateManager"],
+  ["only the browser that wrote this anonymous post can change it", "apiError.anonymousKey"],
+  ["anonymous boards need a newer app or a web browser", "apiError.anonymousOld"],
+  ["too many anonymous posts in a short time", "apiError.anonymousLimit"],
+  ["not available on anonymous boards", "apiError.anonymousOff"],
+  ["only photos can be attached on anonymous boards", "apiError.anonymousPhotos"],
+  ["the shared anonymous member cannot be changed", "apiError.anonymousMember"],
+  ["invalid anonymous board", "apiError.anonymousType"],
+  ["only an empty general or gallery board can be made anonymous", "apiError.anonymousType"],
+  ["a board that has had posts cannot be made anonymous", "apiError.anonymousPosts"],
 ]
 
 // 숫자가 들어간 이유

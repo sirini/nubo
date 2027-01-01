@@ -1,9 +1,11 @@
 <template>
-  <component :is="selectedSkin" />
+  <AnonymousProfile v-if="auth.otherUser.anonymous" />
+  <component :is="selectedSkin" v-else />
 </template>
 
 <script setup lang="ts">
 import { toast } from "vue-sonner"
+import AnonymousProfile from "~/components/profile/AnonymousProfile.vue"
 import { nuboProfileKey } from "~/providers/contexts/profile"
 import { useProfileProvider } from "~/providers/profile"
 

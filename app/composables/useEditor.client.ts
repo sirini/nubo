@@ -79,12 +79,12 @@ export const useEditor = () => {
   }
 
   // 수정할 게시글 내용 가져오기
-  const loadOriginalPost = async (boardUid: number, postUid: number) => {
-    return await reqGet<Resp<EditorLoadPostResult>>("/editor/load/post", { boardUid, postUid })
+  const loadOriginalPost = async (boardUid: number, postUid: number, key?: string) => {
+    return await reqGet<Resp<EditorLoadPostResult>>("/editor/load/post", { boardUid, postUid }, anonymousHeaders(key))
   }
 
   // 게시글 수정하기
-  const modifyPrevPost = async (param: EditorModifyParam) => {
+  const modifyPrevPost = async (param: EditorModifyParam, key?: string) => {
     const fd = new FormData()
     fd.append("boardUid", param.boardUid.toString())
     fd.append("categoryUid", param.categoryUid.toString())
@@ -100,7 +100,7 @@ export const useEditor = () => {
       fd.append("attachments[]", file)
     }
 
-    return await reqPatch<Resp<null>>("/editor/modify", fd)
+    return await reqPatch<Resp<null>>("/editor/modify", fd, {}, anonymousHeaders(key))
   }
 
   // 본문에 추가해뒀던 이미지 삭제하기
@@ -109,12 +109,12 @@ export const useEditor = () => {
   }
 
   // 본문에 첨부했던 파일 삭제하기
-  const editorRemoveAttachedFile = async (boardUid: number, postUid: number, fileUid: number) => {
-    return await reqDelete<Resp<null>>("/editor/remove/attached", { boardUid, postUid, fileUid })
+  const editorRemoveAttachedFile = async (boardUid: number, postUid: number, fileUid: number, key?: string) => {
+    return await reqDelete<Resp<null>>("/editor/remove/attached", { boardUid, postUid, fileUid }, anonymousHeaders(key))
   }
 
   // 게시글 작성하기
-  const writeNewPost = async (param: EditorWriteParam) => {
+  const writeNewPost = async (param: EditorWriteParam, key?: string) => {
     const fd = new FormData()
     fd.append("boardUid", param.boardUid.toString())
     fd.append("categoryUid", param.categoryUid.toString())
@@ -128,7 +128,7 @@ export const useEditor = () => {
     for (const file of param.files) {
       fd.append("attachments[]", file)
     }
-    return await reqPost<Resp<number>>("/editor/write", fd)
+    return await reqPost<Resp<number>>("/editor/write", fd, anonymousHeaders(key))
   }
 
   return {

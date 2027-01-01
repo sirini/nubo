@@ -19,7 +19,7 @@
           <NuxtLink :to="`/user/${view.post.writer.uid}`" class="truncate font-semibold hover:underline">
             {{ recoverChars(view.post.writer.name) }}
           </NuxtLink>
-          <UserMemo editable :user="view.post.writer" />
+          <UserMemo v-if="!config.anonymous" editable :user="view.post.writer" />
           <UserInlineBadges :badges="view.post.writer.badges" />
         </div>
         <dl
@@ -48,6 +48,7 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <ReactionPicker
+          v-if="!config.anonymous"
           :state="{ reactions: view.post.reactions, myReaction: view.post.myReaction }"
           :disabled="!isLoggedIn"
           @select="setPostReaction"
@@ -102,7 +103,7 @@
           </NuxtLink>
         </Button>
         <div class="flex flex-wrap items-center justify-end gap-1.5">
-          <Button v-if="isWriter || isAdmin" variant="outline" size="sm" class="h-8 text-xs" as-child>
+          <Button v-if="canEditPost" variant="outline" size="sm" class="h-8 text-xs" as-child>
             <NuxtLink :to="`/board/${config.id}/${view.post.uid}/edit`">{{ t("common.edit") }}</NuxtLink>
           </Button>
           <PostFollowUp />
@@ -133,7 +134,7 @@ import ExhibitGalleryComments from "./ExhibitGalleryComments.vue"
 const { t } = useI18n()
 
 const emit = defineEmits<{ openOriginal: [] }>()
-const { config, imgIdx, isAdmin, isLoggedIn, isWriter, listUrl, setPostReaction, view } = useNuboViewContext()
+const { canEditPost, config, imgIdx, isLoggedIn, listUrl, setPostReaction, view } = useNuboViewContext()
 const { sanitize } = useSanitize()
 const currentImage = computed(() => view.value.images[imgIdx.value])
 const camera = computed(() => formatCamera(currentImage.value?.exif))

@@ -12,9 +12,10 @@
         </DialogDescription>
       </DialogHeader>
       <Tabs default-value="upload">
-        <TabsList class="grid w-full grid-cols-3 mb-3">
+        <TabsList class="grid w-full mb-3" :class="config.anonymous ? 'grid-cols-2' : 'grid-cols-3'">
           <TabsTrigger value="upload" class="cursor-pointer">{{ t("editor.tabUpload") }}</TabsTrigger>
           <TabsTrigger
+            v-if="!config.anonymous"
             value="db"
             class="cursor-pointer"
             :disabled="!isLoggedIn"
@@ -149,6 +150,7 @@ import { useNuboWriteContext } from "~/providers/contexts/write"
 const { t } = useI18n()
 
 const {
+  config,
   imageSizeLimit,
   isImageUploadDialog,
   isUploading,

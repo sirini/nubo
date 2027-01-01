@@ -72,6 +72,8 @@ export type CommentResult = {
   parentUid: number
   depth: number
   postUid: number
+  // 익명 게시판에서 이 글 안에서만 쓰는 번호. 0은 글쓴이다.
+  alias?: number
   // 비밀 댓글이라 읽을 수 없는 사람에게 내용을 가렸다.
   hidden?: boolean
 }
