@@ -1,9 +1,21 @@
 <template>
-  <component :is="selectedSkin" />
+  <div v-if="board.viewError" class="mx-auto w-full max-w-3xl px-4 py-20 text-center sm:px-6">
+    <p class="text-lg font-semibold">{{ board.viewError }}</p>
+    <div class="mt-6 flex justify-center gap-2">
+      <Button v-if="!auth.isLoggedIn" as-child><NuxtLink :to="{ path: '/auth/login', query: { redirect: route.fullPath } }">{{ t("account.login") }}</NuxtLink></Button>
+      <Button variant="outline" as-child><NuxtLink :to="`/board/${boardId}`">{{ t("board.listView") }}</NuxtLink></Button>
+    </div>
+  </div>
+  <div v-else class="contents">
+    <BoardNote :content="board.view.config.header" />
+    <component :is="selectedSkin" />
+    <BoardNote :content="board.view.config.footer" />
+  </div>
 </template>
 
 <script setup lang="ts">
 import "~/assets/css/editor.scss"
+import BoardNote from "~/components/board/BoardNote.vue"
 import { nuboEditorKey } from "~/providers/contexts/editor"
 import { nuboViewKey } from "~/providers/contexts/view"
 import { nuboWriteKey } from "~/providers/contexts/write"
@@ -17,6 +29,8 @@ const route = useRoute()
 const board = useBoardStore()
 const comment = useCommentStore()
 const editor = useEditorStore()
+const auth = useAuthStore()
+const { t } = useI18n()
 
 definePageMeta({
   validate: (route) => /^\d+$/.test(String(route.params.postUid || "")),
@@ -52,6 +66,8 @@ const markedToRead = () => {
 // 게시글 내용과 댓글들 가져오기
 if (await board.getInitView(boardId.value, postUid.value)) {
   await comment.getInitComments(board.view)
+} else if (import.meta.server) {
+  setResponseStatus(useRequestEvent()!, 403)
 }
 
 onMounted(async () => {

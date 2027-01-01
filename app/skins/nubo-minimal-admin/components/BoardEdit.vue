@@ -45,8 +45,10 @@
       </div>
     </div>
   </form>
+  <BoardRules :board-uid="cfg.config.uid" />
   <BoardTemplate :board-uid="cfg.config.uid" />
   <BoardExtraFields :board-uid="cfg.config.uid" />
+  <BoardCopy :board-uid="cfg.config.uid" @copied="changePanel('list')" />
 </template>
 
 <script setup lang="ts">
@@ -57,8 +59,10 @@ import type { AdminBoardModifyParam, AdminBoardResult } from "~/types/admin"
 import { BOARD_CONFIG } from "~/types/board"
 import { categoryEditOf, categoryProblem, categoryRow } from "~/types/category"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
+import BoardCopy from "./BoardCopy.vue"
 import BoardExtraFields from "./BoardExtraFields.vue"
 import BoardFieldGroup from "./BoardFieldGroup.vue"
+import BoardRules from "./BoardRules.vue"
 import BoardTemplate from "./BoardTemplate.vue"
 import { useBoardFormSchema } from "./boardFormSchema"
 import { createBoardEditInitialValues } from "./boardFormValues"

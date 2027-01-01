@@ -1,6 +1,9 @@
 <template>
   <ClientOnly>
-    <component :is="selectedSkin" v-if="ready" />
+    <div v-if="ready" class="contents">
+      <EditorRuleNote />
+      <component :is="selectedSkin" />
+    </div>
     <div v-else class="mx-auto max-w-4xl space-y-4 px-4 py-10 sm:px-6">
       <div class="h-8 w-48 animate-pulse rounded-md bg-muted"></div>
       <div class="h-11 w-full animate-pulse rounded-md bg-muted"></div>
@@ -17,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import EditorRuleNote from "~/components/editor/EditorRuleNote.vue"
 import { nuboEditorKey } from "~/providers/contexts/editor"
 import { nuboWriteKey } from "~/providers/contexts/write"
 import { useEditorProvider } from "~/providers/editor"

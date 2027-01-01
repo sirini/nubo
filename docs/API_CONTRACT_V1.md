@@ -603,3 +603,11 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - `/skin/settings`에 `legalInstalled`, `legalSchedule`(JSON 문자열), 소식 메일을 켠 사이트에서만 `newsletterIntro`가 더해진다.
 - **앱이 읽는 약관 정보**: 웹 `GET /api/legal/versions`(공개, `Resp` 포장 없음)는 `{terms:{current, reagree, announcement}, privacy:{current, announcement}, mailReady, newsletterIntro}`를 준다. `current`는 지금 시행 중인 문서의 날짜로, 동의를 남길 때 쓴다. `announcement`는 예정되었거나 시행한 지 30일이 안 된 변경 `{version, effective, started, change, notice:{ko,en}}`이고 없으면 `null`이다. 마지막 약관 동의가 `reagree`보다 앞서면 글을 쓸 때 다시 동의를 받는다(빈 값이면 해당 없음). `mailReady`가 거짓이면 연락받을 메일을, `newsletterIntro`가 비어 있으면 소식 받기를 묻지 않는다. 시행일을 읽지 못하면 503이며 앱은 동의 기록만 건너뛴다. 개인정보 처리 현황을 주는 `/api/legal/status`와는 다른 조회다.
 - 단체 메일을 준비하면(`/admin/mail/campaign/:uid/prepare`) 전체 회원이 아니라 소식 받기에 동의한 회원만 대상이 된다.
+
+## 게시판 규칙, 설정 복사, 분류 바꾸기 (v2.9.0 준비)
+
+- `GET`·`PUT /admin/board/rule` `{boardUid, rule, header, footer}`: 게시판 규칙과 위아래 안내 글. `rule`은 `lockCommented`, `lockDays`, `ownOnly`, `alwaysSecret`, `minLength`, `maxLength`, `maxFiles`, `maxFileMb`이고 0과 `false`는 정하지 않았다는 뜻이다. 저장한 `rule`, `header`, `footer`는 게시판 설정(`config`)에 함께 실린다.
+- `ownOnly`를 켜면 그 게시판의 보통 글이 모두 비밀글로 바뀐다. 관리자가 아니면 목록에는 공지와 자기 글만 오고, 남의 글을 열면 `only your own posts can be read on this board`가 온다. 이전·다음 글과 앞뒤 글은 비운다.
+- 길이, 첨부, 잠금은 게시판 관리자에게 적용하지 않는다. 어기면 `content is shorter than N characters`, `content is longer than N characters`, `only N files can be attached`, `attached files must be NMB or smaller`, `posts with comments cannot be changed on this board`, `posts and comments this old cannot be changed on this board` 가운데 하나가 온다.
+- `POST /admin/board/copy` `{boardUid, id, name}`: 설정, 분류, 추가 항목, 글 양식, 규칙이 같은 게시판을 만들고 번호를 돌려준다. 글은 복사하지 않는다.
+- `POST /board/manage`의 `action`에 `category`를 더했다. `categoryUid`는 같은 게시판의 분류여야 한다.

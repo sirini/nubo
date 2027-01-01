@@ -1,4 +1,5 @@
 import type { BoardItem } from "~/types/board"
+import type { BoardRuleParam } from "~/types/boardRule"
 import type { Resp } from "~/types/common"
 import type { BoardField, Poll } from "~/types/extra"
 import type { FeedKind, FeedList, PostReactorList, SavedDraft } from "~/types/feed"
@@ -35,6 +36,10 @@ export const usePostTools = () => {
 
     loadTemplate: (boardUid: number) => reqGet<Resp<string>>("/admin/board/template", { boardUid }),
     saveTemplate: (boardUid: number, content: string) => reqPut<Resp<string>>("/admin/board/template", { boardUid, content }),
+
+    loadBoardRule: (boardUid: number) => reqGet<Resp<BoardRuleParam>>("/admin/board/rule", { boardUid }),
+    saveBoardRule: (param: BoardRuleParam) => reqPut<Resp<BoardRuleParam>>("/admin/board/rule", param),
+    copyBoard: (boardUid: number, id: string, name: string) => reqPost<Resp<number>>("/admin/board/copy", { boardUid, id, name }),
 
     loadMutedNoti: () => reqGet<Resp<{ muted: number[] }>>("/home/noti/setting", {}),
     saveMutedNoti: (muted: number[]) => reqPut<Resp<null>>("/home/noti/setting", { muted }),

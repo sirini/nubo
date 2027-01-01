@@ -1,11 +1,14 @@
 <template>
   <div class="contents">
+    <BoardNote :content="board.list.config.header" />
     <component :is="selectedSkin" />
+    <BoardNote :content="board.list.config.footer" />
     <BoardManager v-if="board.list.isAdmin" />
   </div>
 </template>
 
 <script setup lang="ts">
+import BoardNote from "~/components/board/BoardNote.vue"
 import BoardManager from "~/components/board/manage/BoardManager.vue"
 import { nuboListKey } from "~/providers/contexts/list"
 import { useListProvider } from "~/providers/list"

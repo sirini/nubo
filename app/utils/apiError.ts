@@ -100,11 +100,30 @@ const knownErrors: [string, MessageKey][] = [
   ["you have no permission to write an item review", "apiError.itemReviewDenied"],
   ["comments are closed", "apiError.commentsClosed"],
   ["too many items", "apiError.tooManyItems"],
+  ["invalid board rules", "apiError.ruleInvalid"],
+  ["invalid board to copy", "apiError.boardCopy"],
+  ["the board id is already in use", "apiError.boardTaken"],
+  ["posts with comments cannot be changed on this board", "apiError.postCommented"],
+  ["posts and comments this old cannot be changed on this board", "apiError.postTooOld"],
+  ["only your own posts can be read on this board", "apiError.ownPostsOnly"],
+]
+
+// 숫자가 들어간 이유
+const countedErrors: [RegExp, MessageKey][] = [
+  [/content is shorter than (\d+) characters/, "apiError.tooShort"],
+  [/content is longer than (\d+) characters/, "apiError.tooManyCharacters"],
+  [/only (\d+) files can be attached/, "apiError.tooManyFiles"],
+  [/attached files must be (\d+)MB or smaller/, "apiError.fileTooBig"],
 ]
 
 // 알 수 없는 오류는 원인을 잃지 않도록 서버가 준 문장을 그대로 보여준다.
 export const apiErrorText = (error: unknown, t: Translate): string => {
   const raw = error instanceof Error ? error.message : String(error ?? "")
   const found = knownErrors.find(([text]) => raw.includes(text))
-  return found ? t(found[1]) : raw || t("apiError.unknown")
+  if (found) return t(found[1])
+  for (const [pattern, key] of countedErrors) {
+    const count = pattern.exec(raw)?.[1]
+    if (count) return t(key, { count })
+  }
+  return raw || t("apiError.unknown")
 }

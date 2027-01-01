@@ -1,3 +1,4 @@
+import type { BoardRule } from "./boardRule"
 import { emptyReactions } from "~/types/reaction"
 import type { Poll, PollForm, PostField } from "./extra"
 import type { DealForm, DealInfo } from "./deal"
@@ -145,6 +146,10 @@ export type BoardConfig = {
   level: BoardActionLevel
   point: BoardActionPoint
   skinKey: string
+  // 이전 GOAPI에는 없다.
+  rule?: BoardRule
+  header?: string
+  footer?: string
 }
 
 // 게시판 일반 설정 불러오기 기본값 정의

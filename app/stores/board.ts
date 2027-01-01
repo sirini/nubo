@@ -72,7 +72,10 @@ export const useBoardStore = defineStore("board", () => {
   let isPostLikePending = false
 
   // 게시글 본문 내용 가져오기
+  // 글을 열 수 없을 때 그 까닭
+  const viewError = ref("")
   const getInitView = async (id: string, postUid: number) => {
+    viewError.value = ""
     const response = await loadInitBoardView({
       id,
       postUid,
@@ -87,7 +90,7 @@ export const useBoardStore = defineStore("board", () => {
       if (response?.error.includes("post does not belong to this board")) {
         throw createError({ statusCode: 404, statusMessage: "Post not found", fatal: true })
       }
-      toast(`❌ 게시글 내용을 가져오지 못했습니다: ${apiErrorText(response?.error, t)}`)
+      viewError.value = apiErrorText(response?.error, t)
       return false
     }
     if (response.result.config.type === BOARD.TRADE) {
@@ -415,6 +418,7 @@ export const useBoardStore = defineStore("board", () => {
     removeTargetUid,
 
     getInitView,
+    viewError,
     recordViewHit,
     getInitList,
     continueSearch,

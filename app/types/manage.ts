@@ -1,10 +1,11 @@
-export type ManageAction = "move" | "copy" | "trash" | "restore" | "purge"
+export type ManageAction = "move" | "copy" | "trash" | "restore" | "purge" | "category"
 
 export type ManageParam = {
   boardUid: number
   postUids: number[]
   action: ManageAction
   targetBoardUid?: number
+  categoryUid?: number
   reason?: string
 }
 

@@ -48,6 +48,13 @@
               <Button variant="outline" :disabled="!canRun || !targetUid" @click="run('move')">{{ t("manage.move") }}</Button>
               <Button variant="outline" :disabled="!canRun || !targetUid" @click="run('copy')">{{ t("manage.copy") }}</Button>
             </div>
+            <div v-if="categories.length > 1" class="flex gap-2">
+              <select v-model="categoryUid" :aria-label="t('manage.category')" class="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm">
+                <option :value="0">{{ t("manage.category") }}</option>
+                <option v-for="category in categories" :key="category.uid" :value="category.uid">{{ recoverChars(category.name) }}</option>
+              </select>
+              <Button variant="outline" :disabled="!canRun || !categoryUid" @click="run('category')">{{ t("manage.sort") }}</Button>
+            </div>
             <div class="flex gap-2">
               <Input v-model="reason" :aria-label="t('manage.reason')" :placeholder="t('manage.reason')" maxlength="50" class="h-9 min-w-0 flex-1" />
               <Button variant="destructive" :disabled="!canRun" @click="run('trash')">{{ t("manage.remove") }}</Button>
@@ -89,10 +96,12 @@ const tab = ref<"posts" | "trash">("posts")
 const picked = ref<number[]>([])
 const targets = ref<BoardItem[]>([])
 const targetUid = ref(0)
+const categoryUid = ref(0)
 const reason = ref("")
 const trash = ref<TrashList | null>(null)
 const trashPage = ref(1)
 const boardUid = computed(() => board.list.config.uid)
+const categories = computed(() => (board.list.config.useCategory ? board.list.config.category : []))
 const canRun = computed(() => picked.value.length > 0 && !isRunning.value)
 
 const rows = computed(() => {
@@ -150,7 +159,7 @@ const run = async (action: ManageAction) => {
   isPurging.value = false
   isRunning.value = true
   try {
-    const response = await managePosts({ boardUid: boardUid.value, postUids: picked.value, action, targetBoardUid: targetUid.value, reason: reason.value })
+    const response = await managePosts({ boardUid: boardUid.value, postUids: picked.value, action, targetBoardUid: targetUid.value, categoryUid: categoryUid.value, reason: reason.value })
     if (!response.success) return void toast.error(apiErrorText(response.error, t))
     const { done, failed } = response.result
     toast(failed ? t("manage.partly", { count: done.length, failed }) : t("manage.done", { count: done.length }))
