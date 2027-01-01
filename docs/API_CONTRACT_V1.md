@@ -604,7 +604,7 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - **앱이 읽는 약관 정보**: 웹 `GET /api/legal/versions`(공개, `Resp` 포장 없음)는 `{terms:{current, reagree, announcement}, privacy:{current, announcement}, mailReady, newsletterIntro}`를 준다. `current`는 지금 시행 중인 문서의 날짜로, 동의를 남길 때 쓴다. `announcement`는 예정되었거나 시행한 지 30일이 안 된 변경 `{version, effective, started, change, notice:{ko,en}}`이고 없으면 `null`이다. 마지막 약관 동의가 `reagree`보다 앞서면 글을 쓸 때 다시 동의를 받는다(빈 값이면 해당 없음). `mailReady`가 거짓이면 연락받을 메일을, `newsletterIntro`가 비어 있으면 소식 받기를 묻지 않는다. 시행일을 읽지 못하면 503이며 앱은 동의 기록만 건너뛴다. 개인정보 처리 현황을 주는 `/api/legal/status`와는 다른 조회다.
 - 단체 메일을 준비하면(`/admin/mail/campaign/:uid/prepare`) 전체 회원이 아니라 소식 받기에 동의한 회원만 대상이 된다.
 
-## 게시판 규칙, 설정 복사, 분류 바꾸기 (v2.9.0 준비)
+## 게시판 규칙, 설정 복사, 분류 바꾸기 (v2.9.0)
 
 - `GET`·`PUT /admin/board/rule` `{boardUid, rule, header, footer}`: 게시판 규칙과 위아래 안내 글. `rule`은 `lockCommented`, `lockDays`, `ownOnly`, `alwaysSecret`, `minLength`, `maxLength`, `maxFiles`, `maxFileMb`이고 0과 `false`는 정하지 않았다는 뜻이다. 저장한 `rule`, `header`, `footer`는 게시판 설정(`config`)에 함께 실린다.
 - `ownOnly`를 켜면 그 게시판의 보통 글이 모두 비밀글로 바뀐다. 관리자가 아니면 목록에는 공지와 자기 글만 오고, 남의 글을 열면 `only your own posts can be read on this board`가 온다. 이전·다음 글과 앞뒤 글은 비운다.
@@ -612,7 +612,7 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - `POST /admin/board/copy` `{boardUid, id, name}`: 설정, 분류, 추가 항목, 글 양식, 규칙이 같은 게시판을 만들고 번호를 돌려준다. 글은 복사하지 않는다.
 - `POST /board/manage`의 `action`에 `category`를 더했다. `categoryUid`는 같은 게시판의 분류여야 한다.
 
-## 수정 기록, 주소 막기, 별명 규칙 (v2.9.0 준비)
+## 수정 기록, 주소 막기, 별명 규칙 (v2.9.0)
 
 - `GET /board/revisions?boardUid=&postUid=`: 고치기 전의 내용 목록 `[{uid, title, content, editor, created}]`. 최신순이고 `content`는 비어 있다. `GET /board/revision`에 `revisionUid`를 더하면 본문까지 준다. 글쓴이와 게시판 관리자만 볼 수 있다.
 - `POST /board/revision/restore`와 `DELETE /board/revision` `{boardUid, postUid, revisionUid}`. 되돌리면 제목과 본문만 바뀌고, 바뀌기 전 내용이 기록에 남는다. 잠긴 글, 쓰기 권한, 금지어는 글을 고칠 때와 똑같이 확인한다.
@@ -621,7 +621,7 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - 막은 주소에서 읽기는 되고, 가입·로그인·쓰기 요청에는 `this network address is blocked by the site administrator`가 온다. 소셜 로그인은 `/auth/login?oauth=blocked`로 돌려보낸다. 최고 관리자는 막지 않는다. 방문자 주소를 구분하지 못하는 서버(`unknown: true`)에서는 동작하지 않으므로 `NGINX_CLIENT_IP.md`를 먼저 따른다.
 - 운영 정책에 `forbiddenNames`와 `nameChangeDays`를 더했다. 어기면 `this name cannot be used`, `the name can be changed again in N days`가 온다. 첫 변경은 기다리지 않는다. 소셜 로그인으로 가입할 때 쓸 수 없는 이름이면 `회원 xxxxxxxx`로 가입된다.
 
-## 공지 창, 메뉴, 고정 화면, 운영자 (v2.9.0 준비)
+## 공지 창, 메뉴, 고정 화면, 운영자 (v2.9.0)
 
 - `/skin/settings`에 `siteMenu`와 `sitePopups`(둘 다 JSON 문자열)가 더해진다. 정하지 않았으면 없다. `sitePopups`에는 지금 보여 줄 창만 담긴다.
   - `siteMenu`: `{groups: [{id, label, boards: [{id, hidden}]}], links: [{key, label, url, hidden}]}`. 여기 없는 게시판과 메뉴는 원래 순서로 뒤에 둔다. `key`가 `link:`로 시작하면 운영자가 더한 메뉴이고 `url`은 `/`로 시작하거나 http(s) 주소다. 메뉴에서 숨긴 게시판도 주소로는 열린다.
