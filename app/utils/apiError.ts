@@ -30,6 +30,8 @@ const knownErrors: [string, MessageKey][] = [
   ["invalid publishing time", "apiError.publishTime"],
   ["posts on this board cannot be scheduled", "apiError.publishBoard"],
   ["publishing was interrupted", "apiError.publishInterrupted"],
+  ["publishing did not finish", "apiError.publishInterrupted"],
+  ["this account cannot publish posts", "apiError.publishUser"],
   ["invalid title, too short", "publish.needTitle"],
   ["invalid content, too short", "publish.needContent"],
   ["invalid post template", "apiError.templateInvalid"],

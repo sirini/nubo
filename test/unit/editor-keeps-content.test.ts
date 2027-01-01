@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 import { purify, useSanitize } from "../../app/composables/useSanitize"
 import { useTiptapEditor } from "../../app/composables/useTiptapEditor.client"
 import { smallBodyPhoto, withPhotoSizes } from "../../app/utils/bodyPhoto"
-import { findKeptEdit, readKeptEdits, sameDraft, storeKeptEdit, type KeptEdit } from "../../app/utils/keptEdit"
+import { dropKeptEdits, findKeptEdits, keptEditKey, readKeptEdits, sameDraft, storeKeptEdit, type KeptEdit } from "../../app/utils/keptEdit"
 import { cleanPastedHtml } from "../../app/utils/pastedHtml"
 
 const reopen = (html: string) => {
@@ -93,11 +93,15 @@ describe("고치다 만 글", () => {
 
   it("다른 탭이 남긴 글을 지우지 않고, 저장소가 깨져 있어도 쓴다", () => {
     localStorage.setItem("nubo-kept-edits", "{깨짐")
-    storeKeptEdit(1, edit(Date.now()))
-    localStorage.setItem("nubo-kept-edits", JSON.stringify({ 1: edit(Date.now()), 2: edit(Date.now()) }))
-    storeKeptEdit(3, edit(Date.now()))
-    storeKeptEdit(1)
-    expect([1, 2, 3].map((uid) => !!findKeptEdit(uid))).toEqual([false, true, true])
+    storeKeptEdit("1", edit(Date.now()))
+    // 번호만 적어 둔 예전 자리도 읽는다.
+    localStorage.setItem("nubo-kept-edits", JSON.stringify({ 1: edit(Date.now()), 2: edit(Date.now() - 5) }))
+    storeKeptEdit(keptEditKey(2), edit(Date.now()))
+    storeKeptEdit(keptEditKey(23), edit(Date.now()))
+    storeKeptEdit("1")
+    expect([1, 2, 23].map((uid) => findKeptEdits(uid).length)).toEqual([0, 2, 1])
+    dropKeptEdits(2)
+    expect([2, 23].map((uid) => findKeptEdits(uid).length)).toEqual([0, 1])
     localStorage.clear()
   })
 })

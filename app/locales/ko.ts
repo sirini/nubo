@@ -1576,6 +1576,7 @@ export const ko = {
     draftInvalid: "저장할 수 없는 내용입니다. 글이 너무 길지 않은지 확인해 주세요.",
     publishTime: "지금부터 1년 안의 시각을 골라 주세요.",
     publishBoard: "이 게시판의 글은 예약할 수 없습니다.",
+    publishUser: "로그인이 막힌 동안에는 예약한 글을 올리지 않습니다.",
     publishInterrupted: "올리는 도중에 서버가 멈췄습니다. 글이 올라갔는지 확인한 뒤 다시 올려 주세요.",
     templateInvalid: "글 양식이 너무 깁니다.",
     reactorsDenied: "글쓴이와 게시판 관리자만 볼 수 있습니다.",

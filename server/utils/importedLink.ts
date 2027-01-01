@@ -1,7 +1,8 @@
 // 그누보드, 라이믹스, 워드프레스 주소를 NUBO 주소로 바꾼다. 검색 결과, 즐겨찾기, 글 안의 링크로 들어온 방문자를 위한 것이다.
 
 /** 바로 보낼 주소이거나, GOAPI에서 글이나 게시판을 찾아야 하는 옛 주소 */
-export type ImportedLink = { to: string } | { id: string } | { board: string } | { board: string; id: string } | { board: string; slug: string } | { slug: string }
+// 옮겨 온 사이트에서만 보낼 주소는 ask를 붙인다. 옮긴 적이 없는 사이트에서는 없는 화면이어야 한다.
+export type ImportedLink = { to: string; ask?: true } | { id: string } | { board: string } | { board: string; id: string } | { board: string; slug: string } | { slug: string }
 
 // NUBO가 쓰는 첫 칸. 같은 이름의 게시판이 있었더라도 NUBO 화면이 우선한다.
 const OWN_PAGES = new Set([
@@ -89,7 +90,7 @@ const parseWordPressLink = (path: string, query: URLSearchParams): ImportedLink 
   const slug = decoded(parts.at(-1)!)
   if (!slug) return
   if (parts.length > 1 && first === "category") return { board: CATEGORY, slug }
-  if (parts.length === 2 && first === "tag" && !NUMBER.test(slug)) return { to: `/search/tag/${encodeURIComponent(slug.replaceAll("-", ""))}` }
+  if (parts.length === 2 && first === "tag" && !NUMBER.test(slug)) return { to: `/search/tag/${encodeURIComponent(slug.replaceAll("-", ""))}`, ask: true }
   // /분류/글-제목/ 에서 분류가 영문이면 그누보드의 짧은 주소와 같아 아래에서 찾는다.
   if (/^\d+$/.test(slug) || (parts.length === 2 && BOARD.test(first))) return
   return { slug }

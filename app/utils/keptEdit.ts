@@ -38,15 +38,34 @@ const stored = (now: number) => {
   }
 }
 
-export const findKeptEdit = (postUid: number): KeptEdit | undefined => stored(Date.now())[String(postUid)]
-
-/** 글 하나의 내용을 남긴다. 내용을 주지 않으면 지운다. */
-export const storeKeptEdit = (postUid: number, edit?: KeptEdit) => {
-  const now = Date.now()
-  const { [String(postUid)]: _, ...others } = stored(now)
+const write = (edits: Record<string, KeptEdit>, now: number) => {
   try {
-    localStorage.setItem(KEY, JSON.stringify(readKeptEdits(edit ? { ...others, [String(postUid)]: edit } : others, now)))
+    localStorage.setItem(KEY, JSON.stringify(readKeptEdits(edits, now)))
   } catch {
     // 저장소가 막혔거나 가득 찬 브라우저에서도 글은 계속 고칠 수 있어야 한다.
   }
+}
+
+/** 글을 고칠 때마다 자리를 따로 둔다. 지난번에 남긴 내용을 어떻게 할지 고르기 전에 글자를 쳐도 그것을 덮어쓰지 않는다. */
+export const keptEditKey = (postUid: number, now = Date.now()) => `${postUid}:${now}`
+
+const isOf = (key: string, postUid: number) => key === String(postUid) || key.startsWith(`${postUid}:`)
+
+/** 글 하나에 남긴 내용을 최근 것부터 준다. */
+export const findKeptEdits = (postUid: number) =>
+  Object.entries(stored(Date.now()))
+    .filter(([key]) => isOf(key, postUid))
+    .map(([key, edit]) => ({ key, edit }))
+
+/** 내용을 남긴다. 내용을 주지 않으면 지운다. */
+export const storeKeptEdit = (key: string, edit?: KeptEdit) => {
+  const now = Date.now()
+  const { [key]: _, ...others } = stored(now)
+  write(edit ? { ...others, [key]: edit } : others, now)
+}
+
+/** 글 하나에 남긴 내용을 모두 지운다. */
+export const dropKeptEdits = (postUid: number) => {
+  const now = Date.now()
+  write(Object.fromEntries(Object.entries(stored(now)).filter(([key]) => !isOf(key, postUid))), now)
 }

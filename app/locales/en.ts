@@ -1579,6 +1579,7 @@ export const en = {
     draftInvalid: "This could not be saved. The post may be too long.",
     publishTime: "Choose a time within the next year.",
     publishBoard: "Posts on this board can't be scheduled.",
+    publishUser: "Scheduled posts are not published while sign-in is blocked for the account.",
     publishInterrupted: "The server stopped while publishing. Check whether the post is live, then publish it again.",
     templateInvalid: "The post template is too long.",
     reactorsDenied: "Only the author and board managers can see this.",

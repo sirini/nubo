@@ -27,7 +27,7 @@ import type {
 } from "~/types/editor"
 import { useLocalStorage, useDebounceFn } from "#imports"
 import { photoPixels, rememberPixels, type BodyPhoto } from "~/utils/photoPixels"
-import { findKeptEdit, sameDraft, storeKeptEdit, type KeptEdit } from "~/utils/keptEdit"
+import { dropKeptEdits, findKeptEdits, keptEditKey, sameDraft, storeKeptEdit, type KeptEdit } from "~/utils/keptEdit"
 import { bodyPhotos, coverPhoto, coverToSave, isOwnCover } from "~/utils/postMeta"
 import { isOnlyTemplate } from "~/utils/postTemplate"
 
@@ -640,6 +640,8 @@ export const useEditorStore = defineStore("editor", () => {
     const param: EditorWriteParam = getParams()
     try {
       isWriting.value = true
+      // 예약을 먼저 푼다. 보관본을 지우지 못해도 정한 시각에 같은 글이 또 올라가지 않는다.
+      if (draftPublishAt.value && !(await cancelSchedule(true))) return
       // 게시판 관리자의 공지는 익명이 아니라 자기 이름으로 올라간다.
       const key = config.value.anonymous && !(isAdmin.value && isNotice.value) ? newAnonymousKey() : undefined
       const response =
@@ -735,8 +737,9 @@ export const useEditorStore = defineStore("editor", () => {
       deal.value = editableDeal(post.deal)
       savedAffiliate.value = deal.value.affiliate
       files.value = response.result.files
-      files.value.forEach(async (file) => {
-        const thumbnail = await getThumb(file.uid)
+      // 모두 받은 다음에 끝낸다. 나중에 표지가 바뀌면 고치지 않은 글을 고친 것으로 안다.
+      const received = await Promise.all(files.value.map(async (file) => ({ file, thumbnail: await getThumb(file.uid) })))
+      for (const { file, thumbnail } of received) {
         // 첨부 사진이라 저절로 표지가 된 것은 고른 표지가 아니다.
         if (thumbnail && getPreviewImage(thumbnail) === getPreviewImage(cover.value)) cover.value = ""
         thumbnails.value.push({
@@ -744,7 +747,7 @@ export const useEditorStore = defineStore("editor", () => {
           isPopOver: false,
           thumbnail,
         })
-      })
+      }
     } catch (e) {
       toast(`❌ 게시글 내용을 가져오지 못했습니다: ${e}`)
     }
@@ -817,14 +820,17 @@ export const useEditorStore = defineStore("editor", () => {
   // 로그인이 풀린 뒤에 저장해도 누구의 글인지 남도록 시작할 때 적어 둔다.
   let editUser = 0
 
-  const writeKeptEdit = (edit?: KeptEdit) => storeKeptEdit(postUid.value, edit)
+  // 이번에 고치는 내용을 두는 자리와, 아직 고르지 않은 지난번 내용들
+  let editKey = ""
+  let keptEdits: ReturnType<typeof findKeptEdits> = []
 
   // 글을 불러온 다음에 부른다. 지난번에 고치던 내용이 있으면 keptEdit에 담아 화면이 물어보게 한다.
   const startEditSession = () => {
     editStart = formDraft()
     editUser = auth.user.uid
-    const found = findKeptEdit(postUid.value)
-    keptEdit.value = found && found.userUid === editUser && !sameDraft(found.draft, editStart) ? found : null
+    editKey = keptEditKey(postUid.value)
+    keptEdits = findKeptEdits(postUid.value).filter(({ edit }) => edit.userUid === editUser && !sameDraft(edit.draft, editStart!))
+    keptEdit.value = keptEdits[0]?.edit ?? null
   }
 
   const flushEdit = () => {
@@ -832,9 +838,8 @@ export const useEditorStore = defineStore("editor", () => {
     editTimer = undefined
     if (!editStart) return
     const draft = formDraft()
-    // 고친 것이 없으면 지난번에 남긴 내용을 그대로 둔다.
-    if (sameDraft(draft, editStart)) return void (keptEdit.value || writeKeptEdit())
-    writeKeptEdit({ userUid: editUser, base: editBase.value, updatedAt: Date.now(), draft })
+    if (sameDraft(draft, editStart)) return storeKeptEdit(editKey)
+    storeKeptEdit(editKey, { userUid: editUser, base: editBase.value, updatedAt: Date.now(), draft })
   }
 
   const saveEdit = () => {
@@ -844,24 +849,30 @@ export const useEditorStore = defineStore("editor", () => {
   }
 
   const restoreEdit = () => {
-    if (!keptEdit.value) return
-    applyDraft(normalizeDraft(keptEdit.value.draft) ?? keptEdit.value.draft)
+    const kept = keptEdits.shift()
+    if (!kept) return
+    applyDraft(normalizeDraft(kept.edit.draft) ?? kept.edit.draft)
+    // 이번 자리에 옮겨 적은 다음에 지운다. 더 오래된 것은 글을 올릴 때까지 남긴다.
+    flushEdit()
+    storeKeptEdit(kept.key)
+    keptEdits = []
     keptEdit.value = null
   }
 
   const discardEdit = () => {
-    keptEdit.value = null
-    writeKeptEdit()
-    saveEdit()
+    const kept = keptEdits.shift()
+    if (kept) storeKeptEdit(kept.key)
+    keptEdit.value = keptEdits[0]?.edit ?? null
   }
 
   // 고친 글을 올렸으면 남긴 내용을 지우고, 그냥 떠나면 남긴다.
   const endEditSession = (submitted = false) => {
-    if (submitted) writeKeptEdit()
+    if (submitted) dropKeptEdits(postUid.value)
     else flushEdit()
     clearTimeout(editTimer)
     editTimer = undefined
     editStart = null
+    keptEdits = []
     keptEdit.value = null
   }
 
@@ -907,6 +918,7 @@ export const useEditorStore = defineStore("editor", () => {
           if (target === session) {
             draftUid.value = target.uid
             draftSavedAt.value = response.result.modified
+            draftPublishAt.value = response.result.publishAt ?? 0
             draftState.value = "saved"
             if (normalizedDraft.value) draftPost.value = { ...normalizedDraft.value, savedUid: target.uid }
           }
@@ -987,15 +999,19 @@ export const useEditorStore = defineStore("editor", () => {
     }
   }
 
-  const cancelSchedule = async () => {
+  const cancelSchedule = async (quiet = false) => {
     try {
       const response = await draftApi.publishDraft(draftUid.value, 0)
-      if (!response.success) return void toast.error(apiErrorText(response.error, t))
-      draftPublishAt.value = 0
-      toast.success(t("publish.cancelled"))
+      if (response.success) {
+        draftPublishAt.value = 0
+        if (!quiet) toast.success(t("publish.cancelled"))
+        return true
+      }
+      toast.error(apiErrorText(response.error, t))
     } catch (e) {
       toast.error(apiErrorText(e, t))
     }
+    return false
   }
 
   // 다른 글을 열기 전에 지금 글을 저장하고 비운다. 저장하지 못하면 그대로 둔다.

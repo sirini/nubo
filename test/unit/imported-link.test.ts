@@ -45,7 +45,7 @@ describe("parseImportedLink", () => {
     expect(parse("/travel/my-post/")).toEqual({ board: "travel", slug: "my-post" })
     expect(parse("/%EC%97%AC%ED%96%89/my-post/")).toEqual({ slug: "my-post" })
     expect(parse("/category/travel/jeju/page/2/")).toEqual({ board: "~category", slug: "jeju" })
-    expect(parse("/tag/%EB%B0%94%EB%8B%A4-%EC%82%B0%EC%B1%85/")).toEqual({ to: "/search/tag/%EB%B0%94%EB%8B%A4%EC%82%B0%EC%B1%85" })
+    expect(parse("/tag/%EB%B0%94%EB%8B%A4-%EC%82%B0%EC%B1%85/")).toEqual({ to: "/search/tag/%EB%B0%94%EB%8B%A4%EC%82%B0%EC%B1%85", ask: true })
     for (const address of ["/2024/12/", "/2024/05/12/", "/2024/5", "/wp-admin/", "/wp-content/uploads/a.jpg", "/favicon.ico", "/privacy/"]) expect(parse(address), address).toBeUndefined()
   })
 
