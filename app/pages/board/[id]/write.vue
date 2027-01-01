@@ -61,7 +61,6 @@ onMounted(async () => {
   if (Number.isInteger(draftUid) && draftUid > 0 && !edit.config.anonymous) await edit.openDraft(draftUid)
 
   if (auth.isLoggedIn) {
-    await edit.loadInsertedImages()
   }
 
   ready.value = true

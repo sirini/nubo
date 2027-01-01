@@ -1,6 +1,6 @@
 const INLINE = new Set(["b", "code", "em", "i", "mark", "s", "span", "strike", "strong", "a"])
-const TEXT_BLOCK = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "pre"])
-const CONTAINER = new Set(["div", "blockquote", "li"])
+const TEXT_BLOCK = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "figcaption", "summary"])
+const CONTAINER = new Set(["div", "blockquote", "li", "figure", "details"])
 const LIST = new Set(["ul", "ol"])
 const VOID = new Set(["br", "hr", "img"])
 
@@ -15,6 +15,9 @@ const VALUES: Record<string, RegExp> = {
   alt: PLAIN_VALUE,
   class: /^[\w :./-]*$/,
   "data-align": /^\w*$/,
+  "data-callout": /^\w*$/,
+  "data-item-card": /^$/,
+  "data-photo-row": /^\d*$/,
   height: /^[\w%.]*$/,
   width: /^[\w%.]*$/,
   style: /^(?!.*(?:url|expression))[\w :;.,#%-]*$/i,

@@ -390,6 +390,9 @@
           :align="activeImageAlign"
           :alt="activeImageAlt"
           :src="activeImageSrc"
+          :captioned="imagePlace.captioned"
+          :in-row="imagePlace.inRow"
+          :joinable="imagePlace.joinable"
         />
         <NuboEditorCodeBar
           v-else-if="profile === 'post' && isCodeBlockActive"
@@ -497,6 +500,7 @@ import { SANCTION, type SanctionScope } from "~/types/moderation"
 import type { EditorProfile } from "~/types/editor"
 import { getCodeLanguageLabel } from "~/composables/useShiki"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
+import { canJoinPhotos, isInPhotoRow } from "~/utils/editorBlocks"
 import type { AcceptableValue } from "reka-ui"
 import NuboEditorAiDrawer from "./NuboEditorAiDrawer.vue"
 import NuboEditorBubbleBar from "./NuboEditorBubbleBar.vue"
@@ -580,6 +584,7 @@ const activeImageWidth = ref<string | null>(null)
 const activeImageAlign = ref<string | null>(null)
 const activeImageAlt = ref("")
 const activeImageSrc = ref("")
+const imagePlace = reactive({ captioned: false, inRow: false, joinable: false })
 const activeCodeLanguage = ref("typescript")
 const activeCodeText = ref("")
 const canUndo = ref(false)
@@ -652,6 +657,9 @@ const syncEditorState = () => {
     activeImageAlign.value = typeof imgAttrs.align === "string" ? imgAttrs.align : null
     activeImageAlt.value = typeof imgAttrs.alt === "string" ? imgAttrs.alt : ""
     activeImageSrc.value = typeof imgAttrs.src === "string" ? imgAttrs.src : ""
+    imagePlace.captioned = editor.state.selection.$from.parent.type.name === "figure"
+    imagePlace.inRow = isInPhotoRow(editor.state)
+    imagePlace.joinable = canJoinPhotos(editor.state)
   }
 
   if (isCodeBlockActive.value) {

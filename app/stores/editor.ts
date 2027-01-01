@@ -18,7 +18,6 @@ import { pollFormOf, pollParamOf, type BoardField, type PollForm } from "~/types
 import type { ItemLink } from "~/types/item"
 import type {
   EditorHeadings,
-  EditorInsertImageResult,
   EditorModifyParam,
   EditorPreviewAttachedImage,
   EditorRemoveAttached,
@@ -27,6 +26,7 @@ import type {
   EditorWriteParam,
 } from "~/types/editor"
 import { useLocalStorage, useDebounceFn } from "#imports"
+import { photoPixels, rememberPixels, type BodyPhoto } from "~/utils/photoPixels"
 import { findKeptEdit, sameDraft, storeKeptEdit, type KeptEdit } from "~/utils/keptEdit"
 import { isOnlyTemplate } from "~/utils/postTemplate"
 
@@ -42,14 +42,12 @@ export const useEditorStore = defineStore("editor", () => {
   const nuxtConfig = useRuntimeConfig()
   const {
     getBoardConfig,
-    getInsertedImages,
     getSuggestionTags,
     getSuggestionTitles,
     getThumbnailImage,
     loadOriginalPost,
     modifyPrevPost,
     editorRemoveAttachedFile,
-    removeInsertedImage,
     uploadEditorImages,
     writeNewPost,
   } = useEditor()
@@ -73,8 +71,6 @@ export const useEditorStore = defineStore("editor", () => {
   const editorRemoveAttachedInfo = ref<EditorRemoveAttached>({ fileUid: 0, index: 0 })
   const files = ref<BoardAttachment[]>([])
   const images = ref<File[]>([])
-  const insertedImageResult = ref<EditorInsertImageResult | null>(null)
-  const insertedImages = ref<Pair[]>([])
   const isAddLinkDialog = ref<boolean>(false)
   const isConfirmDialog = ref<boolean>(false)
   const isDragging = ref<boolean>(false)
@@ -93,7 +89,6 @@ export const useEditorStore = defineStore("editor", () => {
   const commentsClosed = ref<boolean>(false)
   const isUploading = ref<boolean>(false)
   const isWriting = ref<boolean>(false)
-  const imageUrl = ref<string>("")
   const postUid = ref<number>(0)
   const previewEditorSelectedImages = ref<EditorSelectedImage[]>([])
   const previewInsertImages = ref<string[]>([])
@@ -285,20 +280,21 @@ export const useEditorStore = defineStore("editor", () => {
     toast(`⚠️ 업로드 버튼을 클릭하셔야 파일이 올라갑니다`)
   }
 
-  // 본문 작성란에 이미지들을 차례대로 삽입하고 그 아래에서 이어 쓰게 하기
+  // 본문 작성란에 사진들을 차례대로 넣고 그 아래에서 이어 쓰게 하기
   // 고른 자리의 뒤에 넣는다. 방금 넣은 사진이 골라진 채여도 새 사진으로 바뀌지 않는다.
-  const insertImagesToEditor = (sources: string[]) => {
-    if (!editor.value || sources.length < 1) return
+  const insertPhotos = (photos: BodyPhoto[], row = false) => {
+    if (!editor.value || photos.length < 1) return
+    const images = photos.map(({ src, alt, pixels }) => ({ type: "image", attrs: { src, alt: alt || null, pixels: pixels ?? photoPixels(src) } }))
+    const { $to } = editor.value.state.selection
+    // 사진 줄이나 설명 안에서 부르면 그 블록 전체의 뒤에 넣는다.
+    const inside = Array.from({ length: $to.depth }, (_, index) => index + 1).find((depth) => ["photoRow", "figure"].includes($to.node(depth).type.name))
     editor.value
       .chain()
       .focus()
-      .insertContentAt(editor.value.state.selection.to, [
-        ...sources.map((src) => ({ type: "image", attrs: { src } })),
-        { type: "paragraph" },
-      ])
+      .insertContentAt(inside ? $to.after(inside) : $to.pos, [...(row && images.length > 1 ? [{ type: "photoRow", content: images }] : images), { type: "paragraph" }])
       .run()
   }
-  const insertImageToEditor = (src: string) => insertImagesToEditor([src])
+  const insertImageToEditor = (src: string) => insertPhotos([{ src }])
 
   // 선택된 이미지 파일들 업로드하고 작성란에 추가하기
   const uploadContentImages = async (files: File[]) => {
@@ -327,7 +323,7 @@ export const useEditorStore = defineStore("editor", () => {
         toast(`❌ 이미지 파일 업로드에 실패하였습니다: ${apiErrorText(response.error, t)}`)
         return []
       }
-      await loadInsertedImages({ reset: true })
+      await Promise.all(response.result.map((src, index) => rememberPixels(src, targets[index])))
       return response.result
     } catch (e) {
       toast(`❌ 이미지 파일 업로드에 실패하였습니다: ${e}`)
@@ -338,61 +334,14 @@ export const useEditorStore = defineStore("editor", () => {
   }
 
   // 이미지 추가창에서 선택한 파일들을 업로드하고 작성란에 추가하기
-  const uploadingImages = async () => {
+  const uploadingImages = async (row = false) => {
     try {
       const sources = await uploadContentImages(images.value)
-      insertImagesToEditor(sources)
+      insertPhotos(sources.map((src) => ({ src })), row)
       if (sources.length > 0) toast(`✅ 본문에 이미지를 삽입하였습니다`)
     } finally {
       images.value = []
       isImageUploadDialog.value = false
-    }
-  }
-
-  // 기존에 업로드했던 이미지 목록들 불러오기
-  const loadInsertedImages = async (opt?: { reset: boolean }) => {
-    // 익명 게시판에 올린 사진은 누가 올렸는지 남기지 않으므로 목록이 없다.
-    if (!config.value.uid || config.value.anonymous) return void (insertedImages.value = [])
-    try {
-      if (opt?.reset) {
-        insertedImages.value = []
-      }
-      const lastUid = insertedImages.value?.at(-1)?.uid || 0
-      const response = await getInsertedImages(config.value.uid, lastUid, 6)
-      if (!response.success) {
-        toast(`❌ 기존에 삽입했던 이미지들을 가져오지 못했습니다: ${apiErrorText(response.error, t)}`)
-        return
-      }
-      insertedImageResult.value = response.result
-
-      if (lastUid === 0) {
-        insertedImages.value = response.result.images
-      } else {
-        if (isImageUploadDialog.value && response.result.images.length < 1) {
-          toast(`⚠️ 가져올 이전 사진들이 없습니다`)
-          return
-        }
-        insertedImages.value.push(...response.result.images)
-      }
-    } catch (e) {
-      toast(`❌ 기존에 삽입했던 이미지들을 가져오지 못했습니다: ${e}`)
-    }
-  }
-
-  // 기존에 업로드했던 이미지 삭제하기
-  const deleteInsertedImage = async (imageUid: number) => {
-    try {
-      const response = await removeInsertedImage(imageUid)
-      if (!response.success) {
-        toast(`❌ 기존에 삽입했던 이미지를 삭제하지 못했습니다: ${apiErrorText(response.error, t)}`)
-        return
-      }
-      await loadInsertedImages({ reset: true })
-      toast(
-        `✅ 정상적으로 삭제하였습니다: 해당 이미지가 삽입된 게시글들은 더 이상 이미지가 표시되지 않습니다`,
-      )
-    } catch (e) {
-      toast(`❌ 기존에 삽입했던 이미지를 삭제하지 못했습니다: ${e}`)
     }
   }
 
@@ -1098,9 +1047,6 @@ export const useEditorStore = defineStore("editor", () => {
     editorRemoveAttachedInfo,
     files,
     images,
-    imageUrl,
-    insertedImageResult,
-    insertedImages,
     isAddLinkDialog,
     isConfirmDialog,
     isDragging,
@@ -1139,13 +1085,13 @@ export const useEditorStore = defineStore("editor", () => {
     confirmRemoveFile,
     clear,
     cancelDraftSave,
-    deleteInsertedImage,
     dropAttaches,
     editAttachment,
     editSelectedImage,
     flushDraft,
     getThumb,
     insertImageToEditor,
+    insertPhotos,
     keptEdit,
     isPostChangedSince,
     startEditSession,
@@ -1156,7 +1102,6 @@ export const useEditorStore = defineStore("editor", () => {
     isHeadingActive,
     loadBoardConfig,
     loadDraft,
-    loadInsertedImages,
     loadPost,
     modify,
     removeAttachedFile,

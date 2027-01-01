@@ -129,7 +129,7 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 | 옮겨 온 글 | Public | `GET /home/imported-post?board=&id=&slug=` |
 | 댓글 보호 | JWT | `PATCH /comment/{like,reaction,modify}`; `DELETE /comment/remove`; `POST /comment/{reply,write}` |
 | 에디터 공개 | Public | `GET /editor/config` |
-| 에디터 보호 | JWT | `GET /editor/{load/thumbnail,load/images,load/post,suggestion/title,suggestion/tag}`; `PATCH /editor/{modify,deal/status}`; `DELETE /editor/{remove/attached,remove/image}`; `POST /editor/{upload/images,write,link/preview}` |
+| 에디터 보호 | JWT | `GET /editor/{load/thumbnail,load/images,load/post,suggestion/title,suggestion/tag,photos,photo/usage}`; `PATCH /editor/{modify,deal/status,photo}`; `DELETE /editor/{remove/attached,remove/image}`; `POST /editor/{upload/images,write,link/preview}` |
 | 홈 공개 | Public | `GET /home/{visit,latest,latest/:id,sidebar/links,sitemap}` |
 | 홈 버전 | Public · Direct | `GET /home/nubo` |
 | 알림 | JWT | `GET /home/noti/load`; `PATCH /home/noti/checked`, `/home/noti/checked/:notiUid` |
@@ -137,6 +137,15 @@ Nitro `/api` proxy가 없거나 NUBO 자체 route가 대신하는 경로다. 중
 | 거래 보호 | JWT | `GET /trade/{load,mine,partners}`; `PATCH /trade/{modify,status,watch,contract}`; `POST /trade/{write,contract,review}` |
 | 아이템 공개 | Public | `GET /item/{kinds,list,view,posts,reviews,reviews/brief}` |
 | 아이템 보호 | JWT | `POST /item/request`; `GET·PUT·DELETE /item/review` |
+
+## 내 사진 (v2.11.0)
+
+- `GET /editor/photos?before=&limit=&keyword=`는 로그인한 사람이 본문에 넣으려고 올린 사진을 게시판과 관계없이 최근 것부터 준다. `limit`은 기본 24, 최대 60이다.
+  응답은 `{ photos, total, more }`이고 다음 쪽은 마지막 사진의 `uid`를 `before`로 보낸다. `total`은 찾는 말과 관계없는 전체 수다. 익명 게시판에 올린 사진은 주지 않는다.
+- `PATCH /editor/photo`는 JSON `{ uid, name, alt }`로 이름과 대체 텍스트를 적는다. 둘 다 200자까지이고 올린 사람만 본다. 저장한 값은 `<` `&` 같은 글자를 바꿔 준다.
+- `GET /editor/photo/usage?uid=`는 그 사진을 쓴 내 글 `posts`(최대 20개)와 쓰다 만 글의 수 `drafts`를 준다. 지우기 전에 보여 준다.
+- 본문은 `figure`·`figcaption`, `details`·`summary`, `div[data-photo-row]`(1~3), `div[data-callout]`(note·tip·warn), `div[data-item-card]`와 `img`의 `width`·`height`를 담을 수 있다.
+  모르는 화면은 안의 글과 그림만 보여 주면 된다.
 
 ## 글의 분류와 오류 문구 (v2.5.1)
 

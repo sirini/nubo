@@ -1,6 +1,6 @@
 <template>
   <Dialog v-model:open="isImageUploadDialog">
-    <DialogContent class="w-100 p-4">
+    <DialogContent class="max-h-[90dvh] overflow-y-auto p-4 sm:max-w-2xl">
       <DialogHeader>
         <DialogTitle>{{ t("editor.imageDialogTitle") }}</DialogTitle>
         <DialogDescription v-if="isLoggedIn">
@@ -16,18 +16,17 @@
           <TabsTrigger value="upload" class="cursor-pointer">{{ t("editor.tabUpload") }}</TabsTrigger>
           <TabsTrigger
             v-if="!config.anonymous"
-            value="db"
+            value="library"
             class="cursor-pointer"
             :disabled="!isLoggedIn"
-            @click="loadInsertedImages({ reset: true })"
-            >{{ t("editor.tabPreviousUploads") }}</TabsTrigger
+            >{{ t("photoLibrary.title") }}</TabsTrigger
           >
           <TabsTrigger value="link" class="cursor-pointer">{{ t("editor.tabAddUrl") }}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="upload">
           <Card class="p-0">
-            <CardContent class="flex p-3 max-w-sm items-center gap-2">
+            <CardContent class="flex p-3 items-center gap-2">
               <Input
                 type="file"
                 accept="image/*"
@@ -40,13 +39,13 @@
                 :variant="previewInsertImages.length > 0 ? 'default' : 'outline'"
                 :disabled="isUploading || !isLoggedIn"
                 class="text-foreground cursor-pointer flex items-center gap-2"
-                @click="uploadingImages"
+                @click="upload"
               >
                 <Spinner v-if="isUploading" />
                 {{ t("editor.upload") }}
               </Button>
             </CardContent>
-            <CardContent v-show="previewInsertImages.length > 0" class="grid grid-cols-3 p-3 gap-2">
+            <CardContent v-show="previewInsertImages.length > 0" class="grid grid-cols-3 p-3 gap-2 sm:grid-cols-5">
               <div v-for="(url, index) in previewInsertImages" :key="url" class="space-y-1.5">
                 <img
                   :src="url"
@@ -65,52 +64,21 @@
                 </Button>
               </div>
             </CardContent>
+            <CardContent v-if="previewInsertImages.length > 1" class="px-3 pb-3">
+              <label class="inline-flex cursor-pointer items-center gap-2 text-sm">
+                <Checkbox v-model="row" />{{ t("photoLibrary.row") }}
+              </label>
+            </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="db">
-          <Card class="p-0">
-            <CardContent v-if="insertedImages.length > 0" class="grid grid-cols-3 p-3 gap-2">
-              <div
-                v-for="(url, index) in insertedImages"
-                :key="index"
-                class="cursor-pointer relative"
-                :disabled="!isLoggedIn"
-                @click="insertImageToEditor(url.name)"
-              >
-                <img
-                  :src="smallBodyPhoto(url.name)"
-                  alt="Inserted image"
-                  class="h-full w-full object-cover rounded-xl aspect-square"
-                />
-
-                <CommonVTooltip :content="t('editor.deleteUploadedHint')">
-                  <Trash2Icon
-                    class="w-5 h-5 absolute right-2 top-2 cursor-pointer text-red-400 z-10"
-                    @click.stop="deleteInsertedImage(url.uid)"
-                  />
-                </CommonVTooltip>
-              </div>
-            </CardContent>
-            <CardContent
-              v-else
-              class="flex flex-col items-center justify-center py-6 text-muted-foreground text-sm"
-            >
-              <ImageOffIcon class="w-8 h-8 mb-2 opacity-70" />
-              <p>{{ t("editor.noUploadedImages") }}</p>
-            </CardContent>
-            <Button
-              variant="link"
-              class="w-full rounded-t-none cursor-pointer bg-accent/30"
-              @click="loadInsertedImages()"
-              >{{ t("editor.loadPreviousImages", { count: insertedImageResult?.totalImageCount ?? 0 }) }}</Button
-            >
-          </Card>
+        <TabsContent v-if="!config.anonymous" value="library">
+          <PhotoLibrary @insert="insertFromLibrary" />
         </TabsContent>
 
         <TabsContent value="link">
           <Card class="p-0">
-            <CardContent class="flex p-3 max-w-sm items-center gap-2">
+            <CardContent class="flex p-3 items-center gap-2">
               <Input
                 v-model="imageUrl"
                 type="text"
@@ -119,50 +87,45 @@
               <Button
                 type="button"
                 class="text-foreground cursor-pointer"
-                :disabled="!isLoggedIn"
-                @click="insertImageToEditor(imageUrl)"
+                :disabled="!isLoggedIn || !imageUrl.trim()"
+                @click="insertUrl"
                 >{{ t("board.addTag") }}</Button
               >
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
-      <DialogFooter>
-        <DialogClose as-child class="inline-flex">
-          <Button
-            class="w-full cursor-pointer"
-            type="button"
-            variant="outline"
-            @click="isImageUploadDialog = false"
-            >{{ t("common.close") }}</Button
-          >
-        </DialogClose>
-      </DialogFooter>
     </DialogContent>
   </Dialog>
 </template>
 
 <script setup lang="ts">
-import { CropIcon, ImageOffIcon, Trash2Icon } from "lucide-vue-next"
+import { CropIcon } from "lucide-vue-next"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { useNuboWriteContext } from "~/providers/contexts/write"
+import type { BodyPhoto } from "~/utils/photoPixels"
+import PhotoLibrary from "./PhotoLibrary.vue"
 
 const { t } = useI18n()
 
-const {
-  config,
-  imageSizeLimit,
-  isImageUploadDialog,
-  isUploading,
-  previewInsertImages,
-  insertedImages,
-  insertedImageResult,
-  imageUrl,
-  loadInsertedImages,
-  uploadingImages,
-  insertImageToEditor,
-  deleteInsertedImage,
-} = useNuboEditorContext()
-
+const { config, imageSizeLimit, isImageUploadDialog, isUploading, previewInsertImages, uploadingImages, insertImageToEditor, insertPhotos } =
+  useNuboEditorContext()
 const { isLoggedIn, changeSelectedImages, editSelectedImage } = useNuboWriteContext()
+
+const row = ref(false)
+const imageUrl = ref("")
+
+const upload = async () => {
+  await uploadingImages(row.value)
+  row.value = false
+}
+const insertFromLibrary = (photos: BodyPhoto[], side: boolean) => {
+  isImageUploadDialog.value = false
+  insertPhotos(photos, side)
+}
+const insertUrl = () => {
+  insertImageToEditor(imageUrl.value.trim())
+  imageUrl.value = ""
+  isImageUploadDialog.value = false
+}
 </script>

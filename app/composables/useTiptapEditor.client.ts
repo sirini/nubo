@@ -33,6 +33,8 @@ import Typography from "@tiptap/extension-typography"
 import Youtube from "@tiptap/extension-youtube"
 import { Markdown } from "@tiptap/markdown"
 import type { EditorProfile } from "~/types/editor"
+import { editorBlocks } from "~/utils/editorBlocks"
+import { photoPixels } from "~/utils/photoPixels"
 import { cleanPastedHtml } from "~/utils/pastedHtml"
 
 type TiptapEditorOptions = {
@@ -82,14 +84,22 @@ const NuboImage = TiptapImage.extend({
       width: {
         default: null,
         parseHTML: (element) => {
-          const styleWidth = element.style?.width
-          if (styleWidth) return styleWidth
-          return element.getAttribute("width") || null
+          return element.style?.width || null
         },
         renderHTML: (attributes) => {
           if (!attributes.width) return {}
           return { style: `width: ${attributes.width};` }
         },
+      },
+      height: { default: null, rendered: false, parseHTML: () => null },
+      // 사진의 원래 크기. 사진을 받기 전에 자리를 잡아 두어 글이 밀리지 않게 한다.
+      pixels: {
+        default: null,
+        parseHTML: (element) => {
+          const [width, height] = ["width", "height"].map((name) => Number(element.getAttribute(name)))
+          return Number.isInteger(width) && Number.isInteger(height) && width! > 0 && height! > 0 ? { width, height } : null
+        },
+        renderHTML: ({ pixels }) => (pixels ? { width: String(pixels.width), height: String(pixels.height) } : {}),
       },
       align: {
         default: null,
@@ -158,6 +168,7 @@ export const useTiptapEditor = (
     HorizontalRule,
     Highlight,
     NuboImage.configure({ inline: false }),
+    ...editorBlocks,
     Embed,
     NuboYoutube.configure({
       nocookie: true,
@@ -184,7 +195,7 @@ export const useTiptapEditor = (
     const safePosition = Math.min(position, editor.state.doc.content.size)
     editor.commands.insertContentAt(
       safePosition,
-      urls.map((src) => ({ type: "image", attrs: { src } })),
+      urls.map((src) => ({ type: "image", attrs: { src, pixels: photoPixels(src) } })),
     )
   }
 

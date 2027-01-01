@@ -12,12 +12,6 @@ export const useEditorProvider = (): NuboEditorContext => {
       contentInsert: config.public.contentInsertSize,
       thumbnail: config.public.thumbnailSize,
     })),
-    imageUrl: computed({
-      get: () => edit.imageUrl,
-      set: (val: string) => (edit.imageUrl = val),
-    }),
-    insertedImageResult: computed(() => edit.insertedImageResult),
-    insertedImages: computed(() => edit.insertedImages),
     headingStyle: computed({
       get: () => edit.editorHeadings,
       set: (val: string) => (edit.editorHeadings = val),
@@ -51,20 +45,15 @@ export const useEditorProvider = (): NuboEditorContext => {
       edit.editor = editor
       if (boardConfig) edit.config = boardConfig
     },
-    loadInsertedImages: (opt?: { reset: boolean } | undefined) => {
-      edit.loadInsertedImages(opt)
-    },
     loadDraft: () => edit.loadDraft(),
-    uploadingImages: async () => {
-      await edit.uploadingImages()
+    uploadingImages: async (row) => {
+      await edit.uploadingImages(row)
     },
     uploadContentImages: (files: File[]) => edit.uploadContentImages(files),
     insertImageToEditor: (src: string) => {
       edit.insertImageToEditor(src)
     },
-    deleteInsertedImage: async (imageUid: number) => {
-      await edit.deleteInsertedImage(imageUid)
-    },
+    insertPhotos: (photos, row) => edit.insertPhotos(photos, row),
     toggleBold: () => {
       return edit.editor?.chain().focus().toggleBold().run() || false
     },

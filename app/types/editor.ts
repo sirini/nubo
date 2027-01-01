@@ -72,13 +72,6 @@ export type EditorConfigResult = {
   template?: string
 }
 
-// 게시글에 삽입한 이미지 목록 반환 타입 정의
-export type EditorInsertImageResult = {
-  images: Pair[]
-  maxImageUid: number
-  totalImageCount: number
-}
-
 // 게시글 수정 시 가져오는 정보들 반환 타입 정의
 export type EditorLoadPostResult = {
   post: BoardListItem

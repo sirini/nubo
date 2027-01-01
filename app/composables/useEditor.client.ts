@@ -1,7 +1,6 @@
 import type { Resp } from "~/types/common"
 import type {
   EditorConfigResult,
-  EditorInsertImageResult,
   EditorLoadPostResult,
   EditorModifyParam,
   EditorTagItem,
@@ -64,15 +63,6 @@ export const useEditor = () => {
     return await reqGet<Resp<string[]>>("/editor/suggestion/title", { title, limit })
   }
 
-  // 본문 삽입용으로 이전에 올려둔 이미지 목록 가져오기
-  const getInsertedImages = async (boardUid: number, lastUid: number, bunch: number = 12) => {
-    return await reqGet<Resp<EditorInsertImageResult>>("/editor/load/images", {
-      boardUid,
-      lastUid,
-      bunch,
-    })
-  }
-
   // 기존에 첨부파일로 업로드한 이미지의 썸네일 이미지 가져오기
   const getThumbnailImage = async (fileUid: number) => {
     return await reqGet<Resp<string>>("/editor/load/thumbnail", { fileUid })
@@ -103,11 +93,6 @@ export const useEditor = () => {
     return await reqPatch<Resp<null>>("/editor/modify", fd, {}, anonymousHeaders(key))
   }
 
-  // 본문에 추가해뒀던 이미지 삭제하기
-  const removeInsertedImage = async (imageUid: number) => {
-    return await reqDelete<Resp<null>>("/editor/remove/image", { imageUid })
-  }
-
   // 본문에 첨부했던 파일 삭제하기
   const editorRemoveAttachedFile = async (boardUid: number, postUid: number, fileUid: number, key?: string) => {
     return await reqDelete<Resp<null>>("/editor/remove/attached", { boardUid, postUid, fileUid }, anonymousHeaders(key))
@@ -133,14 +118,12 @@ export const useEditor = () => {
 
   return {
     getBoardConfig,
-    getInsertedImages,
     getSuggestionTags,
     getSuggestionTitles,
     getThumbnailImage,
     loadOriginalPost,
     modifyPrevPost,
     editorRemoveAttachedFile,
-    removeInsertedImage,
     uploadEditorImages,
     writeNewPost,
   }

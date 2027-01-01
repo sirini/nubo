@@ -1,16 +1,12 @@
 import type { Editor } from "@tiptap/vue-3"
 import type { BoardConfig } from "~/types/board"
-import type { Pair } from "~/types/common"
-import type { EditorInsertImageResult } from "~/types/editor"
+import type { BodyPhoto } from "~/utils/photoPixels"
 
 // [에디터] 에 필요한 변수 & 함수들 정의
 export interface NuboEditorContext {
   config: ComputedRef<BoardConfig>
   content: WritableComputedRef<string>
   imageSizeLimit: ComputedRef<{ profile: string; contentInsert: string; thumbnail: string }>
-  imageUrl: WritableComputedRef<string>
-  insertedImageResult: ComputedRef<EditorInsertImageResult | null>
-  insertedImages: ComputedRef<Pair[]>
   headingStyle: WritableComputedRef<string>
   isAddLinkDialog: WritableComputedRef<boolean>
   isBlockquote: ComputedRef<boolean | undefined>
@@ -24,12 +20,11 @@ export interface NuboEditorContext {
   isUploading: ComputedRef<boolean>
   lastDraftSavedAt: ComputedRef<number>
   previewInsertImages: ComputedRef<string[]>
-  deleteInsertedImage: (imageUid: number) => Promise<void>
   bindEditor: (editor: Editor | null, config?: BoardConfig) => void
   getAttr: (name: string) => Record<string, string | number | boolean | null | undefined>
   insertImageToEditor: (src: string) => void
+  insertPhotos: (photos: BodyPhoto[], row?: boolean) => void
   loadDraft: () => void
-  loadInsertedImages: (opt?: { reset: boolean } | undefined) => void
   redo: () => boolean
   selectTextColor: (event: Event) => void
   setLink: (url: string) => void
@@ -41,7 +36,7 @@ export interface NuboEditorContext {
   toggleItalic: () => boolean
   toggleStrike: () => boolean
   undo: () => boolean
-  uploadingImages: () => Promise<void>
+  uploadingImages: (row?: boolean) => Promise<void>
   uploadContentImages: (files: File[]) => Promise<string[]>
 }
 

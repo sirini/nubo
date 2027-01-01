@@ -71,7 +71,6 @@ onMounted(async () => {
         })
       }
     }
-    await edit.loadInsertedImages()
   }
 
   if (!alive) return

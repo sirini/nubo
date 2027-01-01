@@ -8,7 +8,7 @@ import VConfirmDialog from "../../app/components/common/CommonVConfirmDialog.vue
 import BoardAnonymous from "../../app/skins/nubo-minimal-admin/components/BoardAnonymous.vue"
 
 const editorApi = vi.hoisted(() => ({
-  getBoardConfig: vi.fn(), getInsertedImages: vi.fn(), getSuggestionTags: vi.fn(), getSuggestionTitles: vi.fn(), getThumbnailImage: vi.fn(),
+  getBoardConfig: vi.fn(), getSuggestionTags: vi.fn(), getSuggestionTitles: vi.fn(), getThumbnailImage: vi.fn(),
   loadOriginalPost: vi.fn(), modifyPrevPost: vi.fn(), editorRemoveAttachedFile: vi.fn(), removeInsertedImage: vi.fn(), uploadEditorImages: vi.fn(), writeNewPost: vi.fn(),
 }))
 mockNuxtImport("useEditor", () => () => editorApi)
@@ -104,9 +104,7 @@ describe("anonymous board", () => {
     edit.title = "제목입니다"
     edit.content = "<p>내용입니다</p>"
     await edit.searchTitles()
-    await edit.loadInsertedImages()
     expect(editorApi.getSuggestionTitles).not.toHaveBeenCalled()
-    expect(editorApi.getInsertedImages).not.toHaveBeenCalled()
     await edit.submit()
     const key = editorApi.writeNewPost.mock.calls[0]![1]
     expect(key).toMatch(/^[0-9a-f]{64}$/)

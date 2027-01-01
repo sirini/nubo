@@ -8,7 +8,7 @@
       <ImageIcon class="size-3.5" /> {{ t("editor.imageEdit") }}
     </span>
 
-    <div class="flex items-center gap-0.5" role="group" :aria-label="t('editor.imageSizeAria')">
+    <div v-if="!inRow" class="flex items-center gap-0.5" role="group" :aria-label="t('editor.imageSizeAria')">
       <Button
         v-for="preset in widthPresets"
         :key="preset.label"
@@ -27,7 +27,7 @@
 
     <div class="mx-1 h-4 w-px bg-border/80"></div>
 
-    <div class="flex items-center gap-0.5" role="group" :aria-label="t('editor.imageAlignAria')">
+    <div v-if="!inRow" class="flex items-center gap-0.5" role="group" :aria-label="t('editor.imageAlignAria')">
       <Button
         v-for="item in alignPresets"
         :key="item.value"
@@ -60,6 +60,36 @@
     >
       <CropIcon class="size-3.5" />
       <span class="hidden sm:inline">{{ t("photo.edit") }}</span>
+    </Button>
+
+    <Button
+      type="button"
+      size="sm"
+      :variant="captioned ? 'secondary' : 'ghost'"
+      class="h-7 cursor-pointer gap-1 px-2 text-xs"
+      :title="t('editor.caption')"
+      :aria-label="t('editor.caption')"
+      :aria-pressed="captioned"
+      @mousedown.prevent
+      @click="run(toggleCaption)"
+    >
+      <CaptionsIcon class="size-3.5" />
+      <span class="hidden sm:inline">{{ t("editor.caption") }}</span>
+    </Button>
+
+    <Button
+      v-if="inRow || joinable"
+      type="button"
+      size="sm"
+      :variant="inRow ? 'secondary' : 'ghost'"
+      class="h-7 cursor-pointer gap-1 px-2 text-xs"
+      :title="t(inRow ? 'editor.splitRow' : 'editor.joinRow')"
+      :aria-label="t(inRow ? 'editor.splitRow' : 'editor.joinRow')"
+      @mousedown.prevent
+      @click="run(inRow ? splitPhotos : joinPhotos)"
+    >
+      <Columns2Icon class="size-3.5" />
+      <span class="hidden sm:inline">{{ t(inRow ? "editor.splitRow" : "editor.joinRow") }}</span>
     </Button>
 
     <Popover v-model:open="altOpen">
@@ -120,11 +150,13 @@
 </template>
 
 <script setup lang="ts">
-import type { Editor } from "@tiptap/vue-3"
+import type { Command, Editor } from "@tiptap/vue-3"
 import {
   AlignCenter as AlignCenterIcon,
   AlignLeft as AlignLeftIcon,
   AlignRight as AlignRightIcon,
+  Captions as CaptionsIcon,
+  Columns2 as Columns2Icon,
   Crop as CropIcon,
   Image as ImageIcon,
   Trash2 as Trash2Icon,
@@ -132,6 +164,8 @@ import {
 } from "lucide-vue-next"
 import { toast } from "vue-sonner"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
+import { joinPhotos, removePhoto, splitPhotos, toggleCaption } from "~/utils/editorBlocks"
+import { photoPixels } from "~/utils/photoPixels"
 
 const props = defineProps<{
   editor: Editor
@@ -139,6 +173,9 @@ const props = defineProps<{
   align: string | null
   alt: string
   src: string
+  captioned: boolean
+  inRow: boolean
+  joinable: boolean
 }>()
 const { t } = useI18n()
 const { editPhoto } = usePhotoEditor()
@@ -179,6 +216,7 @@ const editImage = async () => {
     })
     if (at < 0) return false
     tr.setNodeAttribute(at, "src", uploaded)
+    tr.setNodeAttribute(at, "pixels", photoPixels(uploaded))
     return true
   })
 }
@@ -213,6 +251,11 @@ const runPreservingScroll = (command: () => void) => {
     })
   }
 }
+
+const run = (command: Command) =>
+  runPreservingScroll(() => {
+    props.editor.chain().focus(undefined, { scrollIntoView: false }).command(command).run()
+  })
 
 const setWidth = (width: string | null) =>
   runPreservingScroll(() => {
@@ -249,6 +292,6 @@ const saveAlt = () => {
 
 const removeImage = () =>
   runPreservingScroll(() => {
-    props.editor.chain().focus(undefined, { scrollIntoView: false }).deleteSelection().run()
+    props.editor.chain().focus(undefined, { scrollIntoView: false }).command(removePhoto).run()
   })
 </script>
