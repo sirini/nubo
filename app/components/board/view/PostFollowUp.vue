@@ -2,6 +2,7 @@
   <PostShareButton />
   <ScrapButton />
   <PostReactors />
+  <PostRevisions />
   <DropdownMenu v-if="auth.isLoggedIn && view.post.uid > 0" @update:open="(open) => open && load()">
     <DropdownMenuTrigger as-child>
       <Button type="button" variant="ghost" size="sm" class="h-8 gap-1.5 text-xs text-muted-foreground hover:text-foreground">
@@ -41,6 +42,7 @@ import type { MessageKey } from "~/locales"
 import { useNuboViewContext } from "~/providers/contexts/view"
 import type { PostFollowUp } from "~/types/followup"
 import PostReactors from "./PostReactors.vue"
+import PostRevisions from "./PostRevisions.vue"
 import PostShareButton from "./PostShareButton.vue"
 import ScrapButton from "./ScrapButton.vue"
 

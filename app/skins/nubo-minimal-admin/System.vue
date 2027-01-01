@@ -45,6 +45,18 @@
           />
         </div>
 
+        <template v-if="hasNameRules">
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium text-foreground" for="forbiddenNames">{{ t("admin.policyNamesLabel") }}</label>
+            <Textarea id="forbiddenNames" v-model="names.forbiddenNames" rows="2" :placeholder="t('admin.policyNamesPlaceholder')" class="resize-y text-sm" />
+            <p class="text-[11px] text-muted-foreground">{{ t("admin.policyNamesHint") }}</p>
+          </div>
+          <div class="space-y-1.5 sm:max-w-[50%]">
+            <label class="text-xs font-medium text-foreground" for="nameChangeDays">{{ t("admin.policyNameDaysLabel") }}</label>
+            <Input id="nameChangeDays" v-model.number="names.nameChangeDays" type="number" min="0" max="365" class="h-9 text-sm" />
+          </div>
+        </template>
+
         <div class="grid gap-4 sm:grid-cols-2">
           <div class="space-y-1.5">
             <label class="text-xs font-medium text-foreground">{{ t("admin.policyPostCooldownLabel") }}</label>
@@ -191,7 +203,12 @@ type ActivityPolicy = Record<(typeof activityFields)[number]["key"], number>
 const activity = reactive<Partial<ActivityPolicy>>({})
 const hasActivityPolicy = computed(() => activity.affiliateMinLevel !== undefined)
 
-const applyPolicy = (p: CommunityPolicy & Partial<ActivityPolicy>) => {
+const names = reactive<{ forbiddenNames?: string; nameChangeDays?: number }>({})
+const hasNameRules = computed(() => names.forbiddenNames !== undefined)
+
+const applyPolicy = (p: CommunityPolicy & Partial<ActivityPolicy> & typeof names) => {
+  names.forbiddenNames = p.forbiddenNames
+  names.nameChangeDays = p.nameChangeDays
   for (const { key } of activityFields) activity[key] = p[key]
   form.siteTitle = p.siteTitle
   form.siteDescription = p.siteDescription
@@ -220,7 +237,7 @@ onMounted(async () => {
 const savePolicy = async () => {
   isSaving.value = true
   try {
-    const resp = await reqPut<Resp<CommunityPolicy>>("/admin/system/policy", { ...form, ...activity })
+    const resp = await reqPut<Resp<CommunityPolicy>>("/admin/system/policy", { ...form, ...names, ...activity })
     if (!resp.success) {
       toast.error(t("admin.policySaveFailedToast", { error: resp.error }))
       return

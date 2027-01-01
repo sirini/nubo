@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest"
 import SecurityLogs from "../../app/skins/nubo-minimal-admin/Logs.vue"
 
 const requests: Record<string, unknown>[] = []
+registerEndpoint("/api/admin/system/ip-block", () => ({ success: true, error: "", code: 0, result: { items: [], current: "198.51.100.9", unknown: false } }))
 registerEndpoint("/api/admin/system/visits", () => ({ items: [], next: 0, timezone: "Asia/Seoul", retentionDays: 0, manualDeletionOnly: true, fullIP: true }))
 registerEndpoint("/api/admin/system/visit-statistics", () => ({ counts: { "2026-11": 12 }, timezone: "Asia/Seoul", retentionDays: 0, manualDeletionOnly: true }))
 registerEndpoint("/api/admin/system/logs", (event) => {
@@ -27,7 +28,7 @@ describe("security log administration", () => {
     Object.defineProperty(URL, "createObjectURL", { configurable: true, value: create })
     Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revoke })
     const wrapper = await mountSuspended(SecurityLogs)
-    await wrapper.findAll("select")[1]!.setValue("logs")
+    await wrapper.findAll("select").find((select) => select.find('option[value="logs"]').exists())!.setValue("logs")
     try {
       await vi.waitFor(() => expect(wrapper.text()).toContain("192.0.2.0/24"))
       await wrapper.get('input[type="date"]').setValue("2026-11-10")
@@ -35,6 +36,9 @@ describe("security log administration", () => {
       await vi.waitFor(() => expect(create).toHaveBeenCalledOnce())
       expect(requests.some((query) => query.date === "2026-11-10" && query.format === "csv")).toBe(true)
       expect(wrapper.text()).toContain("실제 이용자 주소와 다릅니다")
+      // 가려진 주소는 막을 수 없으므로 누르는 단추로 만들지 않는다.
+      expect(wrapper.findAll("button").some((button) => button.text() === "192.0.2.0/24")).toBe(false)
+      expect(wrapper.text()).toContain("지금 쓰시는 주소는 198.51.100.9")
       expect(wrapper.text()).toContain("2026-11-10 09:00:00")
       expect(wrapper.text()).not.toContain("2026-11-10T00:00:00Z")
       expect(requests.some((query) => query.timezone === "Asia/Seoul")).toBe(true)

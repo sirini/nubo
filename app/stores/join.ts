@@ -90,7 +90,7 @@ export const useJoinStore = defineStore("join", () => {
       isLoading.value = true
       const response = await checkUsedName(name.value)
       if (!response.success) {
-        toast(`❌ 이름 중복 확인을 하지 못했습니다: ${apiErrorText(response.error, t)}`)
+        toast(`⚠️ ${apiErrorText(response.error, t)}`)
         return
       }
       isValidName.value = !response.result

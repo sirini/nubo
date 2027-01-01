@@ -7,6 +7,7 @@
   >
     {{ t("auth.naverLinkRequired") }}
   </p>
+  <p v-else-if="route.query.oauth === 'blocked'" role="alert" class="mb-5 rounded-md border border-border bg-muted/50 p-3 text-xs leading-5 text-foreground">{{ t("apiError.ipBlocked") }}</p>
 
   <form class="space-y-4" @submit="login">
     <FormField v-slot="{ componentField }" name="email">

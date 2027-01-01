@@ -4,6 +4,8 @@ import type { Resp } from "~/types/common"
 import type { BoardField, Poll } from "~/types/extra"
 import type { FeedKind, FeedList, PostReactorList, SavedDraft } from "~/types/feed"
 import type { ManageParam, ManageResult, TrashList } from "~/types/manage"
+import type { IpBlockList } from "~/types/ipBlock"
+import type { PostRevision } from "~/types/revision"
 import type { ScrapFolder, ScrapList } from "~/types/scrap"
 
 // 스크랩, 투표, 글 관리에 쓰는 요청들
@@ -19,6 +21,11 @@ export const usePostTools = () => {
     // userUid가 0이면 모두의 것, before가 0이면 맨 앞부터
     loadFeed: (kind: FeedKind, userUid: number, before: number) => reqGet<Resp<FeedList>>("/home/feed", { kind, userUid, before }),
     loadReactors: (boardUid: number, postUid: number) => reqGet<Resp<PostReactorList>>("/board/reactors", { boardUid, postUid }),
+
+    loadRevisions: (boardUid: number, postUid: number) => reqGet<Resp<PostRevision[]>>("/board/revisions", { boardUid, postUid }),
+    loadRevision: (boardUid: number, postUid: number, revisionUid: number) => reqGet<Resp<PostRevision>>("/board/revision", { boardUid, postUid, revisionUid }),
+    removeRevision: (boardUid: number, postUid: number, revisionUid: number) => reqDelete<Resp<null>>("/board/revision", { boardUid, postUid, revisionUid }),
+    restoreRevision: (boardUid: number, postUid: number, revisionUid: number) => reqPost<Resp<null>>("/board/revision/restore", { boardUid, postUid, revisionUid }),
 
     loadDrafts: () => reqGet<Resp<SavedDraft[]>>("/editor/drafts", {}),
     loadDraft: (uid: number) => reqGet<Resp<SavedDraft>>("/editor/draft", { uid }),
@@ -40,6 +47,10 @@ export const usePostTools = () => {
     loadBoardRule: (boardUid: number) => reqGet<Resp<BoardRuleParam>>("/admin/board/rule", { boardUid }),
     saveBoardRule: (param: BoardRuleParam) => reqPut<Resp<BoardRuleParam>>("/admin/board/rule", param),
     copyBoard: (boardUid: number, id: string, name: string) => reqPost<Resp<number>>("/admin/board/copy", { boardUid, id, name }),
+
+    loadIpBlocks: () => reqGet<Resp<IpBlockList>>("/admin/system/ip-block", {}),
+    saveIpBlock: (address: string, memo: string, days: number) => reqPut<Resp<IpBlockList>>("/admin/system/ip-block", { address, memo, days }),
+    removeIpBlock: (uid: number) => reqDelete<Resp<IpBlockList>>("/admin/system/ip-block", { uid }),
 
     loadMutedNoti: () => reqGet<Resp<{ muted: number[] }>>("/home/noti/setting", {}),
     saveMutedNoti: (muted: number[]) => reqPut<Resp<null>>("/home/noti/setting", { muted }),

@@ -106,6 +106,15 @@ const knownErrors: [string, MessageKey][] = [
   ["posts with comments cannot be changed on this board", "apiError.postCommented"],
   ["posts and comments this old cannot be changed on this board", "apiError.postTooOld"],
   ["only your own posts can be read on this board", "apiError.ownPostsOnly"],
+  ["only the author and board managers can see the edit history", "apiError.revisionDenied"],
+  ["edit history not found", "apiError.revisionGone"],
+  ["this network address is blocked by the site administrator", "apiError.ipBlocked"],
+  ["invalid network address to block", "apiError.ipInvalid"],
+  ["the address range is too wide to block", "apiError.ipWide"],
+  ["you cannot block your own network address", "apiError.ipSelf"],
+  ["too many blocked addresses", "apiError.ipLimit"],
+  ["blocked address not found", "apiError.ipGone"],
+  ["this name cannot be used", "apiError.nameForbidden"],
 ]
 
 // 숫자가 들어간 이유
@@ -113,6 +122,7 @@ const countedErrors: [RegExp, MessageKey][] = [
   [/content is shorter than (\d+) characters/, "apiError.tooShort"],
   [/content is longer than (\d+) characters/, "apiError.tooManyCharacters"],
   [/only (\d+) files can be attached/, "apiError.tooManyFiles"],
+  [/the name can be changed again in (\d+) days/, "apiError.nameWait"],
   [/attached files must be (\d+)MB or smaller/, "apiError.fileTooBig"],
 ]
 

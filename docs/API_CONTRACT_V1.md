@@ -611,3 +611,12 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - 길이, 첨부, 잠금은 게시판 관리자에게 적용하지 않는다. 어기면 `content is shorter than N characters`, `content is longer than N characters`, `only N files can be attached`, `attached files must be NMB or smaller`, `posts with comments cannot be changed on this board`, `posts and comments this old cannot be changed on this board` 가운데 하나가 온다.
 - `POST /admin/board/copy` `{boardUid, id, name}`: 설정, 분류, 추가 항목, 글 양식, 규칙이 같은 게시판을 만들고 번호를 돌려준다. 글은 복사하지 않는다.
 - `POST /board/manage`의 `action`에 `category`를 더했다. `categoryUid`는 같은 게시판의 분류여야 한다.
+
+## 수정 기록, 주소 막기, 별명 규칙 (v2.9.0 준비)
+
+- `GET /board/revisions?boardUid=&postUid=`: 고치기 전의 내용 목록 `[{uid, title, content, editor, created}]`. 최신순이고 `content`는 비어 있다. `GET /board/revision`에 `revisionUid`를 더하면 본문까지 준다. 글쓴이와 게시판 관리자만 볼 수 있다.
+- `POST /board/revision/restore`와 `DELETE /board/revision` `{boardUid, postUid, revisionUid}`. 되돌리면 제목과 본문만 바뀌고, 바뀌기 전 내용이 기록에 남는다. 잠긴 글, 쓰기 권한, 금지어는 글을 고칠 때와 똑같이 확인한다.
+- 기록은 제목이나 본문이 달라질 때만 남고 글마다 30개까지다. 넘치면 맨 처음 것은 두고 오래된 것부터 지운다. 글을 지우거나 회원이 탈퇴하면 함께 지운다.
+- `GET`·`PUT`·`DELETE /admin/system/ip-block`: `{items: [{uid, address, memo, created, expires}], current, unknown}`. 저장은 `{address, memo, days}`이고 `days` 0은 풀 때까지다. 주소는 `203.0.113.7`, `203.0.113.0/24`, `203.0.113.*`로 적는다. IPv4는 /16, IPv6는 /32보다 넓게 막을 수 없고, IPv6 주소 하나는 /64로 막는다.
+- 막은 주소에서 읽기는 되고, 가입·로그인·쓰기 요청에는 `this network address is blocked by the site administrator`가 온다. 소셜 로그인은 `/auth/login?oauth=blocked`로 돌려보낸다. 최고 관리자는 막지 않는다. 방문자 주소를 구분하지 못하는 서버(`unknown: true`)에서는 동작하지 않으므로 `NGINX_CLIENT_IP.md`를 먼저 따른다.
+- 운영 정책에 `forbiddenNames`와 `nameChangeDays`를 더했다. 어기면 `this name cannot be used`, `the name can be changed again in N days`가 온다. 첫 변경은 기다리지 않는다. 소셜 로그인으로 가입할 때 쓸 수 없는 이름이면 `회원 xxxxxxxx`로 가입된다.

@@ -3,6 +3,7 @@
     <h1 class="text-xl font-semibold">관리자 콘솔 · 접속 기록</h1>
     <p class="text-sm leading-6 text-muted-foreground">방문자 페이지 접속·관리자 화면 방문·API 작업 기록을 확인합니다. 본문·이메일·토큰·검색어는 기록하지 않습니다. 시각과 날짜는 KST 기준입니다.</p>
     <VisitStatistics />
+    <IpBlocks ref="blocks" />
     <div class="flex flex-wrap items-end gap-3">
       <label class="space-y-1 text-sm">기록 유형<select v-model="kind" class="block rounded-md border bg-background px-3 py-2" @change="offset = 0; load()"><option value="visits">방문자 접속 기록</option><option value="logs">단기 운영 로그</option><option value="audit">관리자 감사 기록</option></select></label>
       <label class="space-y-1 text-sm">조회 날짜 (KST)<input v-model="day" type="date" class="block rounded-md border bg-background px-3 py-2" @change="offset = 0; load()" /></label>
@@ -11,6 +12,7 @@
       <Button :disabled="downloading" @click="download">{{ downloading ? '준비 중…' : 'CSV 내려받기' }}</Button>
     </div>
     <p v-if="errorMessage" role="alert" class="text-sm text-destructive">{{ errorMessage }}</p>
+    <p v-if="result?.fullIP" class="text-sm text-muted-foreground">연결 주소를 누르면 위의 주소 막기에 적힙니다.</p>
     <template v-if="result">
       <p class="text-sm text-muted-foreground">보관: {{ result.manualDeletionOnly ? "계속 보관(자동 만료 없음)" : `최근 ${result.retentionDays}일` }} · 연결 주소: {{ result.fullIP ? '접속지 원문(접근 제한)' : result.maskedIP ? '마스킹' : '미보관' }} · 페이지당 최대 100건</p>
       <p v-if="result.integrityChecked" class="text-sm text-muted-foreground">HMAC 연결·일별 봉인 검증 통과. 파일 전체 삭제·서버 권한 탈취 등에 대비한 별도 안전 보관도 필요합니다.</p>
@@ -19,7 +21,7 @@
       <div class="overflow-x-auto rounded-md border">
         <table class="w-full whitespace-nowrap text-left text-xs">
           <thead class="bg-muted"><tr><th v-for="label in ['시각 (KST)', '방식', '방문 페이지 / API 경로', 'HTTP / 업무 코드', '소요(ms)', '회원 번호', '연결 주소', '대상 회원', '단계', '대상 날짜', '목적']" :key="label" class="p-3">{{ label }}</th></tr></thead>
-          <tbody><tr v-for="(entry, index) in result.items" :key="index" class="border-t"><td class="p-3">{{ formatLogTimestamp(entry.time) }}</td><td class="p-3">{{ entry.method }}</td><td class="p-3">{{ entry.route }}</td><td class="p-3">{{ entry.status }} / {{ entry.resultCode ?? '—' }}</td><td class="p-3">{{ entry.durationMs }}</td><td class="p-3">{{ entry.actor || '0' }}</td><td class="p-3">{{ entry.peer || '—' }}</td><td class="p-3">{{ entry.subjects?.join(', ') || '—' }}</td><td class="p-3">{{ entry.phase || '—' }}</td><td class="p-3">{{ entry.reference || '—' }}</td><td class="p-3">{{ purposeLabels[entry.purpose || ''] || entry.purpose || '—' }}</td></tr></tbody>
+          <tbody><tr v-for="(entry, index) in result.items" :key="index" class="border-t"><td class="p-3">{{ formatLogTimestamp(entry.time) }}</td><td class="p-3">{{ entry.method }}</td><td class="p-3">{{ entry.route }}</td><td class="p-3">{{ entry.status }} / {{ entry.resultCode ?? '—' }}</td><td class="p-3">{{ entry.durationMs }}</td><td class="p-3">{{ entry.actor || '0' }}</td><td class="p-3"><button v-if="entry.peer && !entry.peer.includes('/')" type="button" class="underline-offset-4 hover:underline" :title="`${entry.peer} 막기`" @click="blocks?.pick(entry.peer)">{{ entry.peer }}</button><template v-else>{{ entry.peer || '—' }}</template></td><td class="p-3">{{ entry.subjects?.join(', ') || '—' }}</td><td class="p-3">{{ entry.phase || '—' }}</td><td class="p-3">{{ entry.reference || '—' }}</td><td class="p-3">{{ purposeLabels[entry.purpose || ''] || entry.purpose || '—' }}</td></tr></tbody>
         </table>
         <p v-if="result.items.length === 0" class="p-5 text-sm text-muted-foreground">해당 날짜에 조회할 기록이 없습니다.</p>
       </div>
@@ -39,6 +41,7 @@
 
 <script setup lang="ts">
 import { formatLogTimestamp, kstDateKey } from "~/utils/securityLogTime"
+import IpBlocks from "./components/IpBlocks.vue"
 import VisitStatistics from "./components/VisitStatistics.vue"
 
 defineOptions({ name: "NuboSecurityLogs" })
@@ -50,6 +53,7 @@ const purposeLabels: Record<string, string> = {
   "retention-policy": "조직의 보관 정책에 따른 정리", "privacy-request": "개인정보 처리 요청 조치", "test-cleanup": "테스트 기록 정리",
 }
 const config = useRuntimeConfig()
+const blocks = ref<InstanceType<typeof IpBlocks>>()
 const kind = ref("visits")
 const exportPurpose = ref("privacy-review")
 const endpoint = computed(() => `/admin/system/${kind.value}`)
