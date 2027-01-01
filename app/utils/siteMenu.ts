@@ -1,5 +1,6 @@
 import { recoverChars } from "~/composables/useUtils"
 import type { HomeSidebarGroupResult } from "~/types/home"
+import type { MemberBoard } from "~/types/memberGroup"
 import type { SiteMenu, SiteMenuLink, SitePopup } from "~/types/site"
 
 export const ADDED_LINK = "link:"
@@ -57,6 +58,18 @@ export const keepUnseen = (next: SiteMenu, saved: SiteMenu): SiteMenu => {
       ...saved.groups.filter((group) => !known.has(group.id)).map((group) => ({ ...group, boards: lost(group.id) })),
     ],
   }
+}
+
+/** 회원 그룹에만 연 게시판을 저마다의 그룹 맨 아래에 더한다. 들어갈 수 있는 회원에게만 넘어온다. */
+export const withMemberBoards = (source: HomeSidebarGroupResult[], boards: MemberBoard[]): HomeSidebarGroupResult[] => {
+  if (!boards.length) return source
+  const groups = source.map((group) => ({ ...group, boards: [...group.boards] }))
+  for (const { group, ...board } of boards) {
+    let found = groups.find((item) => item.group === group)
+    if (!found) groups.push((found = { group, boards: [] }))
+    if (!found.boards.some((item) => item.id === board.id)) found.boards.push(board)
+  }
+  return groups
 }
 
 /** 게시판 메뉴 전체. 숨긴 게시판도 표시해서 함께 준다. */

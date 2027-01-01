@@ -1,4 +1,5 @@
 import type { AdminMenu } from "./admin"
+import type { MemberBoard } from "./memberGroup"
 
 // localStorage 키 값 정의
 export const USER_INFO_KEY = "nuboUserInfo"
@@ -12,6 +13,8 @@ export type UserMyResult = UserInfoResult & {
   refresh: string
   /** 일부 관리 메뉴만 맡은 회원에게만 있다. */
   adminMenus?: AdminMenu[]
+  /** 회원 그룹에만 연 게시판 가운데 내가 들어갈 수 있는 것 */
+  memberBoards?: MemberBoard[]
 }
 
 // (공개된) 사용자 정보 기본값

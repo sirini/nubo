@@ -78,6 +78,8 @@ export const useEditorStore = defineStore("editor", () => {
   const isImageUploadDialog = ref<boolean>(false)
   const isAdmin = ref<boolean>(false)
   const affiliateMinLevel = ref(0)
+  // 레벨이나 회원 그룹 때문에 새 글을 쓸 수 없는 까닭
+  const writeDenied = ref("")
   // 고치는 글이 이미 제휴 링크로 올라가 있었는지. 레벨 기준이 올라가도 그대로 둘 수 있다.
   const savedAffiliate = ref(false)
   const isNotice = ref<boolean>(false)
@@ -177,6 +179,7 @@ export const useEditorStore = defineStore("editor", () => {
   // 게시판 설정값 가져오기
   const loadBoardConfig = async (id: string) => {
     isAdmin.value = false
+    writeDenied.value = ""
     try {
       const response = await getBoardConfig(id)
       if (!response.success) {
@@ -185,6 +188,7 @@ export const useEditorStore = defineStore("editor", () => {
       }
       config.value = response.result.config
       isAdmin.value = response.result.isAdmin
+      writeDenied.value = response.result.writeDenied ? apiErrorText(response.result.writeDenied, t) : ""
       affiliateMinLevel.value = response.result.affiliateMinLevel ?? 0
       categories.value = response.result.categories
       pickCategory(0)
@@ -998,6 +1002,7 @@ export const useEditorStore = defineStore("editor", () => {
 
   return {
     affiliateMinLevel,
+    writeDenied,
     savedAffiliate,
     attaches,
     categories,

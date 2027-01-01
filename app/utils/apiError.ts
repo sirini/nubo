@@ -125,6 +125,14 @@ const knownErrors: [string, MessageKey][] = [
   ["this member cannot run admin menus", "apiError.staffMember"],
   ["only the site administrator can manage this member", "apiError.staffTarget"],
   ["only the site administrator can change member passwords", "apiError.staffPassword"],
+  ["level restriction", "apiError.levelLow"],
+  ["this board is open to member groups only", "apiError.groupOnly"],
+  ["invalid member group", "apiError.groupInvalid"],
+  ["the member group name is already in use", "apiError.groupTaken"],
+  ["boards still use this member group", "apiError.groupUsed"],
+  ["choose at least one member group", "apiError.groupNone"],
+  ["the board level is too high", "apiError.boardLevel"],
+  ["only the site administrator can change a board open to member groups", "apiError.gateManager"],
 ]
 
 // 숫자가 들어간 이유

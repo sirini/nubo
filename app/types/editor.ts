@@ -65,6 +65,8 @@ export type EditorConfigResult = {
   categories: Pair[]
   // 제휴 링크를 올릴 수 있는 최소 레벨
   affiliateMinLevel?: number
+  /** 새 글을 쓸 수 없는 까닭. 쓸 수 있으면 없다. */
+  writeDenied?: string
   fields?: BoardField[]
   // 새 글을 쓸 때 미리 채워 두는 내용
   template?: string

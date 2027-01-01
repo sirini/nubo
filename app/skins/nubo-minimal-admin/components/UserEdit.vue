@@ -48,6 +48,7 @@
     </form>
     <UserBadgeManager v-if="user.uid" :user-uid="user.uid" />
     <UserConsents v-if="user.uid" :user-uid="user.uid" />
+    <UserGroups v-if="auth.isAdmin && user.uid > 1" :user-uid="user.uid" />
     <StaffMenus v-if="auth.isAdmin && user.uid > 1" :user-uid="user.uid" />
   </div>
 </template>
@@ -64,6 +65,7 @@ import UserPermissionFieldGroup from "./UserPermissionFieldGroup.vue"
 import UserBadgeManager from "./UserBadgeManager.vue"
 import StaffMenus from "./StaffMenus.vue"
 import UserConsents from "./UserConsents.vue"
+import UserGroups from "./UserGroups.vue"
 
 const props = defineProps<{
   selectedUserUid: number

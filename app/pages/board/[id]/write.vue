@@ -1,6 +1,7 @@
 <template>
   <ClientOnly>
-    <div v-if="ready" class="contents">
+    <BoardRefused v-if="edit.writeDenied" :message="edit.writeDenied" :list-url="`/board/${boardId}`" />
+    <div v-else-if="ready" class="contents">
       <EditorRuleNote />
       <component :is="selectedSkin" />
     </div>
@@ -20,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+import BoardRefused from "~/components/board/BoardRefused.vue"
 import EditorRuleNote from "~/components/editor/EditorRuleNote.vue"
 import { nuboEditorKey } from "~/providers/contexts/editor"
 import { nuboWriteKey } from "~/providers/contexts/write"
@@ -52,6 +54,7 @@ onMounted(async () => {
   trade.resetForm()
 
   await edit.loadBoardConfig(boardId.value)
+  if (edit.writeDenied) return
   edit.startDraftSession()
   // 임시 저장함에서 다른 게시판의 글을 골라 왔을 때
   const draftUid = Number(route.query.draft)

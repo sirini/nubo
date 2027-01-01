@@ -8,6 +8,10 @@
         </div>
         <div class="flex flex-wrap justify-end gap-2">
           <MemberExport v-if="auth.isAdmin && panel === 'list'" />
+          <Button v-if="auth.isAdmin && panel === 'list'" variant="outline" size="sm" class="cursor-pointer sm:size-default" @click="changePanel('groups')">
+            <UsersRoundIcon class="w-4 h-4" />
+            <span>회원 그룹</span>
+          </Button>
           <Button v-if="auth.isAdmin && panel === 'list'" variant="outline" size="sm" class="cursor-pointer sm:size-default" @click="changePanel('withdrawn')">
             <ArchiveIcon class="w-4 h-4" />
             <span>{{ t("admin.withdrawnButton") }}</span>
@@ -33,9 +37,10 @@
       </header>
 
       <div>
-        <SignupInvites v-if="panel !== 'withdrawn'" />
+        <SignupInvites v-if="panel !== 'withdrawn' && panel !== 'groups'" />
         <StaffList v-if="auth.isAdmin && panel === 'list'" @pick="(uid) => changePanel('edit', uid)" />
         <WithdrawnMembers v-if="panel === 'withdrawn'" />
+        <MemberGroups v-else-if="panel === 'groups'" />
         <UserNew v-else-if="panel === 'new'" :change-panel="changePanel" />
         <UserEdit
           v-else-if="panel === 'edit'"
@@ -51,9 +56,10 @@
 </template>
 
 <script setup lang="ts">
-import { ArchiveIcon, ComponentIcon, ListIcon, PlusIcon } from "lucide-vue-next"
+import { ArchiveIcon, ComponentIcon, ListIcon, PlusIcon, UsersRoundIcon } from "lucide-vue-next"
 import { useNuboAdminContext } from "~/providers/contexts/admin"
 import MemberExport from "./components/MemberExport.vue"
+import MemberGroups from "./components/MemberGroups.vue"
 import StaffList from "./components/StaffList.vue"
 import UserEdit from "./components/UserEdit.vue"
 import UserList from "./components/UserList.vue"
@@ -64,7 +70,7 @@ import WithdrawnMembers from "./components/WithdrawnMembers.vue"
 
 defineOptions({ name: "NuboAdminUser" })
 
-type Panel = "list" | "new" | "edit" | "withdrawn"
+type Panel = "list" | "new" | "edit" | "withdrawn" | "groups"
 const { t } = useI18n()
 const auth = useAuthStore()
 const selectedUserUid = ref<number>(0)

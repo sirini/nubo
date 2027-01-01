@@ -122,7 +122,10 @@ export const useBoardStore = defineStore("board", () => {
   const listQuery = computed<Record<string, string>>(() => ({ ...boardChoiceToQuery(choice.value), ...trade.filterQuery }))
 
   // 게시글 목록 가져오기
+  // 게시판을 열 수 없을 때 그 까닭
+  const listError = ref("")
   const getInitList = async (id: string, query: LocationQuery = {}) => {
+    listError.value = ""
     trade.setFilter(query)
     choice.value = boardChoiceFromQuery(query)
     const response = await loadInitBoardList({
@@ -136,7 +139,7 @@ export const useBoardStore = defineStore("board", () => {
     if (!response || !response.success || !response.result) {
       // 권한이 없는 게시판으로 이동했을 때 직전 게시판의 목록이 남지 않게 한다.
       list.value = BOARD_LIST_RESULT
-      toast(`❌ 게시글 목록을 가져오지 못했습니다: ${apiErrorText(response?.error, t)}`)
+      listError.value = apiErrorText(response?.error, t)
       return
     }
     showList(response.result)
@@ -419,6 +422,7 @@ export const useBoardStore = defineStore("board", () => {
 
     getInitView,
     viewError,
+    listError,
     recordViewHit,
     getInitList,
     continueSearch,

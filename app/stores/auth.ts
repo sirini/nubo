@@ -1,4 +1,5 @@
 import { toast } from "vue-sonner"
+import type { MemberBoard } from "~/types/memberGroup"
 import type { AdminMenu } from "~/types/admin"
 import type { BoardWriterLatestComment, BoardWriterLatestPost } from "~/types/board"
 import { CODE } from "~/types/common"
@@ -28,6 +29,8 @@ export const useAuthStore = defineStore("auth", () => {
   const isAdmin = computed(() => user.value.uid === 1)
   // 최고 관리자가 이 회원에게 맡긴 관리 메뉴
   const adminMenus = computed<AdminMenu[]>(() => user.value.adminMenus ?? [])
+  // 모두가 함께 쓰는 메뉴 목록에는 없는, 내가 든 회원 그룹의 게시판
+  const memberBoards = computed<MemberBoard[]>(() => user.value.memberBoards ?? [])
   const otherUser = ref<UserInfoResult>(USER_INFO_RESULT)
   const userLatestPosts = ref<BoardWriterLatestPost[]>([])
   const userLatestComments = ref<BoardWriterLatestComment[]>([])
@@ -172,6 +175,7 @@ export const useAuthStore = defineStore("auth", () => {
   return {
     isAdmin,
     adminMenus,
+    memberBoards,
     isLoggedIn,
     isLoading,
     user,

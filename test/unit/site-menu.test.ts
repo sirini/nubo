@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { buildLlmsText } from "../../server/utils/llms"
 import { buildSitemap } from "../../server/utils/sitemap"
 import type { SiteMenu, SitePopup } from "../../app/types/site"
-import { arrangeGroups, arrangeLinks, foldSections, isMenuUrl, keepUnseen, moved, orderGroups, parseSiteMenu, parseSitePopups, pickPopup } from "../../app/utils/siteMenu"
+import { arrangeGroups, arrangeLinks, foldSections, isMenuUrl, keepUnseen, moved, orderGroups, parseSiteMenu, parseSitePopups, pickPopup, withMemberBoards } from "../../app/utils/siteMenu"
 
 const board = (id: string) => ({ id, name: id.toUpperCase(), info: "", type: 0 as const })
 const source = [{ group: "talk", boards: [board("free"), board("qna")] }, { group: "photo", boards: [board("gallery")] }]
@@ -26,6 +26,13 @@ describe("site menu", () => {
     // 게시판을 다른 그룹으로 옮겨도 숨긴 상태는 그대로다.
     expect(orderGroups([{ group: "photo", boards: [board("free")] }], menu)[0]?.boards[0]?.hidden).toBe(true)
     expect(arrangeGroups([{ group: "talk", boards: [board("free")] }], menu)).toEqual([])
+  })
+
+  it("adds the boards of my member groups without touching the shared menu", () => {
+    const merged = withMemberBoards(source, [{ group: "talk", ...board("staff") }, { group: "club", ...board("club") }, { group: "talk", ...board("free") }])
+    expect(merged.map((group) => [group.group, group.boards.map((item) => item.id)])).toEqual([["talk", ["free", "qna", "staff"]], ["photo", ["gallery"]], ["club", ["club"]]])
+    expect(source.map((group) => group.boards.length)).toEqual([2, 1])
+    expect(withMemberBoards(source, [])).toBe(source)
   })
 
   it("mixes added links with built-in ones", () => {

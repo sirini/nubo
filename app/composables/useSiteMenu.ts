@@ -1,8 +1,9 @@
-import { arrangeGroups, arrangeLinks, parseSiteMenu } from "~/utils/siteMenu"
+import { arrangeGroups, arrangeLinks, parseSiteMenu, withMemberBoards } from "~/utils/siteMenu"
 
 /** 관리 화면에서 정한 순서와 이름을 입힌 메뉴 */
 export const useSiteMenu = () => {
   const home = useHomeStore()
+  const auth = useAuthStore()
   const { t } = useI18n()
   const { values } = useSiteNotices()
   const { hasItems } = useItemKinds()
@@ -20,7 +21,7 @@ export const useSiteMenu = () => {
   return {
     menu,
     builtInLinks,
-    menus: computed(() => arrangeGroups(home.menus, menu.value)),
+    menus: computed(() => arrangeGroups(withMemberBoards(home.menus, auth.memberBoards ?? []), menu.value)),
     links: computed(() => arrangeLinks(builtInLinks.value, menu.value)),
   }
 }

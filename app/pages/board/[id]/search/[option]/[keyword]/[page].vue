@@ -1,5 +1,6 @@
 <template>
-  <div class="contents">
+  <BoardRefused v-if="board.listError" :message="board.listError" />
+  <div v-else class="contents">
     <BoardNote :content="board.list.config.header" />
     <component :is="selectedSkin" />
     <BoardNote :content="board.list.config.footer" />
@@ -9,6 +10,7 @@
 
 <script setup lang="ts">
 import BoardNote from "~/components/board/BoardNote.vue"
+import BoardRefused from "~/components/board/BoardRefused.vue"
 import BoardManager from "~/components/board/manage/BoardManager.vue"
 import { nuboListKey } from "~/providers/contexts/list"
 import { useListProvider } from "~/providers/list"
@@ -47,6 +49,7 @@ board.option = (options[option.value] || SEARCH.TITLE) as Search
 board.keyword = decodeURIComponent(keyword.value)
 
 await board.getInitList(boardId.value, route.query)
+if (board.listError && import.meta.server) setResponseStatus(useRequestEvent()!, 403)
 
 const event = useRequestEvent()
 // 덜 찾은 화면은 다른 방문자에게 다시 보내지 않는다.

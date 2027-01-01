@@ -21,7 +21,7 @@ import type { TradeListResult, TradeViewResult } from "~/types/trade"
 export const useBoard = () => {
   const config = useRuntimeConfig()
   const loadOnce = usePageData()
-  const requestFetch = useRequestFetch()
+  const requestFetch = useRequestFetch() as typeof $fetch
 
   // 첨부파일 다운로드 하기
   const download = async (boardUid: number, fileUid: number) => {

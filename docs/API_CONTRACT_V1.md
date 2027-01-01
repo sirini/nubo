@@ -633,3 +633,16 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
   - 운영자가 최고 관리자, 다른 운영자, 자기 자신의 정보·권한·제재를 바꾸면 `only the site administrator can manage this member`가 온다.
 - `GET /admin/user/export`: 회원 목록 엑셀 파일(.xlsx). 최고 관리자만 쓸 수 있고 관리자 감사 기록에 남는다.
 - 게시판 `rule`에 `mailNewPost`를 더했다. 새 글이 올라오면 게시판 관리자에게 메일을 보낸다. 게시판마다 한 시간에 20통까지이고, 자기 글에는 보내지 않으며, 비밀글은 제목과 본문을 적지 않는다.
+
+## 회원 그룹 (v2.10.0)
+
+- 회원을 묶고, 게시판을 그 그룹에게만 연다. 게시판을 묶는 그룹(`/admin/group/*`)과는 다르다. 아래 관리 요청은 모두 최고 관리자만 쓸 수 있고 `staffRoutes`에 적지 않는다.
+- `GET /admin/member-group/list`: `[{uid, name, memo, created, members, boards}]`. `boards`는 이 그룹을 쓰는 게시판의 이름이다.
+- `PUT /admin/member-group/save` `{uid, name, memo}`(새 그룹은 `uid` 0), `DELETE /admin/member-group/remove?uid=`: 둘 다 바뀐 목록을 돌려준다. 게시판이 쓰는 그룹은 지울 수 없다(`boards still use this member group`).
+- `GET /admin/member-group/users?uid=&keyword=&page=`: `{items: [{uid, name, profile, id, level, added}], total}`(한 쪽 30명). `PUT` `{groupUid, users, on}`은 회원을 넣거나 뺀다.
+- `GET /admin/member-group/user?userUid=`, `PUT` `{userUid, groups}`: 회원 한 명이 든 그룹 번호 목록.
+- `GET /admin/board/gate?boardUid=`, `PUT` `{boardUid, scope, groups}`: `scope`는 0 모두에게, 1 그룹만 들어오기, 2 쓰기만 그룹. 최고 관리자와 그 게시판의 관리자는 그룹에 들지 않아도 된다.
+- 그룹에 들지 않은 사람이 열거나 쓰면 `this board is open to member groups only`가 온다. 그룹에서 빠진 회원은 전에 쓴 글을 고칠 수 없지만 지울 수는 있고, 그 게시판의 소식도 받지 않는다.
+- 로그인과 `/auth/load` 응답에 `memberBoards: [{group, id, type, name, info}]`가 더해진다. 그룹만 들어가는 게시판 가운데 이 회원이 들어갈 수 있는 것이며, 없으면 빠진다. `/home/sidebar/links`와 `siteMenu`는 모두에게 같은 값을 주므로 닫힌 게시판을 담지 않는다. 메뉴를 그리는 앱은 둘을 합쳐 보여 준다.
+- `/editor/config`에 `writeDenied`가 더해진다. 레벨이나 회원 그룹 때문에 새 글을 쓸 수 없으면 그 까닭(오류 문구)이 오고, 쓸 수 있으면 없다. 웹은 글쓰기 화면 대신 까닭을 보여 준다.
+- **새 조회를 만들 때**: 그룹에 맡긴 게시판은 `level_*`이 254로 올라간다. 글이나 게시판을 모아 보여 주는 조회는 `ContentViewer.Clause`로 거르고, 한 게시판의 권한은 `checkBoardAction`으로 확인한다. 레벨만 견주는 조회에는 닫힌 게시판이 나오지 않는다. `TestGroupOnlyBoardIsInvisibleToOutsidersMySQL`에 새 화면을 더한다. 게시판 레벨은 253까지 정할 수 있다.

@@ -1,5 +1,6 @@
 <template>
-  <div class="contents">
+  <BoardRefused v-if="board.listError" :message="board.listError" />
+  <div v-else class="contents">
     <BoardNote :content="board.list.config.header" />
     <component :is="selectedSkin" />
     <BoardNote :content="board.list.config.footer" />
@@ -9,6 +10,7 @@
 
 <script setup lang="ts">
 import BoardNote from "~/components/board/BoardNote.vue"
+import BoardRefused from "~/components/board/BoardRefused.vue"
 import BoardManager from "~/components/board/manage/BoardManager.vue"
 import { nuboListKey } from "~/providers/contexts/list"
 import { useListProvider } from "~/providers/list"
@@ -35,6 +37,7 @@ board.option = SEARCH.TITLE as Search
 board.keyword = ""
 
 await board.getInitList(boardId.value, route.query)
+if (board.listError && import.meta.server) setResponseStatus(useRequestEvent()!, 403)
 
 const goapiBase = String(useRuntimeConfig().public.goapiBase)
 usePageSeo(() => boardSeo(board.list, boardId.value, board.page, goapiBase))

@@ -45,6 +45,7 @@
       </div>
     </div>
   </form>
+  <BoardGate v-if="auth.isAdmin" :board-uid="cfg.config.uid" />
   <BoardRules :board-uid="cfg.config.uid" />
   <BoardTemplate :board-uid="cfg.config.uid" />
   <BoardExtraFields :board-uid="cfg.config.uid" />
@@ -62,6 +63,7 @@ import { useNuboAdminContext } from "~/providers/contexts/admin"
 import BoardCopy from "./BoardCopy.vue"
 import BoardExtraFields from "./BoardExtraFields.vue"
 import BoardFieldGroup from "./BoardFieldGroup.vue"
+import BoardGate from "./BoardGate.vue"
 import BoardRules from "./BoardRules.vue"
 import BoardTemplate from "./BoardTemplate.vue"
 import { useBoardFormSchema } from "./boardFormSchema"

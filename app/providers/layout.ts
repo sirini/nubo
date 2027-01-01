@@ -19,7 +19,7 @@ export const useLayoutProvider = (): NuboLayoutContext => {
     siteLinks: links,
     accountLinks: computed(() => [
       { key: "new", label: t("feed.title"), to: "/new" },
-      ...(home.menus.some((group) => group.boards.some((board) => board.type === BOARD.TRADE))
+      ...(menus.value.some((group) => group.boards.some((board) => board.type === BOARD.TRADE))
         ? [{ key: "trades", label: t("trade.myTrades"), to: "/trade" }]
         : []),
     ]),
