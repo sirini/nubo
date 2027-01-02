@@ -15,7 +15,7 @@
 | 둘 다 | GOAPI를 먼저, 웹을 나중에 배포 |
 | 문서만 | 배포하지 않음 |
 
-`docs/PROJECT_STATUS.md`에서 "미배포"로 적힌 커밋과 DB 변경 여부를 먼저 확인한다.
+`docs/PROJECT_STATUS.md`의 "배포" 항목과 `git log`로 아직 보내지 않은 커밋과 DB 변경 여부를 먼저 확인한다.
 
 ## 2. PC마다 한 번 준비하기
 
@@ -120,7 +120,7 @@ NODE_ENV=production node --env-file=.env .output/server/index.mjs
 
 ## 7. 기록
 
-`docs/PROJECT_STATUS.md`의 "미배포" 표시를 배포한 날짜와 사이트로 바꾸고 커밋·푸시한다. 직접 확인하지 못한 항목은 `Next action`에 남긴다.
+`docs/PROJECT_STATUS.md`의 "배포" 항목을 새 버전, 날짜, 커밋으로 바꾸고 커밋·푸시한다. 직접 확인하지 못한 것은 "로그인해서 확인할 것"에 남긴다.
 
 ## 코딩 도구가 지킬 것
 

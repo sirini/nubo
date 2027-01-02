@@ -123,7 +123,7 @@ npm start                              # Nuxt 4 SSR 웹 (포트 3000)
 | **[커스터마이징한 사이트에 NUBO 업데이트 반영하기](docs/UPDATING_CUSTOM_SITE.md)** | `git clone` 후 사이트에 맞게 수정해 쓰다가 NUBO 새 버전이 나왔을 때, 내 변경 사항을 잃지 않고 업데이트하는 Git 실전 절차 |
 | **[AI 글쓰기 코치 & 사내망 게이트웨이 설정](docs/AI_GUIDE.md)** | OpenAI·OpenRouter·Gemini·Ollama·사내망(커스텀 헤더/사설 SSL) 연결, 월별 예산 캡과 포인트 순환 경제 운영 팁 |
 | **[NUBO CLI (`./bin/nubo`) 레퍼런스](docs/NUBO_CLI.md)** | `setup`, `doctor`, `download`, `update` 명령어와 비대화형(`--json`) 자동화 옵션 상세 |
-| **[운영·보안 심화 문서](docs/)** | [Nginx 실제 IP 전달](docs/NGINX_CLIENT_IP.md) · [보안·방문 로그](docs/SECURITY_LOGS.md) · [법적 고지·개인정보](docs/LEGAL_POLICIES.md) · [의존성 정책](docs/DEPENDENCY_UPDATES.md) |
+| **[운영·보안 심화 문서](docs/)** | [Nginx 실제 IP 전달](docs/NGINX_CLIENT_IP.md) · [보안·방문 로그](docs/SECURITY_LOGS.md) · [법적 고지·개인정보](docs/LEGAL_POLICIES.md) · [제품 방향](docs/PRODUCT.md) · [코드 규칙](docs/ENGINEERING.md) |
 
 ---
 
