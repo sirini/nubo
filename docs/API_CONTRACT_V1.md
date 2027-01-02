@@ -681,7 +681,7 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
 - `/auth/user/info`는 공용 회원에 `anonymous: true`를 붙인다. 앱은 대화, 차단, 메모 단추를 감춘다.
 - **새 기능을 만들 때**: 회원 번호나 정확한 시각을 저장하는 기능은 `refuseAnonymous`로 막거나 `anonymousWriter`와 `models.WrittenAt`을 쓴다. `TestAnonymousBoardKeepsNoTraceMySQL`이 모든 표의 회원 번호 칸과 시각 칸, 저장한 파일, 기록 파일을 훑으므로 새 기능의 요청도 여기에 더한다.
 
-## 회원 제안 (v2.11.0 개발 중)
+## 회원 제안 (v2.11.0)
 
 - 회원이 어떤 화면에 대해 고칠 곳이나 써 본 느낌을 보내고, 운영자가 승인한 것만 보인다. 사이트마다 켜며 처음에는 꺼져 있다. 화면에는 `SuggestionBox`(`target`은 그 화면의 주소)를 놓는다.
 - `kind`: 0 고칠 곳, 1 써 본 느낌, 2 없는 것 추가. `status`: 0 기다림, 1 공개(회원이 쓴 그대로 보인다), 2 본문에 반영(글은 감추고 이름만 남긴다), 3 싣지 않음.
