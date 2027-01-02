@@ -12,6 +12,11 @@
     </FormField>
 
     <template v-else>
+      <div v-if="!isValidEmail && signupStatus?.oauthRegistrationAllowed && signupStatus.oauthProviders?.length !== 0" class="space-y-4">
+        <SocialLogin :redirect="route.query.redirect" />
+        <p class="text-center text-xs text-muted-foreground">{{ t("auth.orEmailJoin") }}</p>
+      </div>
+
       <FormField v-if="isValidCode" name="completed">
         <FormItem class="space-y-1.5 py-4 text-sm text-foreground">
           <p class="font-medium">{{ t("auth.joinCompletedTitle") }}</p>
@@ -145,6 +150,7 @@
 
 <script setup lang="ts">
 import { BadgeCheckIcon, CheckIcon, LogInIcon, RotateCcwIcon, SendIcon } from "lucide-vue-next"
+import SocialLogin from "~/components/auth/SocialLogin.vue"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/components/ui/input-otp"
 import ConsentFields from "~/components/consent/ConsentFields.vue"
 import { useNuboLoginContext } from "~/providers/contexts/login"
@@ -172,4 +178,5 @@ const {
 } = useNuboLoginContext()
 
 const { t } = useI18n()
+const route = useRoute()
 </script>

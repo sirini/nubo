@@ -99,7 +99,6 @@
                   variant="outline"
                   size="sm"
                   class="text-muted-foreground hover:text-foreground cursor-pointer"
-                  :disabled="!isLoggedIn"
                   @click="setReplyComment(comment.uid, comment.hidden ? '' : comment.content)"
                 >
                   <MessageSquareIcon class="mr-1.5 h-3 w-3" />

@@ -1,6 +1,6 @@
 // 관리 화면에서는 문단을 한 줄로 보여 준다. 다른 태그가 든 문단은 HTML 그대로 둔다.
 
-const escapeHtml = (line: string) => line.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+export const escapeHtml = (line: string) => line.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 const unescapeHtml = (line: string) =>
   line.replace(/&#34;|&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&")
 

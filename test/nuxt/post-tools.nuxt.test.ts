@@ -73,7 +73,7 @@ describe("post tools", () => {
     expect(closed.find("input").exists()).toBe(false)
     useAuthStore().user.uid = 0
     const guest = await mountSuspended(PostPoll, viewOf({ poll }))
-    expect(guest.get("a").attributes("href")).toBe("/login")
+    expect(guest.get("a").attributes("href")).toBe("/auth/login")
     expect((await mountSuspended(PostPoll, viewOf({}))).find("section").exists()).toBe(false)
   })
 

@@ -589,6 +589,12 @@ JSON result의 필드명은 일치하며, request는 handler가 실제 읽는 JS
   개수에서도 빠진다. 글자는 HTML 특수문자가 바뀐 채로 온다.
 - **후기 질문**: `GET /item/kinds`에 `questions: [{name, options}]`가 추가된다. `POST /admin/item/kind`에 이 필드가 없으면 저장된 질문을 그대로 둔다.
 
+## 로그인한 뒤 보던 화면으로 돌아오기
+
+- `GET /auth/{google|naver|kakao}/request?redirect=`: `redirect`는 이 사이트의 화면 주소(`/`로 시작, 500자까지, `/auth/`는 제외)다. 마치면 그 화면으로 보낸다. 없거나 맞지 않으면 첫 화면으로 보낸다. 규칙은 GOAPI `utils.ReturnPath`와 웹 `app/utils/returnPath.ts` 두 곳에 있고 함께 바꾼다.
+- 마치지 못하면 `/auth/login?oauth=stopped`, 새 가입을 받지 않으면 `/auth/login?oauth=closed`로 보내며 `redirect`를 이어 준다.
+- `GET /auth/signup/status`의 `oauthProviders`는 켜 둔 소셜 로그인의 이름이다(`["google", "naver", "kakao"]`). 웹은 여기 있는 단추만 보여 준다.
+
 ## 네이버 계정 연결
 
 - 네이버 로그인은 네이버 고유 ID(`user_oauth_identity`)로만 기존 회원을 찾는다. 이메일만 같은 회원이 있으면 로그인시키지 않고

@@ -4,6 +4,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
     await auth.getInitUserInfo()
   }
   if (!auth.isLoggedIn) {
-    return navigateTo(`/auth/login?redirect=${to.fullPath}`)
+    return navigateTo({ path: "/auth/login", query: { redirect: to.fullPath } })
   }
 })

@@ -39,7 +39,7 @@
         </template>
         <template v-else>
           <Button v-if="auth.isLoggedIn" type="submit" size="sm" class="h-8 text-xs" :disabled="!picked.length || isSending">{{ t("extra.pollSubmit") }}</Button>
-          <Button v-else size="sm" class="h-8 text-xs" as-child><NuxtLink to="/login">{{ t("extra.pollLogin") }}</NuxtLink></Button>
+          <Button v-else size="sm" class="h-8 text-xs" as-child><NuxtLink to="/auth/login">{{ t("extra.pollLogin") }}</NuxtLink></Button>
           <Button type="button" variant="ghost" size="sm" class="h-8 text-xs text-muted-foreground" @click="isResult = true">{{ t("extra.pollResult") }}</Button>
         </template>
       </div>

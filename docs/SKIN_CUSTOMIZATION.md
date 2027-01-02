@@ -151,6 +151,8 @@ app/skins/my-photo-board/
 | **글쓰기 / 수정** | `useNuboWriteContext()` / `useNuboEditorContext()` | `title`, `content`, `tags`, `categories`, 임시저장·업로드·발행 |
 | **프로필** | `useNuboProfileContext()` | `profileUser`, `isMe`, 활동 내역, 작품 스튜디오, 1:1 대화 |
 
+로그인 단추는 `/auth/login`으로만 연결하면 됩니다. 보던 화면의 주소는 자동으로 붙고, 로그인이나 가입을 마치면 그 화면으로 돌아옵니다. 비회원에게도 댓글 칸을 보여 주려면 `CommentForm`을 로그인 여부와 관계없이 그대로 놓으세요. 쓰던 댓글은 로그인한 뒤까지 남습니다.
+
 > **공용 에디터와 댓글 컴포넌트 재사용**:
 > - 글쓰기/수정 화면에서는 `<NuboTiptapEditor>`를 그대로 배치하면 Sticky 툴바, 표, Shiki 코드, YouTube 임베드, **AI 글쓰기 코치 드로어**까지 자동으로 따라옵니다.
 > - 댓글 목록에서는 `<CommentNode>`를 쓰면 다층 스레드, 20종 리액션, 업적 배지, **`도움됐어요` 감사 버튼**이 자동으로 유지됩니다.

@@ -1,11 +1,13 @@
 import { toTypedSchema } from "@vee-validate/zod"
 import { useForm } from "vee-validate"
 import * as z from "zod"
+import { returnPath } from "~/utils/returnPath"
 import type { NuboLoginContext } from "./contexts/login"
 
 export const useLoginProvider = (): NuboLoginContext => {
-  const config = useRuntimeConfig()
   const route = useRoute()
+  const redirect = returnPath(route.query.redirect) || "/"
+  const oauthUrls = useSocialLoginUrls()(redirect)
   const auth = useAuthStore()
   const join = useJoinStore()
   const importedLogin = useImportedLogin()
@@ -31,9 +33,15 @@ export const useLoginProvider = (): NuboLoginContext => {
   })
 
   const onSubmit = handleSubmit(({ email, password }) => {
-    const redirect = (route.query.redirect as string) || "/"
     auth.login(email, password, redirect)
   })
+
+  // 가입을 마치면 방금 정한 비밀번호로 바로 로그인하고 보던 화면으로 보낸다. 안 되면 로그인 화면으로 가는 단추가 남는다.
+  const enterAfterJoin = async () => {
+    if (!join.isValidCode) return
+    await auth.login(join.email, join.password, redirect)
+    if (auth.isLoggedIn) join.clear()
+  }
 
   return {
     joinEmail: computed({ get: () => join.email, set: (val: string) => (join.email = val) }),
@@ -60,9 +68,9 @@ export const useLoginProvider = (): NuboLoginContext => {
     isValidPassword: computed(() => join.isValidPassword),
     isValidCode: computed(() => join.isValidCode),
     isRequestedReset: computed(() => join.isRequestedReset),
-    oauthGoogleUrl: `${config.public.domain}/${config.public.goapiBase}/auth/google/request`,
-    oauthNaverUrl: `${config.public.domain}/${config.public.goapiBase}/auth/naver/request`,
-    oauthKakaoUrl: `${config.public.domain}/${config.public.goapiBase}/auth/kakao/request`,
+    oauthGoogleUrl: oauthUrls.google,
+    oauthNaverUrl: oauthUrls.naver,
+    oauthKakaoUrl: oauthUrls.kakao,
     resetCode: computed({
       get: () => join.resetCode,
       set: (val: string) => (join.resetCode = val),
@@ -88,11 +96,13 @@ export const useLoginProvider = (): NuboLoginContext => {
     },
     submit: async () => {
       await join.submit()
+      await enterAfterJoin()
     },
     loadSignupStatus: () => join.loadSignupStatus(),
     clearJoinForm: () => join.clear(),
     verify: async () => {
       await join.verify()
+      await enterAfterJoin()
     },
     requestResetPassword: async () => {
       await join.requestResetPassword()

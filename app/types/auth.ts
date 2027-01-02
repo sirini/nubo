@@ -24,6 +24,8 @@ export type SignupStatus = {
   oauthRegistrationAllowed: boolean
   // 다른 게시판 프로그램에서 옮겨 온 회원이 예전 아이디로도 로그인할 수 있다.
   importedLogin?: boolean
+  // 켜 둔 소셜 로그인(google, naver, kakao). 이전 GOAPI에는 없다.
+  oauthProviders?: string[]
 }
 
 export type SignupInvite = {

@@ -3,7 +3,7 @@
   <p v-if="view.post.commentsClosed && !commentTarget.modify" class="text-center text-sm text-muted-foreground">
     <MessageSquareOffIcon class="mr-1.5 inline size-4 align-[-3px]" aria-hidden="true" />{{ t("comment.closed") }}
   </p>
-  <div v-else>
+  <div v-else ref="root">
     <div class="mb-3 flex items-center justify-between gap-3">
       <div>
         <h3 class="text-foreground" :class="compact ? 'text-xs font-semibold' : 'text-sm font-medium'">{{ formTitle }}</h3>
@@ -16,41 +16,42 @@
       </Button>
     </div>
     <AnonymousNotice v-if="view.config.anonymous" brief />
-    <NuboTiptapEditor v-if="isLoggedIn" v-model="content" :config="view.config" profile="comment" />
-    <p
-      v-else
-      class="rounded-md border border-border/70 bg-background text-muted-foreground"
-      :class="compact ? 'p-3.5 text-xs' : 'p-4 text-sm'"
-    >
-      {{ t("comment.loginRequired") }}
-    </p>
-    <div class="mt-3 flex items-center justify-between gap-3">
-      <StickerPicker v-if="!commentTarget.modify && !view.config.anonymous" />
-      <label
-        v-if="isLoggedIn && !view.config.anonymous"
-        class="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground"
-        :title="t('comment.secretHelp')"
-      >
-        <Checkbox v-model="commentSecret" /> {{ t("comment.secretOption") }}
-      </label>
-      <Button
-        type="button"
-        size="sm"
-        class="h-8 gap-1.5"
-        :class="[compact ? 'text-xs' : '', isLoggedIn && !view.config.anonymous ? '' : 'ml-auto']"
-        :disabled="!isLoggedIn || submitting || !hasEnoughContent"
-        @click="submitComment"
-      >
-        <LoaderCircleIcon v-if="submitting" class="size-3.5 animate-spin" />
-        {{ submitLabel }}
-      </Button>
-    </div>
+    <CommentGuest v-if="!isLoggedIn" :submit-label="submitLabel" />
+    <template v-else>
+      <p v-if="restored" role="status" class="mb-3 rounded-md bg-muted/60 px-3 py-2 text-xs leading-5 text-foreground">
+        {{ view.config.anonymous ? t("comment.restored") : t("comment.restoredAs", { name: auth.user.name }) }}
+        <NuxtLink v-if="!view.config.anonymous" :to="`/user/${auth.user.uid}`" target="_blank" class="ml-1 underline underline-offset-4">{{ t("comment.changeName") }}</NuxtLink>
+      </p>
+      <NuboTiptapEditor v-model="content" :config="view.config" profile="comment" />
+      <div class="mt-3 flex items-center justify-between gap-3">
+        <StickerPicker v-if="!commentTarget.modify && !view.config.anonymous" />
+        <label
+          v-if="!view.config.anonymous"
+          class="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground"
+          :title="t('comment.secretHelp')"
+        >
+          <Checkbox v-model="commentSecret" /> {{ t("comment.secretOption") }}
+        </label>
+        <Button
+          type="button"
+          size="sm"
+          class="h-8 gap-1.5"
+          :class="[compact ? 'text-xs' : '', view.config.anonymous ? 'ml-auto' : '']"
+          :disabled="submitting || !hasEnoughContent"
+          @click="submitComment"
+        >
+          <LoaderCircleIcon v-if="submitting" class="size-3.5 animate-spin" />
+          {{ submitLabel }}
+        </Button>
+      </div>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { LoaderCircleIcon, MessageSquareOffIcon } from "lucide-vue-next"
 import AnonymousNotice from "~/components/board/AnonymousNotice.vue"
+import CommentGuest from "~/components/comment/CommentGuest.vue"
 import StickerPicker from "~/components/sticker/StickerPicker.vue"
 import { useNuboEditorContext } from "~/providers/contexts/editor"
 import { useNuboViewContext } from "~/providers/contexts/view"
@@ -66,13 +67,20 @@ const {
   cancelCommentTarget,
   commentSecret,
   commentTarget,
+  comments,
+  findComment,
   isLoggedIn,
   modifyExistComment,
+  setReplyComment,
   view,
   writeNewComment,
   writeReplyComment,
 } = useNuboViewContext()
 
+const auth = useAuthStore()
+const root = ref<HTMLElement>()
+// 로그인하기 전에 쓰던 댓글을 가져왔는지
+const restored = ref(false)
 const submitting = ref(false)
 const sticker = useStickerStore()
 const isTargeting = computed(() => Boolean(commentTarget.value.reply || commentTarget.value.modify))
@@ -81,7 +89,7 @@ const hasEnoughContent = computed(() => {
   // 이모티콘을 골랐으면 글자가 없어도 된다.
   if (sticker.selected && !commentTarget.value.modify && !view.value.config.anonymous) return true
   const text = new DOMParser().parseFromString(content.value, "text/html").body.textContent || ""
-  return text.trim().length >= 10
+  return text.trim().length >= MIN_COMMENT_LENGTH
 })
 const formTitle = computed(() =>
   commentTarget.value.reply
@@ -98,13 +106,35 @@ const submitLabel = computed(() =>
       : t("comment.submitComment"),
 )
 
+// 로그인하고 돌아오면 쓰던 댓글을 이어서 쓰게 한다. 소셜 계정의 이름이 그대로 공개될 수 있으므로 바로 올리지 않고 이름을 보여 준다.
+onMounted(async () => {
+  if (!isLoggedIn.value) return
+  const pending = readPendingComment(view.value.post.uid)
+  if (!pending) return
+  dropPendingComment()
+  const html = commentHtml(pending.text)
+  const target = pending.reply && (await findComment(pending.reply)) ? comments.value.find((item) => item.uid === pending.reply) : undefined
+  if (target) {
+    setReplyComment(target.uid, target.hidden ? "" : target.content)
+    content.value = content.value.replace(/<p>&nbsp;<\/p>$/, "") + html
+  } else {
+    content.value = html
+  }
+  restored.value = true
+  // 화면을 옮긴 뒤 맨 위로 올라가는 일이 끝나고, 편집기가 자리를 잡은 다음에 보여 준다.
+  setTimeout(() => root.value?.scrollIntoView({ block: "center" }), 400)
+})
+
 const submitComment = async () => {
-  if (!isLoggedIn.value || submitting.value || !hasEnoughContent.value) return
+  if (submitting.value || !hasEnoughContent.value) return
   submitting.value = true
   try {
-    if (commentTarget.value.reply) await writeReplyComment()
-    else if (commentTarget.value.modify) await modifyExistComment()
-    else await writeNewComment()
+    const done = commentTarget.value.reply
+      ? await writeReplyComment()
+      : commentTarget.value.modify
+        ? await modifyExistComment()
+        : await writeNewComment()
+    if (done) restored.value = false
   } finally {
     submitting.value = false
   }
